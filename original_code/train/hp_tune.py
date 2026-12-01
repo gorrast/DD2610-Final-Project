@@ -1,4 +1,5 @@
 import argparse
+import math
 import os
 import tempfile
 import torch
@@ -54,7 +55,17 @@ def train_model(config, root_dir, dataset_name, device, model_state=None, finetu
         model.load_state_dict(model_state)
 
 
-    dataloaders = get_dataloaders(dataset_name, root_dir, batch_size=config.get("batch_size", 16),
+    # Local opt-in options (local_3080.ipynb); the defaults reproduce the authors' training exactly.
+    #   micro_batch_size: gradient accumulation, i.e. batch_size // micro_batch_size steps of micro_batch_size
+    #                     images per optimizer update (same effective batch, less VRAM).
+    #   precision="bf16": bf16 autocast for forward passes; weights, optimizer state and loss stay fp32.
+    #   resumable:        also checkpoint optimizer/scheduler state and continue an interrupted trial from it.
+    micro_bs = config.get("micro_batch_size") or config.get("batch_size", 16)
+    assert config.get("batch_size", 16) % micro_bs == 0, "batch_size must be a multiple of micro_batch_size"
+    accum = config.get("batch_size", 16) // micro_bs
+    amp_dtype = torch.bfloat16 if config.get("precision") == "bf16" else None
+
+    dataloaders = get_dataloaders(dataset_name, root_dir, batch_size=micro_bs,
                                   num_workers=config["num_workers"], transforms=transforms)
     optimizer = optim.AdamW(model.parameters(), lr=config["learning_rate"], weight_decay=config["weight_decay"])
     criterion = nn.CrossEntropyLoss()
@@ -71,36 +82,71 @@ def train_model(config, root_dir, dataset_name, device, model_state=None, finetu
     else:
         scheduler = None
 
-    for epoch in range(config["num_epochs"]):
+    start_epoch = 0
+    resume_ckpt = tune.get_checkpoint() if config.get("resumable") else None
+    if resume_ckpt:
+        with resume_ckpt.as_directory() as ckpt_dir:
+            state_path = os.path.join(ckpt_dir, "train_state.pth")
+            if os.path.exists(state_path):
+                model.load_state_dict(torch.load(os.path.join(ckpt_dir, "model.pth"), map_location=device))
+                state = torch.load(state_path, map_location=device, weights_only=False)
+                optimizer.load_state_dict(state["optimizer"])
+                if scheduler: scheduler.load_state_dict(state["scheduler"])
+                start_epoch = state["epoch"] + 1
+                print(f"Resuming trial from the checkpoint after epoch {state['epoch']}")
+
+    for epoch in range(start_epoch, config["num_epochs"]):
         model.train()
         epoch_loss = 0
         batches = dataloaders["train"]
+        n_steps = len(batches) // accum * accum  # drop an incomplete accumulation group, like drop_last
+        pbar = None
         if os.environ.get("DD2610_PROGRESS") == "1":  # opt-in per-batch progress bar (display only)
             from ray.experimental.tqdm_ray import tqdm
-            batches = tqdm(batches, unit="batch",
-                           desc=f"{'FT' if finetune else 'LP'} lr={config['learning_rate']:.1e} epoch {epoch + 1}/{config['num_epochs']}")
-        for batch in batches:
+            pbar_desc = f"{'FT' if finetune else 'LP'} lr={config['learning_rate']:.1e} epoch {epoch + 1}/{config['num_epochs']}"
+            pbar = tqdm(total=n_steps, unit="batch", desc=pbar_desc)
+            pbar.refresh()  # show 0% now, while the DataLoader workers start
+        optimizer.zero_grad()
+        for i, batch in enumerate(batches):
+            if i >= n_steps:
+                break
             x, y = batch
             x, y = x.to(device), y.to(device)
-            optimizer.zero_grad()
-            logits = model(x)
+            with torch.autocast("cuda", dtype=amp_dtype, enabled=amp_dtype is not None):
+                logits = model(x)
             if isinstance(logits, dict):  # unwrap if model returns a dict
                 logits = logits["logit"]
-            loss = criterion(logits, y)
-            loss.backward()
-            optimizer.step()
-            epoch_loss += loss.item()
+            loss = criterion(logits.float(), y)
+            loss_value = loss.item()
+            if not math.isfinite(loss_value):  # fail the trial now rather than train on NaNs for hours
+                raise FloatingPointError(f"non-finite loss {loss_value} at epoch {epoch}, step {i}")
+            (loss / accum).backward()
+            if (i + 1) % accum == 0:
+                optimizer.step()
+                optimizer.zero_grad()
+            epoch_loss += loss_value
+            if pbar:
+                if i % 20 == 0:
+                    pbar.set_description(f"{pbar_desc} loss {epoch_loss / (i + 1):.3f}")
+                pbar.update(1)
+        if pbar: pbar.close()
         if scheduler: scheduler.step()
 
         model.eval()
         all_preds, all_labels = [], []
-        with torch.no_grad():
+        val_pbar = None
+        if pbar:  # display only
+            val_pbar = tqdm(total=len(dataloaders["val"]), unit="batch", desc=f"{pbar_desc} validating")
+            val_pbar.refresh()
+        with torch.no_grad(), torch.autocast("cuda", dtype=amp_dtype, enabled=amp_dtype is not None):
             for batch in dataloaders["val"]:
+                if val_pbar: val_pbar.update(1)
                 x, y = batch
                 x, y = x.to(device), y.to(device)
                 preds = model(x).argmax(dim=1)
                 all_preds.extend(preds.cpu().numpy())
                 all_labels.extend(y.cpu().numpy())
+        if val_pbar: val_pbar.close()
 
         metric = f1_score(all_labels, all_preds, average="macro") if dataset_name == "iwildcam" else accuracy_score(all_labels, all_preds)
         if wandb_logging:
@@ -115,6 +161,10 @@ def train_model(config, root_dir, dataset_name, device, model_state=None, finetu
             with tempfile.TemporaryDirectory() as temp_dir:
                 checkpoint_path = os.path.join(temp_dir, "model.pth")
                 torch.save(model.state_dict(), checkpoint_path)
+                if config.get("resumable"):
+                    torch.save({"optimizer": optimizer.state_dict(),
+                                "scheduler": scheduler.state_dict() if scheduler else None,
+                                "epoch": epoch}, os.path.join(temp_dir, "train_state.pth"))
                 checkpoint = tune.Checkpoint.from_directory(temp_dir)
                 tune.report(
                     {
@@ -136,6 +186,16 @@ def main():
     parser.add_argument("--tv_weights", type=str, default="DEFAULT")
     parser.add_argument("--num_samples",type=int, default=12)
     parser.add_argument("--skip_lp_if_exist",type=bool,default=True)
+    # Local opt-in options (local_3080.ipynb); the defaults reproduce the authors' search.
+    parser.add_argument("--ft_lr_range", type=float, nargs=2, default=[1e-6, 3e-4], metavar=("MIN", "MAX"),
+                        help="log-uniform FT learning-rate range")
+    parser.add_argument("--ft_weight_decay", type=float, default=None,
+                        help="fixed FT weight decay instead of searching log-uniform 1e-8..1e-5")
+    parser.add_argument("--micro_batch_size", type=int, default=None,
+                        help="images per forward/backward pass; gradients are accumulated up to the config batch size")
+    parser.add_argument("--precision", choices=["fp32", "bf16"], default="fp32")
+    parser.add_argument("--resumable", action="store_true",
+                        help="continue interrupted FT trials from their last checkpoint")
     args = parser.parse_args()
     
     print(f"\n\n======hp_tune_configs======\n{args=}\n==============\n\n")
@@ -166,6 +226,8 @@ def main():
             "batch_size": training_cfg["training"]["batch_size"],
             "source": args.source,
             "tv_weights": args.tv_weights,
+            "micro_batch_size": args.micro_batch_size,
+            "precision": args.precision,
         }
         result = tune.run(
             tune.with_parameters(
@@ -240,8 +302,8 @@ def main():
     best_state = torch.load(lp_checkpoint_dst)
     config_ft = {
         "model_name": args.model_name,
-        "learning_rate": tune.loguniform(1e-6, 3e-4),
-        "weight_decay": tune.loguniform(1e-8, 1e-5),
+        "learning_rate": tune.loguniform(*args.ft_lr_range),
+        "weight_decay": tune.loguniform(1e-8, 1e-5) if args.ft_weight_decay is None else args.ft_weight_decay,
         "num_epochs": training_cfg["training"]["num_epochs_ff"],
         "num_workers": training_cfg["training"]["num_workers"],
         "batch_size": training_cfg["training"]["batch_size"],
@@ -249,6 +311,9 @@ def main():
         "warmup_epochs": training_cfg["training"]["warmup_epochs"],
         "source": args.source,
         "tv_weights": args.tv_weights,
+        "micro_batch_size": args.micro_batch_size,
+        "precision": args.precision,
+        "resumable": args.resumable,
     }
     ft_result = tune.run(
         tune.with_parameters(
