@@ -308,7 +308,7 @@ def base_reference(dataset: str, metrics) -> list[dict]:
         for metric, paper in ref.items():
             ours = float(ts.loc[key, metric]) * DISPLAY_SCALE[metric]
             rows.append({"dataset": dataset, "base": key, "metric": metric, "display_scale": DISPLAY_SCALE[metric],
-                         "ours": round(ours, 3), "paper_approx": paper, "diff": round(ours - paper, 3)})
+                         "ours": ours, "paper_approx": paper, "diff": ours - paper})
     return rows
 
 

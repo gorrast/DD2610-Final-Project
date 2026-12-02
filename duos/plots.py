@@ -73,6 +73,17 @@ def _style_balance_axis(ax, sub):
     ax.set_xlabel("FLOPs balance (sidekick / base)")
 
 
+def _scatter(ax, x, y, method, size, label=None):
+    """Filled markers with a white ring; the UQ-only Duo is a larger hollow triangle drawn underneath,
+    so that it stays visible where it coincides with the Duo (as it often does on AURC and SAC@98)."""
+    if method == "duo_uq":
+        ax.scatter(x, y, marker=MARKERS[method], s=size * 2.0, facecolors="none", edgecolors=SERIES[method],
+                   linewidths=1.3, zorder=2.5, label=label)
+    else:
+        ax.scatter(x, y, color=SERIES[method], marker=MARKERS[method], s=size, edgecolors="white", linewidths=1.0,
+                   zorder=4 if method == "duo" else 3, label=label)
+
+
 def _base_line(ax, value, label=True):
     ax.axhline(value, color=INK, linewidth=1.0, linestyle=(0, (4, 3)), zorder=1)
     if label:
@@ -97,8 +108,7 @@ def metric_vs_balance(metric: str, datasets=("imagenet", "imagenetv2", "caltech2
             for method in methods:
                 s = sub[sub["method"] == method].sort_values("balance")
                 ax.plot(s["balance"], s[metric] * scale, color=SERIES[method], linewidth=1.0, alpha=0.6, zorder=2)
-                ax.scatter(s["balance"], s[metric] * scale, color=SERIES[method], marker=MARKERS[method], s=36,
-                           edgecolors="white", linewidths=1.0, zorder=3, label=METHOD_NAMES[method])
+                _scatter(ax, s["balance"], s[metric] * scale, method, 36, label=METHOD_NAMES[method])
             _style_balance_axis(ax, sub[sub["method"] == methods[0]])
             ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}", loc="left")
             if j == 0:
@@ -169,8 +179,7 @@ def appendix_grid(dataset: str, base: str, out: Path | None = None) -> Path:
             if s[metric].isna().all() or (metric == "acc" and method == "duo_uq"):
                 continue
             ax.plot(s["balance"], s[metric] * scale, color=SERIES[method], linewidth=1.0, alpha=0.6)
-            ax.scatter(s["balance"], s[metric] * scale, color=SERIES[method], marker=MARKERS[method], s=28,
-                       edgecolors="white", linewidths=0.8, zorder=3, label=METHOD_NAMES[method])
+            _scatter(ax, s["balance"], s[metric] * scale, method, 28, label=METHOD_NAMES[method])
         ax.set_xscale("log")
         ax.minorticks_off()
         ticks = sorted(sub["balance"].unique())
@@ -182,7 +191,9 @@ def appendix_grid(dataset: str, base: str, out: Path | None = None) -> Path:
 
     axes.flat[-1].axis("off")
     handles = [Line2D([], [], color=SERIES[m], marker=MARKERS[m], linestyle="-", linewidth=1.0, markersize=6,
-                      markeredgecolor="white") for m in ("duo", "duo_unweighted", "duo_uq")]
+                      markeredgecolor="white") for m in ("duo", "duo_unweighted")]
+    handles.append(Line2D([], [], color=SERIES["duo_uq"], marker=MARKERS["duo_uq"], linestyle="-", linewidth=1.0,
+                          markersize=8, markerfacecolor="none", markeredgecolor=SERIES["duo_uq"]))
     handles.append(Line2D([], [], color=INK, linewidth=1.0, linestyle=(0, (4, 3))))
     labels = [METHOD_NAMES[m] for m in ("duo", "duo_unweighted", "duo_uq")] + [METHOD_NAMES["ts"]]
     axes.flat[-1].legend(handles, labels, loc="center", fontsize=7)
@@ -211,6 +222,14 @@ def weight_ratio(datasets=("imagenet", "caltech256"), out: Path | None = None) -
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.minorticks_off()
+        pair_rows = df[(df["kind"] == "pair") & (df["method"] == "duo")]
+        lo, hi = min(1.0, pair_rows["T_ratio"].min()), pair_rows["T_ratio"].max()
+        yt = [t for t in (0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30) if lo / 1.2 <= t <= hi * 1.2]
+        ax.set_yticks(yt)
+        ax.set_yticklabels([f"{t:g}" for t in yt])
+        xt = [t for t in (0.05, 0.1, 0.2, 0.3, 0.5, 1.0) if pair_rows["balance"].min() / 1.3 <= t <= pair_rows["balance"].max() * 1.3]
+        ax.set_xticks(xt)
+        ax.set_xticklabels([f"{t:g}" for t in xt])
         ax.set_xlabel("FLOPs balance (sidekick / base)")
         ax.set_title(DATASET_NAMES[dataset], loc="left")
     axes[0][0].set_ylabel("T_large / T_small")
@@ -239,6 +258,9 @@ def size_vs_accuracy(datasets=("imagenet", "imagenetv2", "caltech256"), out: Pat
         r = np.corrcoef(np.log(x), y)[0, 1]
         ax.set_xscale("log")
         ax.minorticks_off()
+        xt = [t for t in (0.5, 1, 2, 5, 10, 20, 50) if x.min() / 1.5 <= t <= x.max() * 1.5]
+        ax.set_xticks(xt)
+        ax.set_xticklabels([f"{t:g}" for t in xt])
         ax.set_title(f"{DATASET_NAMES[dataset]} (r = {r:.2f} vs log FLOPs)", loc="left")
         ax.set_xlabel("GFLOPs (fvcore, 224 x 224)")
     axes[0][0].set_ylabel("Accuracy (%)")
@@ -256,4 +278,56 @@ def make_figures(dataset: str) -> list[Path]:
     outs += [appendix_grid(dataset, base) for base in M.BASES]
     outs += [metric_vs_balance(m) for m in ("acc", "auroc", "aurc", "sac98")]
     outs += [weight_ratio(), size_vs_accuracy()]
+    if dataset == "caltech256":
+        outs += [p for p in [lpft_curves()] if p is not None]
     return outs
+
+
+def lpft_curves(keys=None, out: Path | None = None) -> Path | None:
+    """Validation accuracy per FT epoch of every trial (grey), the selected trial highlighted (blue), and
+    the best LP accuracy (dashed), one panel per model; from results/caltech256/lpft/<model>/trials.csv."""
+    import pandas as pd
+
+    keys = [k for k in (keys or list(M.BASES) + list(M.SIDEKICKS))
+            if (results_dir() / "caltech256" / "lpft" / k / "trials.csv").exists()]
+    if not keys:
+        return None
+    plt = _plt()
+    cols = min(4, len(keys))
+    rows = (len(keys) + cols - 1) // cols
+    fig, axes = plt.subplots(rows, cols, figsize=(2.6 * cols, 2.3 * rows), squeeze=False)
+    for ax, key in zip(axes.flat, keys):
+        t = pd.read_csv(results_dir() / "caltech256" / "lpft" / key / "trials.csv")
+        ft, lp = t[t["phase"] == "ft"].dropna(subset=["epoch"]), t[t["phase"] == "lp"].dropna(subset=["epoch"])
+        sel = ft[ft["selected"].astype(str) == "True"]
+        sel_lr = float(sel["lr"].iloc[0]) if len(sel) else None
+        for lr, g in ft.groupby("lr"):
+            if sel_lr is not None and float(lr) == sel_lr:
+                continue
+            ax.plot(g["epoch"], g["val_acc"] * 100, color=AXIS, linewidth=1.0, zorder=2)
+        if sel_lr is not None:
+            g = ft[ft["lr"] == sel_lr]
+            ax.plot(g["epoch"], g["val_acc"] * 100, color=SERIES["duo"], linewidth=2.0, zorder=3)
+            ax.scatter(sel["epoch"], sel["val_acc"] * 100, color=SERIES["duo"], s=36, edgecolors="white",
+                       linewidths=1.0, zorder=4)
+            ax.annotate(f"lr {sel_lr:.3g}", (sel["epoch"].iloc[0], sel["val_acc"].iloc[0] * 100), xytext=(0, -12),
+                        textcoords="offset points", fontsize=7, color=INK2, ha="center")
+        if len(lp):
+            _base_line(ax, lp["val_acc"].max() * 100, label=False)
+            ax.annotate("LP", xy=(1.0, lp["val_acc"].max() * 100), xycoords=("axes fraction", "data"),
+                        xytext=(2, 0), textcoords="offset points", fontsize=7, color=INK, va="center",
+                        annotation_clip=False)
+        ax.set_title(SHORT.get(key, key), loc="left")
+        ax.set_xlabel("FT epoch")
+    for ax in list(axes.flat)[len(keys):]:
+        ax.axis("off")
+    for r in range(rows):
+        axes[r][0].set_ylabel("Val. accuracy (%)")
+    fig.suptitle("Caltech 256 fine-tuning: every FT trial (grey), the selected one (blue), best LP (dashed)",
+                 x=0.01, ha="left", color=INK, fontsize=9)
+    fig.tight_layout()
+    out = out or results_dir() / "caltech256" / "figures" / "lpft_curves.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    plt.close(fig)
+    return out

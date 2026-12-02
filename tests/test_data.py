@@ -129,3 +129,13 @@ def D_interp():
     from torchvision.transforms import InterpolationMode
 
     return InterpolationMode.BILINEAR
+
+
+def test_cli_refuses_full_lpft_without_final(capsys):
+    import pytest
+
+    from duos import cli
+
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["lpft", "--models", "resnet18"])
+    assert exc.value.code == 2 and "01_lpft.ipynb" in capsys.readouterr().err

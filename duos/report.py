@@ -198,7 +198,8 @@ def base_reference_table() -> str:
     path = results_dir() / "base_reference.csv"
     rows = []
     for r in _csv(path):
-        rows.append([DATASET_NAMES[r["dataset"]], SHORT[r["base"]], r["metric"], f"x{_f(r['display_scale']):g}",
+        scale = {1e5: "x1e5"}.get(_f(r["display_scale"]), f"x{_f(r['display_scale']):g}")
+        rows.append([DATASET_NAMES[r["dataset"]], SHORT[r["base"]], r["metric"], scale,
                      f"{_f(r['ours']):.2f}", f"{_f(r['paper_approx']):g}", f"{_f(r['diff']):+.2f}"])
     return _table(["Dataset", "Base", "Metric", "Paper's scale", "Ours", "Paper (read off the figure)", "Ours - paper"],
                   rows)
@@ -282,7 +283,7 @@ def tables() -> dict:
         try:
             out[name] = fn(*args)
         except (FileNotFoundError, KeyError, IndexError, StopIteration) as exc:
-            out[name] = f"_Not available yet ({type(exc).__name__}: {exc})._"
+            out[name] = f"_Not available yet ({type(exc).__name__})._"  # no message: it may hold absolute paths
 
     add("models", models_table)
     add("lpft", lpft_table)
@@ -302,7 +303,7 @@ def tables() -> dict:
     return out
 
 
-BLOCK = re.compile(r"(<!-- BEGIN (?P<name>[\w.-]+) -->\n)(.*?)(\n<!-- END (?P=name) -->)", re.S)
+BLOCK = re.compile(r"<!-- BEGIN (?P<name>[\w.-]+) -->.*?<!-- END (?P=name) -->", re.S)
 
 
 def refresh(path: Path | None = None) -> list[str]:
@@ -316,7 +317,7 @@ def refresh(path: Path | None = None) -> list[str]:
         if name not in t:
             return m.group(0)
         used.append(name)
-        return m.group(1) + t[name] + m.group(4)
+        return f"<!-- BEGIN {name} -->\n{t[name]}\n<!-- END {name} -->"
 
     path.write_text(BLOCK.sub(sub, text), encoding="utf-8")
     return used

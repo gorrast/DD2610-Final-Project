@@ -187,6 +187,10 @@ for key in MODELS:
     spec = M.get_spec(key)
     print(f"{key:14s} weights={spec.weights} batch={spec.batch} micro-batch={M.micro_batch(spec)} "
           f"precision={spec.precision} LP grid={spec.lp_lrs} FT grid={spec.ft_lrs}")
+    # An earlier run in the model's folder is reused: finished trials are skipped, interrupted ones resumed.
+    # Move the folder away first if that earlier run should not count.
+    existing = P.lpft_existing(key, smoke=SMOKE)
+    print("    earlier run: " + ("; ".join(existing) if existing else "none, starts from scratch"))
 '''
 
 LPFT_RUN = '''\

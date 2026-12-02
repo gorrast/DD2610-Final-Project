@@ -103,3 +103,25 @@ def test_figures_from_synthetic_results(isolated_dirs):
         A.evaluate_dataset(dataset, require_committed=False, flops=flops, n_bootstrap=10)
     outs = plots.make_figures("caltech256")
     assert all(p.exists() and p.stat().st_size > 10_000 for p in outs)
+
+
+def test_lpft_curves_from_synthetic_trials(isolated_dirs):
+    import csv
+
+    from duos import plots
+
+    for key, best_lr in (("resnet18", 5.9e-05), ("convnext_base", 3.22e-06)):
+        d = isolated_dirs / "results" / "caltech256" / "lpft" / key
+        d.mkdir(parents=True)
+        rows = [{"phase": "lp", "lr": 1e-3, "epoch": e, "val_acc": 0.7 + 0.01 * e, "selected": e == 8} for e in range(1, 9)]
+        for lr in (3.7e-05, best_lr, 1.5e-04):
+            for e in range(1, 17):
+                rows.append({"phase": "ft", "lr": lr, "epoch": e, "val_acc": 0.75 + 0.005 * e * (2 if lr == best_lr else 1),
+                             "selected": lr == best_lr and e == 16})
+        rows.append({"phase": "ft", "lr": 9e-04, "trial_status": "diverged"})  # trial without history
+        with open(d / "trials.csv", "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=["phase", "lr", "epoch", "val_acc", "selected", "trial_status"])
+            w.writeheader()
+            w.writerows(rows)
+    out = plots.lpft_curves()
+    assert out is not None and out.exists() and out.stat().st_size > 10_000

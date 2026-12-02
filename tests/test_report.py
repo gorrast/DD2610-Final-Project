@@ -46,3 +46,11 @@ def test_tables_report_missing_inputs(isolated_dirs):
     t = R.tables()
     assert t["lpft"].startswith("| Model |")  # every model listed as not run
     assert t["claims"].startswith("_Not available yet")
+
+
+def test_refresh_fills_empty_blocks(isolated_dirs, tmp_path):
+    doc = tmp_path / "report.md"
+    doc.write_text("A\n<!-- BEGIN lpft -->\n<!-- END lpft -->\nB\n", encoding="utf-8")
+    assert R.refresh(doc) == ["lpft"]
+    text = doc.read_text(encoding="utf-8")
+    assert text.startswith("A\n<!-- BEGIN lpft -->\n| Model |") and text.endswith("<!-- END lpft -->\nB\n")

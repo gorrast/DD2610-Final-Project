@@ -466,6 +466,28 @@ def _features(spec: M.ModelSpec, root: Path, parts: dict, device, num_workers, c
     return out
 
 
+def lpft_existing(key: str, smoke: bool = False, run_root: Path | None = None) -> list[str]:
+    """What a new LP-FT call for `key` would reuse from its run folder: cached features, finished
+    trials (skipped) and interrupted trials (resumed from their last epoch). Empty if nothing."""
+    run_root = Path(run_root) if run_root is not None else (artifacts_dir() / "smoke" / "runs" / key if smoke
+                                                           else runs_root() / key)
+    found = []
+    feats = sorted(p.stem for p in (run_root / "features").glob("*.pt"))
+    if feats:
+        found.append(f"cached features ({', '.join(feats)})")
+    for phase in ("lp", "ft"):
+        for tdir in sorted((run_root / phase).glob("lr_*")):
+            if (tdir / "result.json").exists():
+                status = read_json(tdir / "result.json").get("status", "finished")
+                found.append(f"{phase.upper()} {tdir.name}: {status} (skipped)")
+            elif (tdir / "last.pt").exists():
+                epoch = torch.load(tdir / "last.pt", map_location="cpu", weights_only=False)["state"]["epoch"]
+                found.append(f"{phase.upper()} {tdir.name}: interrupted after epoch {epoch} (resumed)")
+    if (run_root / "selected.json").exists():
+        found.append("selected.json (selection done)")
+    return found
+
+
 def stage_lpft(key: str, device: torch.device, num_workers: int | None = None, smoke: bool = False,
                run_root: Path | None = None, results_root: Path | None = None) -> dict:
     """Linear probing then fine-tuning of one model on Caltech 256 [P App. A.2][USER 2026-12-02].

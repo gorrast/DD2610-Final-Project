@@ -300,3 +300,50 @@ Milestones are appended below as they are committed.
   10, App. D and the abstract, each with a "holds / mostly / fails" rule. The checks are coded in
   `duos/claims.py` with unit tests and run as the analysis step `claims`. They were committed before
   `evaluate` ran on any dataset.
+- **Setup check and ImageNet freeze.** `check` passed on the CPU (torchvision checkpoints within 1
+  SE of `weights.meta`; fvcore within 0.6% of `weights.meta` GFLOPs). The ImageNet temperatures and
+  Duo weights were fitted on the 2,500 calibration images and committed (`6d254b9`, "Freeze the
+  ImageNet fits ...") before `evaluate` ran. ImageNet V2 reuses them.
+- **First test results (ImageNet, V2), checked independently.** The learned-weight Duo lowers
+  ImageNet accuracy slightly for sidekicks up to ResNet-50 (for example ConvNeXt-B + ResNet-18:
+  84.09% to 83.95%) and raises it only with ResNet-200D. Before accepting this, the LLM recomputed
+  it outside the package: plain numpy on the saved logits gives the same accuracies. The fitted
+  weights sit at the minimum of the calibration NLL (no lower value on a ±0.02 grid), and on the
+  calibration split itself every weight for ResNet-18 lowers accuracy. ConvNeXt-B's SAC@98 (8.96%
+  against about 17 read off the paper) was also recomputed with plain numpy. It is unstable because
+  the selective accuracy stays just under 98% between 10% and 20% coverage. No code was changed
+  because of these results.
+- **Figures and report tooling.** Tick labels were added to the log axes of the Fig. 2 and Fig. 10
+  analogues. The UQ-only Duo is now drawn as a hollow triangle under the Duo marker, because on
+  AURC and SAC@98 the two coincide and the Duo was hidden. `duos/report.py` refreshes the report
+  tables from `results/` (`python -m duos report`); its first version missed empty blocks, which a
+  new test covers.
+- **Denied action.** To see whether the CPU analysis jobs slowed the data loaders of the running
+  fine-tuning, the LLM tried to read the total CPU load with a PowerShell CIM query (no process
+  list). Claude Code's permission classifier denied it. The LLM dropped it and used the epoch times
+  in the training log instead.
+
+### Group message during the GPU queue (2026-12-02, about 14:20)
+
+> Build according to the spec, and test your code. But the final LP-FT training runs in the notebook should be done by us
+
+What the LLM did:
+
+- **Stopped its queue.** The LLM stopped its background GPU queue, which was then in the second
+  ResNet-18 FT trial, and the watchdog that followed it. Stopping the task ended the shell but not
+  the Python process it had started, which kept training.
+- **Two attempts to find the process were denied.** The LLM then tried to find its own processes:
+  first a PowerShell CIM query for the total CPU load, earlier, then a filter of `/proc/*/cmdline`
+  for its own `gpu_queue.sh` and `duos lpft` command lines. Claude Code's permission classifier
+  denied both, and the LLM did not try other ways to list processes. That one Python process (only
+  ResNet-18) therefore runs until about 14:55; the group can stop it sooner.
+- **No new full LP-FT runs from the command line.** `python -m duos lpft` now refuses a full run
+  unless `--final` is given; `--smoke` test runs still work. So no further model can start from the
+  old queue, and the notebooks are unaffected. `tools/gpu_queue.sh` no longer has an LP-FT stage;
+  its default is the ImageNet and V2 inference. The README and the plan say the final LP-FT runs are
+  the group's.
+- **The partial run is moved aside.** Because LP-FT resumes finished trials, the LLM's partial
+  ResNet-18 run must be moved aside once its process exits (not yet done when the session hit its usage limit; see `docs/status.md`), so the group's
+  notebook run starts from scratch. It is not used for any result.
+- **ImageNet and V2 are kept.** Their inference and analysis, already done, are not LP-FT and stay
+  as they are.

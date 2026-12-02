@@ -96,8 +96,10 @@ the 3-seed reruns. The Dynamic Duos extension starts only after this reproductio
 
 The compute is split between a local Windows 11 machine with an RTX 3080 (10 GB), Kaggle and Colab.
 The code is one shared Python package (`duos/`); each environment gets its own thin notebooks as
-entry points. The LLM runs the GPU jobs on the local 3080; the cloud notebooks are there to offload
-work. Jobs are resumable and skip finished work, so artifacts copied in from the cloud are reused.
+entry points. The LLM runs the setup and inference GPU jobs on the local 3080. The final Caltech 256
+LP-FT runs are done by the group in the `01_lpft` notebooks `[USER 2026-12-02, second message]`; the
+LLM builds and tests them. Jobs are resumable and skip finished work, so artifacts copied in from the
+cloud are reused.
 
 ## Decisions
 
@@ -217,9 +219,12 @@ results/                               (committed) tables, figures, setup eviden
 
 1. Prerequisites (minutes).
 2. ImageNet + V2 inference for the 8 models and the G9 runner-up (unmeasured estimate: 1-2 h).
-3. Caltech LP-FT, in the order ResNet-18, ConvNeXt-B, ViT-B/16, ResNet-10T, ResNet-50, ResNet-101,
-   ResNet-152, ResNet-200D (unmeasured estimate: 15-20 h; the first epochs give a projection).
-4. Caltech inference for the selected checkpoints (about 15 min).
+3. Caltech LP-FT: run by the group in `notebooks/<env>/01_lpft.ipynb`, one model at a time
+   `[USER 2026-12-02, second message]`. The LLM's projection from the measured step times is about
+   16 h on the 3080 for all eight models. ResNet-18 took about 52 s per FT epoch, limited by data
+   loading.
+4. Caltech inference for the selected checkpoints (`02_inference`, about 15 min), then the Caltech
+   analysis (`03_analysis`).
 
 ## Verification
 

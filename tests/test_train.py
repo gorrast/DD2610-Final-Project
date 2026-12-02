@@ -172,3 +172,19 @@ def test_checkpointing_with_frozen_bn_equals_plain_step():
     assert all(torch.allclose(ref[k], got[k], atol=1e-6) for k in ref)
     assert not all(torch.allclose(ref[k], bad[k], atol=1e-6) for k in ref)  # the freeze is needed
     assert all(m.momentum == 0.1 for m in ckpt.modules() if isinstance(m, nn.BatchNorm2d))
+
+
+def test_lpft_existing_describes_reusable_runs(tmp_path):
+    from duos import pipeline as P
+    from duos.env import write_json
+
+    root = tmp_path / "run"
+    assert P.lpft_existing("resnet18", run_root=root) == []
+    (root / "features").mkdir(parents=True)
+    torch.save({"n": 1}, root / "features" / "train.pt")
+    write_json(root / "lp" / "lr_0.0014" / "result.json", {"status": "finished"})
+    (root / "ft" / "lr_3.7e-05").mkdir(parents=True)
+    torch.save({"state": {"epoch": 5}}, root / "ft" / "lr_3.7e-05" / "last.pt")
+    found = P.lpft_existing("resnet18", run_root=root)
+    assert found == ["cached features (train)", "LP lr_0.0014: finished (skipped)",
+                     "FT lr_3.7e-05: interrupted after epoch 5 (resumed)"]

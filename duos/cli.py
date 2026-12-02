@@ -44,11 +44,17 @@ def main(argv=None) -> int:
     parser.add_argument("--num-workers", type=int)
     parser.add_argument("--limit", type=int, help="only the first N images per part (smoke tests)")
     parser.add_argument("--smoke", action="store_true", help="tiny LP-FT run into artifacts/smoke")
+    parser.add_argument("--final", action="store_true",
+                        help="allow a full LP-FT run from the command line (the group runs them in the notebooks)")
     parser.add_argument("--force", action="store_true", help="recompute outputs that exist")
     parser.add_argument("--no-wait", action="store_true", help="do not wait for an idle GPU")
     parser.add_argument("--log", help="log file (default: artifacts/logs/<stage>_<time>.log)")
     args = parser.parse_args(argv)
 
+    if args.stage == "lpft" and not (args.smoke or args.final):
+        # [USER 2026-12-02] the final LP-FT runs are done by the group in notebooks/<env>/01_lpft.ipynb
+        parser.error("full LP-FT runs are done by the group in notebooks/<env>/01_lpft.ipynb; use --smoke for "
+                     "a test run, or --final to run the full protocol from the command line")
     log_file = Path(args.log) if args.log else artifacts_dir() / "logs" / (
         f"{args.stage}{'_' + args.dataset if args.dataset else ''}_{datetime.now():%Y%m%d_%H%M%S}.log")
     setup_logging(log_file)

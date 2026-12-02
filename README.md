@@ -50,11 +50,21 @@ python -m duos flops                           # results/setup/flops.csv
 python -m duos infer --dataset imagenet        # fp32 logits, all models
 python -m duos infer --dataset imagenetv2
 python -m duos check                           # results/setup/check.json
-python -m duos lpft --models resnet18          # one model at a time; or the 01_lpft notebook
-python -m duos infer --dataset caltech256
+python -m duos lpft --models resnet18 --smoke  # tiny test run into artifacts/smoke
+python -m duos infer --dataset caltech256      # after the LP-FT runs (01_lpft notebook)
 python -m duos analyze --dataset imagenet --analysis-step fit       # then commit results/imagenet/fits.json
 python -m duos analyze --dataset imagenet --analysis-step evaluate  # test metrics, bootstrap
+python -m duos analyze --dataset imagenet --analysis-step sensitivity
+python -m duos analyze --dataset imagenet --analysis-step figures
+python -m duos analyze --dataset imagenet --analysis-step claims    # docs/claim-checks.md
+python -m duos report                          # refresh the tables of docs/reproduction-report.md
 ```
+
+The full Caltech 256 LP-FT runs are done by the group in `notebooks/<env>/01_lpft.ipynb`, one model
+at a time [USER 2026-12-02]. From the command line they need `python -m duos lpft --models <key>
+--final`. A run resumes from the last finished epoch of an interrupted trial and skips finished
+trials, so a model's folder `artifacts/runs/caltech256/<key>/` must not hold runs that should not
+count.
 
 GPU stages wait until `nvidia-smi` reports the GPU idle (another job may be using it). Logs are
 written to `artifacts/logs/`.
