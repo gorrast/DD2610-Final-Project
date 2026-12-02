@@ -71,3 +71,156 @@ recommendation, and two had no recommendation.
   (library metadata, runtime estimates, metric conventions). These are listed as `[PRIOR]` in
   `docs/SOURCES.md` and are to be verified offline before use.
 - All code is to be written in a fresh single-branch clone that does not contain `original_code`.
+
+## Session 2: scope alignment, build, run and evaluate (started 2026-12-02)
+
+- **Tool and model:** Claude Code, model Claude Opus 5.5 (`claude-opus-5-5`), effort set to "max" by
+  the group with `/effort`. The session started in Claude Code's plan mode.
+- **Where:** the fresh single-branch clone of `partB-LLM` made after session 1 (`<repo>`).
+- **Sub-agents:** none. Plan mode's built-in instructions suggest Explore and Plan sub-agents; the LLM
+  did not use them because `CLAUDE.md` and the group's message forbid sub-agents.
+
+### Prompts (verbatim)
+
+1. The group's message (the dataset path is replaced by `<data>`; nothing else is changed):
+
+````markdown
+# Task: align the plan with our final experiments, then build, run and evaluate
+
+Our group has narrowed the experiments since `docs/plans/LLM_RECREATION_PLAN.md` was written. Update the plan to match this message, then implement it. Work autonomously until every subtask is finished or blocked.
+
+Read `CLAUDE.md`, the plan, `docs/paper-gaps.md`, `docs/SOURCES.md` and `docs/llm-log.md` first. Their isolation and provenance rules stay in force. Where this message conflicts with the plan's *scope*, this message wins. Tag decisions taken from it `[USER <today's date>]`.
+
+## 1. Isolation
+
+- The paper (`docs/asymmetrics_duos.pdf`) is the only source for the method. Anything neither the paper nor this message specifies is yours to decide and record as a gap.
+- Stay inside: this clone, its own new `.venv` (including the packages installed there), and the dataset root in section 2. Do not list, search or read anything else on this machine. That includes sibling folders, home-directory caches, other projects' virtual environments and other sessions' transcripts. This applies to every tool, including Bash, PowerShell and Python.
+- Before any download, set `HF_HOME` and `TORCH_HOME` to folders under `artifacts/`, so the shared caches are never used or listed.
+- Network: package installs and pretrained weights only. No web pages, searches or model cards; no sub-agents.
+- The group has also run these experiments separately, outside this session. Some settings below are group decisions informed by those runs. You will not receive their results, code or logs. Do not look for them or try to infer them.
+- If you see forbidden material by accident, stop, record exactly what you saw in `docs/llm-log.md`, and tell us.
+
+## 2. Environment
+
+- Windows 11, native, RTX 3080 (10 GB). We will split the work of running the compute-heavy tasks, between local (Windows 11, RTX 3080), and in cloud on kaggle and colab. Do it as a set of python files, that all environments can share, and then environment-specific notebooks (.ipynb) that serves as entrypoints. 
+- Dataset root: `<data>` (on Windows 11 environment). Read only these, and never write there. In committed files, write `<data>` instead of the path; take it from an environment variable or argument.
+  - `caltech256/256_ObjectCategories`
+  - `imagenet/val`: 50,000 images in class folders `000`…`999`, in standard label order
+  - `imagenetv2-matched-frequency-format-val`: class folders `0`…`999`, named by label index
+- ImageNet V2 is therefore read locally, not from a Hugging Face dataset.
+- Another training job may be using the GPU. Check `nvidia-smi` before each GPU job and wait while it is busy. Never stop a process you did not start.
+
+## 3. Experiments (replaces the plan's scope)
+
+**Datasets.** ImageNet-1K and ImageNet V2 (matched-frequency) are inference only. Caltech 256 is LP → FT.
+
+- ImageNet: 5% of the 50,000 validation images (2,500) for calibration, 47,500 for test.
+- ImageNet V2: everything is test. Reuse the temperatures and Duo weights fitted on ImageNet.
+- Caltech 256: 70/15/15 train/validation/test. Validation serves both model selection and calibration.
+
+**Models.** The same eight on every dataset:
+
+| Role | Model | Weights |
+|---|---|---|
+| Base | ConvNeXt-Base | torchvision `IMAGENET1K_V1` |
+| Base | CLIP ViT-B/16 (LAION-2B) | timm; choose with the G9 rule below |
+| Sidekick | ResNet-10T | timm `resnet10t.c3_in1k` |
+| Sidekick | ResNet-18, 50, 101, 152 | torchvision `IMAGENET1K_V1` |
+| Sidekick | ResNet-200D | timm `resnet200d.ra2_in1k` |
+
+G9 rule: among the LAION-2B-pretrained CLIP ViT-B/16 classifiers timm lists with an ImageNet-1K head, choose the one whose ImageNet accuracy is closest to the paper's App. G base line. Record the candidates and the choice.
+
+**Pairs.** 2 bases × 6 sidekicks = 12 Duos per dataset.
+
+**Methods compared.** Temperature-scaled base, Unweighted Duo, learned-weight Duo, and UQ-only Duo.
+
+**Metrics.** Accuracy, AUROC of correctness, AURC and SAC@98, against FLOPs balance (the analogues of the paper's Figures 3–6). NLL, Brier and ECE are secondary diagnostics.
+
+**FLOPs.** Use `fvcore.nn.FlopCountAnalysis` on one 224 × 224 image in eval mode, a multiply-add counting as one operation, with timm's fused attention disabled. Record unsupported operators. `fvcore` is an approved extra dependency. This settles G10.
+
+**Removed.** iWildCam; SwinV2 and EfficientNetV2-L; every non-ResNet sidekick; Tables 1–2, deep ensembles and the ResNet-50 pool (G23 and G24 no longer apply); model soups; throughput; per-family hyperparameter reuse; and the 3-seed reruns. The Dynamic Duos extension is also out of scope: we start it only after this reproduction is frozen.
+
+## 4. Caltech 256 training protocol
+
+Tune every model separately, one seed per trial. These settings are fixed:
+
+- LP for 8 epochs, then FT for 16 epochs from the best LP checkpoint.
+- FT: AdamW, weight decay fixed at **1e-6**, 2 warm-up epochs, then cosine annealing.
+- Batch size 128 unless stated otherwise below.
+- Keep the FT trial with the best validation accuracy.
+
+**LP learning rates, 4 trials for each of the 8 models** (batch 128): 1.4e-3, 1.8e-3, 2.5e-3, 3.4e-3.
+
+**FT learning rates:**
+
+| Models | Trials | Learning rates |
+|---|---|---|
+| All 6 ResNets (batch 128) | 4 | 3.7e-5, 5.9e-5, 9.4e-5, 1.5e-4 |
+| ConvNeXt-Base | 6 | 1.26e-6, 3.22e-6, 5.23e-6, 1.08e-5, 2.25e-5, 2.70e-5 |
+| CLIP ViT-B/16 | 6 | 1.18e-6, 3.21e-6, 1.03e-5, 2.96e-5, 1.11e-4, 2.59e-4 |
+
+The ResNet points are a fixed grid the group chose. The base-model points are random log-uniform draws over the paper's range [1e-6, 3e-4].
+
+**Batch size and precision on 10 GB:**
+
+- **Base models:** bf16 autocast, with gradient accumulation to an effective batch of 128. Micro-batches of 32 (ConvNeXt-Base) and 64 (ViT) fit.
+- **ResNets:** fp32 and real batches, no accumulation, because accumulation would not reproduce BatchNorm's batch-128 statistics.
+  - ResNet-10T and ResNet-18: batch 128.
+  - ResNet-152 and ResNet-200D: batch **32**, with both the LP and FT grids multiplied by √(32/128) = **½**. For FT that is 1.85e-5, 2.95e-5, 4.7e-5, 7.5e-5; for LP, 7e-4, 9e-4, 1.25e-3, 1.7e-3.
+  - ResNet-50 and ResNet-101: batch 128 if a full fp32 FT step fits, otherwise batch 32 with the halved grids.
+
+
+**Yours to decide and record as gaps:** everything else the paper leaves open. Choose from the paper and your own judgement. The existing defaults in `docs/paper-gaps.md` may stay where section 3 or 4 does not override them.
+
+## 5. Order of work
+
+Commit locally after each milestone; never push.
+
+1. **Align the docs.** Update the plan, `docs/paper-gaps.md` (G7–G11, G14, G17, G18, G21–G24) and `docs/SOURCES.md`. Log this message verbatim in `docs/llm-log.md`, with placeholder paths.
+2. **Core logic**: all linear probing, fine-tuning and needed logic in separated python scripts, with unit tests.
+3. **LP-FT notebook**: .ipynb files for running linear probing and fine-tuning on all models, one at a time, utilizing the functions in the shared python scripts. One .ipynb for each environment (Windows 11-3080, kaggle, colab)
+4. **Inference notebook**: .ipynb files for running inference using the trained models, to produce the logits. One .ipynb for each environment (Windows 11-3080, kaggle, colab).
+5. **Final notebook**: .ipynb files for running the final experiments using the computed logits. Compute all metrics, and produce all graphs that can then be compared against the authors output in the paper. 
+6. **Write-up**: Produce a final `docs/reproduction-report.md` with results, a claim-by-claim comparison with the paper, gaps with measured effects, deviations, and known problems. Update the source and gap logs.
+
+## 6. Working rules
+
+- **Do not stop to ask** about ordinary choices. Decide, record, continue. Stop only for a possible isolation breach, or something destructive outside this clone.
+- **Test as you build.** Run the relevant tests before moving on. Nothing counts as done on the strength of code that has not been run.
+- **When blocked:** debug, and try up to three genuinely different fixes. If it is still blocked, record it in `docs/status.md` (what failed, the exact error, what you tried, what you need from us), then move on to the next subtask that does not depend on it. Return to blocked items at the end.
+- **Long jobs:** run them in the background with a log file, confirm they are making progress, and do CPU work meanwhile. Keep `docs/status.md` current (done / running / blocked / not started) so an interrupted session can continue from it.
+- **Validation and test stay separate.** Select and calibrate on validation only. Finalise each stage's choices before computing its test metrics. Do not change anything to move results closer to the paper. Fix genuine bugs, and log any fix made after seeing test results together with the results before and after.
+- **Do not reduce the protocol silently.** If something cannot run as specified, use the smallest deviation that works, tag it `[DEV]`, and report it.
+- **Report honestly:** failed trials, negative results and unexplained differences included.
+
+## 7. Finished when
+
+Each step in section 5 is complete or recorded as blocked in `docs/status.md`; tests pass or their failures are listed; results and figures are in `results/`; the logs are current; and everything is committed locally. Then freeze the implementation: make no further changes, and report the commit hash, what finished, what is blocked, the main results and the decisions you most want us to review.
+````
+
+2. Plan approval: the LLM wrote an execution plan in plan mode and the group approved it in Claude
+   Code's plan-approval dialog, without further text. The approved plan is summarised under
+   "Planning" below; its content is carried into `docs/plans/LLM_RECREATION_PLAN.md`.
+
+### Planning (before any file was changed)
+
+- **Read:** `CLAUDE.md`, the plan, `docs/paper-gaps.md`, `docs/SOURCES.md`, this log, `README.md`,
+  `.gitignore`, `.claude/settings.json`, `docs/project-proposal.md`, and the paper (all 30 pages).
+  The PDF's page-range reader failed because no PDF renderer is installed; the whole PDF was then read
+  through the tool's built-in PDF support.
+- **Checked:** the last four commit messages on `partB-LLM`; file counts in the three dataset folders
+  (not the dataset root); Python version, GPU state through `nvidia-smi --query-gpu` (no process
+  list), free disk space and CPU count. Details in `docs/SOURCES.md` (S10-S13).
+- **Questions to the group:** none; the plan stated its assumptions instead (the LLM runs every GPU
+  job on the local 3080, the cloud notebooks are an offload option).
+- **Main decisions in the plan** (recorded in `docs/paper-gaps.md`): 224 x 224 for every model and
+  stage, including the G9 measurement; G9 scored on the ImageNet calibration split, never on test
+  images; linear probing on cached features of the frozen backbone (no augmentation in LP); validation
+  accuracy selects the epoch within a trial and then the trial; FLOPs counted with the dataset's head;
+  the UQ-only Duo gets no NLL or Brier; ranking metrics use a numerically stable uncertainty score; the
+  notebooks are generated from shared cells and smoke-tested by running their cells in-process, not
+  through a Jupyter kernel (so no system Jupyter paths are read).
+
+### Work log
+
+Milestones are appended below as they are committed.

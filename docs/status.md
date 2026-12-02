@@ -1,0 +1,45 @@
+# Status
+
+Current state of the session 2 work, so an interrupted session can continue. States: **done**,
+**running**, **blocked**, **not started**. Logs of GPU jobs are under `artifacts/logs/` (local only).
+
+Last updated: 2026-12-02, M1.
+
+## Milestones
+
+| Step | State | Notes |
+|---|---|---|
+| M1 Align the docs | done | Plan, gaps, sources, LLM log updated; this file created |
+| M0 Environment (`.venv`) | not started | |
+| M2 Core logic + unit tests | not started | |
+| Prerequisites (splits, memory test, FLOPs, G9, check) | not started | |
+| M3 LP-FT notebooks | not started | |
+| M4 Inference notebooks | not started | |
+| M5 Analysis notebooks | not started | |
+| M6 Report and freeze | not started | |
+
+## GPU jobs (local RTX 3080)
+
+| Job | State | Log | Notes |
+|---|---|---|---|
+| ImageNet + V2 inference | not started | | |
+| Caltech LP-FT: ResNet-18 | not started | | |
+| Caltech LP-FT: ConvNeXt-B | not started | | |
+| Caltech LP-FT: ViT-B/16 | not started | | |
+| Caltech LP-FT: ResNet-10T | not started | | |
+| Caltech LP-FT: ResNet-50 | not started | | |
+| Caltech LP-FT: ResNet-101 | not started | | |
+| Caltech LP-FT: ResNet-152 | not started | | |
+| Caltech LP-FT: ResNet-200D | not started | | |
+| Caltech inference | not started | | |
+
+## Blocked items
+
+None.
+
+## How to resume
+
+1. Open a shell in `<repo>` and load the environment: `source tools/env.sh` (Git Bash) or
+   `. tools/env.ps1` (PowerShell). Set `DUOS_DATA` to `<data>`.
+2. Every GPU job is resumable: rerunning the same command skips finished trials and continues an
+   interrupted trial from its last completed epoch.
