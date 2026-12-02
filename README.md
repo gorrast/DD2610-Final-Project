@@ -46,13 +46,13 @@ Builds and evaluates the Duos. Nothing is trained here: a Duo has no head to tra
 | 1 · Data | | Caltech-256, ImageNet validation set, ImageNetV2 |
 | 2 · Configs | | `backbones.csv` (our 8 models with GFLOPs, counted with fvcore) and `duos.csv` (2 bases × 6 sidekicks) |
 | 3 · Weights | `train/download_imagenet_models.py` | Caltech: `ff.pth` from Hugging Face. ImageNet: the pretrained weights |
-| 4 · Logits | `1_single_model_prediction.py` | Every model's logits on val, test and ImageNetV2 |
+| 4 · Logits | `1_single_model_prediction.py` | Every model's logits on val, test and ImageNetV2. Each model's logits go to Hugging Face as soon as they're done |
 | 5 · Temperatures | `2_temp_scale.py`, `3_duo_temp_scale.py` | One temperature per model; two per Duo |
 | 6 · Metrics | `4_evaluate_predictions.py`, `5_evaluate_duo_predictions.py` | Accuracy, F1, NLL, ECE, AUROC, AURC, SAC for single models and Duos |
 | 7 · Figures | our plotting code | Each metric against the Duo's FLOP balance (sidekick ÷ base GFLOPs), as in paper Figures 3–6 |
-| 8 · Share | | Logits to `partA/logits/<model>/`, one CSV per dataset and split. Configs, temperatures, metrics, figures and labels to `partA/evaluation/` |
+| 8 · Share | | Configs, temperatures, metrics, figures and labels to `partA/evaluation/`; any logits whose upload failed in step 4 |
 
-The logits are saved so nobody has to rerun step 4: downloading them takes minutes, while recomputing them takes about an hour on a GPU. In `partA/logits/<model>/`, the files are `caltech256_{val,test}.csv` and `imagenet_{val,test,ood_test}.csv`, where `ood_test` is ImageNetV2. Their rows follow the labels in `partA/evaluation/y-prediction/<dataset>/<split>/point_prediction.csv`.
+**Logits are saved as they're computed.** Step 4 is the longest step, about 1–1.5 h, so it doesn't wait until the end. It first copies any logits already in `partA/logits/` into the working folder. The authors' script skips models whose files exist, so a failed run continues where it stopped. The script then runs one model at a time, and each model's new logits are uploaded as soon as they're done. This also means nobody else has to rerun step 4: downloading the logits takes minutes, while recomputing them takes about an hour on a GPU. In `partA/logits/<model>/`, the files are `caltech256_{val,test}.csv` and `imagenet_{val,test,ood_test}.csv`, where `ood_test` is ImageNetV2. Their rows follow the labels in `partA/evaluation/y-prediction/<dataset>/<split>/point_prediction.csv`.
 
 **Duo modes in the results:**
 * `temperature_weighted` is the paper's Duo, with learned weights.
