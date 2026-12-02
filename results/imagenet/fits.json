@@ -1,0 +1,189 @@
+{
+  "dataset": "imagenet",
+  "fit_split": "imagenet/calib",
+  "n": 2500,
+  "fit_relpaths_sha256": "684e6095f3a18c505394d2a88ede5daca2fecc0e87761534f36b2a48c2157869",
+  "logits_sha256": {
+    "convnext_base": "a4e515c3276f978547cd6a8b0eb5aa0e33b18398fc4403f7924e0a661645db7a",
+    "vit_b16_clip": "7c3e22ed626735e0f12e9085c1aeab5a2d3da76e7b8ff909b1fb4e6b874dee7c",
+    "resnet10t": "c43292ff014740724e719c8211784ea60c1355d18d03549aa4f92008a06d27cf",
+    "resnet18": "1069cfe1e13b7bd89441dae5bd50b208c925e605a3e0c87fb0e77d149e87df5f",
+    "resnet50": "42278130e2c564093388af066ab80e8cced49f27403364f6a860d23bd1d8cf60",
+    "resnet101": "29f14713df8946846d54682bb3f7aecfd2a0b5d4d7cdd8df9f4733ffed2133fc",
+    "resnet152": "a3523ddf38ceb3b7047499117161e1ac3341b9c23088c917632bf8b7563dad40",
+    "resnet200d": "9299b5636bb499d679188f623151437af6de262119d43b6b9b603a1e2e477925"
+  },
+  "temperatures": {
+    "convnext_base": {
+      "T": 0.7626127011934128,
+      "nll": 0.6673143336147892,
+      "nll_raw": 0.8667908767882747,
+      "iterations": 27,
+      "converged": true
+    },
+    "vit_b16_clip": {
+      "T": 0.8668883956113301,
+      "nll": 0.5850363017549953,
+      "nll_raw": 0.622063693195114,
+      "iterations": 26,
+      "converged": true
+    },
+    "resnet10t": {
+      "T": 0.7646466889033547,
+      "nll": 1.3415150633555712,
+      "nll_raw": 1.4270100451427494,
+      "iterations": 6,
+      "converged": true
+    },
+    "resnet18": {
+      "T": 1.0958268318625386,
+      "nll": 1.25275694744012,
+      "nll_raw": 1.2611645610813806,
+      "iterations": 24,
+      "converged": true
+    },
+    "resnet50": {
+      "T": 1.1288884823104062,
+      "nll": 0.9550743646123534,
+      "nll_raw": 0.9677502244563477,
+      "iterations": 25,
+      "converged": true
+    },
+    "resnet101": {
+      "T": 1.2027660242597833,
+      "nll": 0.8955824087568551,
+      "nll_raw": 0.9234638239864904,
+      "iterations": 25,
+      "converged": true
+    },
+    "resnet152": {
+      "T": 1.2153807138504689,
+      "nll": 0.8769004016408811,
+      "nll_raw": 0.9079183483489122,
+      "iterations": 25,
+      "converged": true
+    },
+    "resnet200d": {
+      "T": 1.026630000498421,
+      "nll": 0.7028434177689163,
+      "nll_raw": 0.703914760769819,
+      "iterations": 24,
+      "converged": true
+    }
+  },
+  "duo_weights": {
+    "convnext_base+resnet10t": {
+      "T_large": 1.0475713679207497,
+      "T_small": 0.2546727418317187,
+      "nll": 0.6439883820079625,
+      "nll_init": 0.8120626081690684,
+      "iterations": 29,
+      "converged": true
+    },
+    "convnext_base+resnet18": {
+      "T_large": 1.0215182646985776,
+      "T_small": 0.19112444472027845,
+      "nll": 0.6394153847955831,
+      "nll_init": 0.9482283830706015,
+      "iterations": 32,
+      "converged": true
+    },
+    "convnext_base+resnet50": {
+      "T_large": 0.9134101612983266,
+      "T_small": 0.2525030232461909,
+      "nll": 0.6268099048093022,
+      "nll_init": 0.9193276574727621,
+      "iterations": 33,
+      "converged": true
+    },
+    "convnext_base+resnet101": {
+      "T_large": 0.8845086681420363,
+      "T_small": 0.25427891444035833,
+      "nll": 0.6247375673608548,
+      "nll_init": 0.9482656375889532,
+      "iterations": 32,
+      "converged": true
+    },
+    "convnext_base+resnet152": {
+      "T_large": 0.8752677974662708,
+      "T_small": 0.2580207480506625,
+      "nll": 0.6240695996795613,
+      "nll_init": 0.9455640009994085,
+      "iterations": 33,
+      "converged": true
+    },
+    "convnext_base+resnet200d": {
+      "T_large": 0.7423521506312786,
+      "T_small": 0.43804968450079923,
+      "nll": 0.619020051547202,
+      "nll_init": 0.8774255011214791,
+      "iterations": 30,
+      "converged": true
+    },
+    "vit_b16_clip+resnet10t": {
+      "T_large": 0.954617759135875,
+      "T_small": 0.21967647124982637,
+      "nll": 0.5701699160450481,
+      "nll_init": 0.7460251923278051,
+      "iterations": 30,
+      "converged": true
+    },
+    "vit_b16_clip+resnet18": {
+      "T_large": 0.9445642608289156,
+      "T_small": 0.15657068905454494,
+      "nll": 0.5691017714022829,
+      "nll_init": 0.8783491019223993,
+      "iterations": 33,
+      "converged": true
+    },
+    "vit_b16_clip+resnet50": {
+      "T_large": 0.8609663982708449,
+      "T_small": 0.21423433866174432,
+      "nll": 0.5591775797443876,
+      "nll_init": 0.8527046766851074,
+      "iterations": 32,
+      "converged": true
+    },
+    "vit_b16_clip+resnet101": {
+      "T_large": 0.8439444988897988,
+      "T_small": 0.21514759548793144,
+      "nll": 0.5572036126428228,
+      "nll_init": 0.877923842617546,
+      "iterations": 33,
+      "converged": true
+    },
+    "vit_b16_clip+resnet152": {
+      "T_large": 0.8359534835830399,
+      "T_small": 0.2188865527522123,
+      "nll": 0.5565465291766045,
+      "nll_init": 0.8735114212540804,
+      "iterations": 33,
+      "converged": true
+    },
+    "vit_b16_clip+resnet200d": {
+      "T_large": 0.7950326292352624,
+      "T_small": 0.316900748260131,
+      "nll": 0.559042907131153,
+      "nll_init": 0.8376730981855297,
+      "iterations": 33,
+      "converged": true
+    }
+  },
+  "metadata": {
+    "created_utc": "2026-12-02T12:30:48+00:00",
+    "environment": "local",
+    "git_commit": "b8809112d4b9c1d62751b3544ee0ff4e06836eaa-dirty",
+    "versions": {
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "torch": "2.14.1+cu130",
+      "cuda_runtime": "13.0",
+      "torchvision": "0.29.1+cu130",
+      "timm": "1.0.31",
+      "numpy": "2.5.4",
+      "sklearn": "1.9.1",
+      "scipy": "1.18.1",
+      "fvcore": "0.1.5.post20221221"
+    }
+  }
+}
