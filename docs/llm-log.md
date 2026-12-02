@@ -277,3 +277,20 @@ Milestones are appended below as they are committed.
   the GPU process list; the IDs (numbers only, no names) appeared in its console output and in a first
   version of `results/setup/memfit.csv`. They were not used. The code now keeps only the first sentence
   of the message and the file was regenerated before any commit.
+
+- **M3 and M4, notebooks (commit "Smoke-test the LP-FT and inference notebooks (M3, M4)").** The
+  nine notebooks (`01_lpft`, `02_inference`, `03_analysis` for `local_rtx3080`, `kaggle`, `colab`)
+  share every cell except the environment cell. `tests/test_notebook_smoke.py` (marker `slow`) runs
+  them in a subprocess on fake data without a GPU: `01_lpft` for all three environments (for Kaggle and
+  Colab the environment cell is skipped, since it needs those platforms) and `03_analysis` through fit,
+  evaluate, sensitivity and figures; all pass. Real-data smoke runs: `01_lpft` (ResNet-10T, smoke
+  mode, 4 worker processes) and `02_inference` (ResNet-18, 48 images per split, ImageNet and V2). The
+  first of these was meant to run on the CPU, but an empty `CUDA_VISIBLE_DEVICES` does not hide the GPU
+  on Windows, so it ran for about 20 seconds on the GPU next to the queued ImageNet inference (each
+  process caps its own GPU memory, so nothing spilled; the only effect is a slightly longer inference
+  time in that log). The tests now use `CUDA_VISIBLE_DEVICES=-1`. The Kaggle and Colab environment
+  cells themselves are untested here.
+- **GPU queue started** at commit `a59c023` with `bash tools/gpu_queue.sh`: ImageNet and V2 inference
+  (eight models and the G9 runner-up), then LP-FT for ResNet-18, ConvNeXt-B, ViT-B/16, ResNet-10T,
+  ResNet-50, ResNet-101, ResNet-152 and ResNet-200D, then Caltech inference. Projected from the
+  measured step times: about 16 hours.
