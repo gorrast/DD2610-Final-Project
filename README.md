@@ -10,7 +10,8 @@ The work is split over two Kaggle notebooks, joined by our Hugging Face repo [`d
 flowchart LR
     T["kaggle_training_template.ipynb<br/>one run per group member"] -->|"ff.pth, lp.pth, compute_time.txt"| HF[("Hugging Face<br/>partA/models/&lt;model&gt;/")]
     HF -->|"all eight ff.pth"| E["kaggle_duo_evaluation.ipynb<br/>run once"]
-    E -->|"metrics, figures, logits"| R[("Hugging Face<br/>partA/evaluation/")]
+    E -->|"logits"| L[("Hugging Face<br/>partA/logits/&lt;model&gt;/")]
+    E -->|"metrics, figures"| R[("Hugging Face<br/>partA/evaluation/")]
 ```
 
 1. **Training** is split between group members: each runs the training notebook for their own models. Every finished model is uploaded to `partA/models/<model>/`.
@@ -49,7 +50,9 @@ Builds and evaluates the Duos. Nothing is trained here: a Duo has no head to tra
 | 5 · Temperatures | `2_temp_scale.py`, `3_duo_temp_scale.py` | One temperature per model; two per Duo |
 | 6 · Metrics | `4_evaluate_predictions.py`, `5_evaluate_duo_predictions.py` | Accuracy, F1, NLL, ECE, AUROC, AURC, SAC for single models and Duos |
 | 7 · Figures | our plotting code | Each metric against the Duo's FLOP balance (sidekick ÷ base GFLOPs), as in paper Figures 3–6 |
-| 8 · Share | | Configs, temperatures, metrics, figures and Caltech logits to `partA/evaluation/` |
+| 8 · Share | | Logits to `partA/logits/<model>/`, one CSV per dataset and split. Configs, temperatures, metrics, figures and labels to `partA/evaluation/` |
+
+The logits are saved so nobody has to rerun step 4: downloading them takes minutes, while recomputing them takes about an hour on a GPU. In `partA/logits/<model>/`, the files are `caltech256_{val,test}.csv` and `imagenet_{val,test,ood_test}.csv`, where `ood_test` is ImageNetV2. Their rows follow the labels in `partA/evaluation/y-prediction/<dataset>/<split>/point_prediction.csv`.
 
 **Duo modes in the results:**
 * `temperature_weighted` is the paper's Duo, with learned weights.
