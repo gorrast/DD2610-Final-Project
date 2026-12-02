@@ -48,7 +48,7 @@ Builds and evaluates the Duos. Nothing is trained here: a Duo has no head to tra
 | 3 · Data | | Caltech-256, ImageNet validation set, ImageNetV2, only if some model's logits are missing |
 | 4 · Weights | `train/download_imagenet_models.py` | Caltech: `ff.pth` from Hugging Face. ImageNet: the pretrained weights. Only for missing models |
 | 5 · Logits | `1_single_model_prediction.py` | Logits on val, test and ImageNetV2 for missing models, each uploaded to Hugging Face when done |
-| 6 · Temperatures | `2_temp_scale.py`, `3_duo_temp_scale.py` | One temperature per model; two per Duo |
+| 6 · Temperatures | `2_temp_scale.py`, `3_duo_temp_scale.py` | One temperature per model; two per Duo. Reused from Hugging Face, with step 7's metrics, when that dataset's logits weren't recomputed. `RECOMPUTE_RESULTS = True` recomputes them |
 | 7 · Metrics | `4_evaluate_predictions.py`, `5_evaluate_duo_predictions.py` | Accuracy, F1, NLL, ECE, AUROC, AURC, SAC for single models and Duos |
 | 8 · Figures | `plot_all_datasets` (`plot_2_duos.ipynb`) | The paper's Accuracy, AUROC, AURC and SAC@98 figures against FLOP balance (sidekick ÷ base GFLOPs) |
 | 9 · Share | | Configs, temperatures, metrics, figures and labels to `partA/evaluation/`; any logits whose upload failed in step 5 |
