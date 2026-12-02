@@ -12,3 +12,10 @@ __pycache__/
 
 # Per-machine Claude Code settings
 .claude/settings.local.json
+
+# Machine-specific environment (dataset paths); see tools/env.sh
+tools/env.local.sh
+tools/env.local.ps1
+
+# Notebook editor state
+.ipynb_checkpoints/

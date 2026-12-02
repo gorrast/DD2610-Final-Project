@@ -38,9 +38,9 @@ a `[LIB]` row or a measurement.
 
 | ID | Recalled item | Where it was used | Check that replaces it | Status |
 |---|---|---|---|---|
-| PR1 | Per-model GFLOPS, parameter counts and accuracies in torchvision's weight metadata | Planning estimates; the observation that the paper's §3.1 numbers look like torchvision's published values (G8) | Read `weights.meta` offline | open |
-| PR2 | timm checkpoint naming and the existence of several CLIP ViT-B/16 LAION-2B variants (224 and 384 px, with and without an ImageNet-12k stage) | G9 candidate filter | `timm.list_pretrained()` and `pretrained_cfg` offline | open |
-| PR3 | AdamW applies weight decay decoupled from the gradient, scaled by the learning rate | I8 | `torch.optim.AdamW` docstring | open |
+| PR1 | Per-model GFLOPS, parameter counts and accuracies in torchvision's weight metadata | Planning estimates; the observation that the paper's §3.1 numbers look like torchvision's published values (G8) | Read `weights.meta` offline | replaced by L4 |
+| PR2 | timm checkpoint naming and the existence of several CLIP ViT-B/16 LAION-2B variants (224 and 384 px, with and without an ImageNet-12k stage) | G9 candidate filter | `timm.list_pretrained()` and `pretrained_cfg` offline | replaced by L5 |
+| PR3 | AdamW applies weight decay decoupled from the gradient, scaled by the learning rate | I8 | `torch.optim.AdamW` docstring | replaced by L8 |
 | PR4 | PyTorch ships a FLOP counter under `torch.utils.flop_counter` | G10 (session 1) | Superseded: FLOPs are counted with fvcore `[USER 2026-12-02]` | withdrawn |
 | PR5 | ImageNet class indices follow sorted WordNet ids in torchvision and timm | Label mapping | Superseded: the group states the folders `000`...`999` are in standard label order `[USER 2026-12-02]`; still checked by the accuracy check | superseded |
 | PR6 | ImageNet V2 has three variants; matched-frequency costs roughly ten accuracy points | G14 | Superseded: matched-frequency is the group's choice `[USER 2026-12-02]` | superseded |
@@ -50,22 +50,33 @@ a `[LIB]` row or a measurement.
 | PR10 | Training and inference throughput of an RTX 3080 | Runtime estimates in the plan | The timings logged by each GPU job | open |
 | PR11 | Common on-disk layouts of ImageNet validation data and Caltech 256 | Loader design (session 1) | Superseded: the group gave the layouts and S10 counted them | superseded |
 | PR12 | Softmax cross-entropy is convex in the logits, hence in the multiplicative weights (T_large, T_small) | G1 | Sensitivity analysis: different initialisations reach the same optimum | open |
-| PR13 | Some timm checkpoints have native train/test resolutions other than 224 (for example the ResNet-10T and ResNet-200D tags, and the 384 px CLIP variants) | G9, G12 | `pretrained_cfg` offline | open |
-| PR14 | torchvision's ConvNeXt constructors set a non-zero stochastic-depth probability by default | G25 | `inspect.getsource` of the constructor | open |
-| PR15 | fvcore counts one fused multiply-add as one flop and traces the model with TorchScript, which may break on recent torch versions | G10, environment | fvcore docstring and running it on the installed torch | open |
-| PR16 | timm has a global switch for fused attention (`timm.layers.set_fused_attn`, environment variable `TIMM_FUSED_ATTN`) | G10 | `inspect` of `timm.layers` | open |
+| PR13 | Some timm checkpoints have native train/test resolutions other than 224 (for example the ResNet-10T and ResNet-200D tags, and the 384 px CLIP variants) | G9, G12 | `pretrained_cfg` offline | replaced by L5 |
+| PR14 | torchvision's ConvNeXt constructors set a non-zero stochastic-depth probability by default | G25 | `inspect.getsource` of the constructor | replaced by L6 |
+| PR15 | fvcore counts one fused multiply-add as one flop and traces the model with TorchScript, which may break on recent torch versions | G10, environment | fvcore docstring and running it on the installed torch | replaced by L2 |
+| PR16 | timm has a global switch for fused attention (`timm.layers.set_fused_attn`, environment variable `TIMM_FUSED_ATTN`) | G10 | `inspect` of `timm.layers` | replaced by L3 |
 | PR17 | Pre-Ampere GPUs (P100, T4) have no native bf16 support | Cloud fallback for the base models (G21) | `torch.cuda.is_bf16_supported()` at run time | open |
 | PR18 | Kaggle and Colab filesystem conventions (`/kaggle/input`, `/kaggle/working`, Drive mounted at `/content/drive`) and Kaggle's session time limit | Cloud notebooks | Cannot be checked here; the group runs those notebooks | open |
 | PR19 | On Windows, DataLoader workers are spawned, so datasets and transforms must be importable and picklable | `duos/data.py` design | Running the loaders on Windows | open |
 | PR20 | The cache and config locations of pip, Hugging Face Hub, torch hub, matplotlib, IPython and Jupyter can be redirected with `PIP_CACHE_DIR`, `PIP_CONFIG_FILE`, `HF_HOME`, `TORCH_HOME`, `MPLCONFIGDIR`, `IPYTHONDIR` and `JUPYTER_*` | Isolation setup (`tools/env.sh`, `duos/__init__.py`) | The caches appear under `artifacts/cache/` | open |
-| PR21 | PyTorch CUDA wheels are served from per-CUDA-version package indexes | Installing torch | The install succeeds and CUDA is available | open |
+| PR21 | PyTorch CUDA wheels are served from per-CUDA-version package indexes | Installing torch | The install succeeds and CUDA is available | confirmed (L1; cu130 index) |
 
 ## Offline library lookups (`[LIB]`)
 
-One row per lookup:
+One row per lookup. Session 2 environment: Python 3.13.5 in `.venv`; full pins in `requirements.txt`.
 
 | ID | Date | Package and version | Object inspected | What was read | Used in |
 |---|---|---|---|---|---|
+| L1 | 2026-12-02 | torch==2.14.1+cu130 | `torch.cuda` device queries, `is_bf16_supported`, `backends.cuda.matmul.allow_tf32`, `backends.cudnn.allow_tf32`, `get_float32_matmul_precision` | CUDA runtime 13.0, cuDNN 9.24, compute capability 8.6, bf16 supported; TF32 off for matmuls and on for cuDNN convolutions by default; float32 matmul precision "highest" | G21, M0 |
+| L2 | 2026-12-02 | fvcore==0.1.5.post20221221 | `FlopCountAnalysis` docstring; a run on torchvision `resnet18` and timm `vit_base_patch16_clip_224` (no weights) at 1x3x224x224 | "We count one fused multiply-add as one flop"; tracing works on torch 2.14 with deprecation warnings only; ResNet-18 1.819 G (`weights.meta` 1.814 G); ViT-B/16 CLIP 17.58 G with unsupported `aten::add`, `aten::mul`, `aten::softmax`, `aten::gelu` | G10, PR15 |
+| L3 | 2026-12-02 | timm==1.0.31 | Source of `timm.layers.set_fused_attn`, `use_fused_attn`, `vision_transformer.Attention.__init__` and `.forward` | `set_fused_attn(False)` sets a global flag that `Attention` reads once at construction (`self.fused_attn = use_fused_attn()`); the non-fused path computes attention with explicit matmul and softmax | G10, PR16 |
+| L4 | 2026-12-02 | torchvision==0.29.1+cu130 | `.meta` and `.transforms()` of `ConvNeXt_Base_Weights`, `ResNet18/50/101/152_Weights` `.IMAGENET1K_V1` | acc@1 84.062 / 69.758 / 76.13 / 77.374 / 78.312; GFLOPS 15.355 / 1.814 / 4.089 / 7.801 / 11.514; parameters 88,591,464 / 11,689,512 / 25,557,032 / 44,549,160 / 60,192,808; eval transform: resize 232 (ConvNeXt) or 256 (ResNets), centre crop 224, bilinear, ImageNet mean and std | G8, G12, accuracy check, PR1 |
+| L5 | 2026-12-02 | timm==1.0.31 | `timm.list_pretrained("vit_base_patch16_clip_*")`; `get_pretrained_cfg` of the LAION-2B tags, `resnet10t.c3_in1k` and `resnet200d.ra2_in1k` | 20 tags. LAION-2B tags with a 1000-class head: `vit_base_patch16_clip_224.laion2b_ft_in1k` (224, crop 1.0), `vit_base_patch16_clip_224.laion2b_ft_in12k_in1k` (224, crop 0.95), `vit_base_patch16_clip_384.laion2b_ft_in1k` and `vit_base_patch16_clip_384.laion2b_ft_in12k_in1k` (384, crop 1.0, "squash"); excluded: `.laion2b` (512 outputs) and `.laion2b_ft_in12k` (11,821 classes); all bicubic with the CLIP mean and std. `resnet10t.c3_in1k`: input 176 (crop 0.875), test input 224 (crop 0.95). `resnet200d.ra2_in1k`: input 256 (crop 0.95), test input 320 (crop 1.0). Both bicubic with the ImageNet mean and std | G9, G12, PR2, PR13 |
+| L6 | 2026-12-02 | torchvision==0.29.1 | Source of `convnext_base`; module scan of `convnext_base` and `resnet50` | `stochastic_depth_prob` defaults to 0.5, rising linearly from 0 to 0.5 over the 36 blocks; ConvNeXt head = LayerNorm2d, Flatten, Linear(1024, 1000); torchvision ResNets have no dropout or stochastic depth; their head is `fc` | G25, PR14, model heads |
+| L7 | 2026-12-02 | timm==1.0.31 | Module scan of `resnet10t`, `resnet200d`, `vit_base_patch16_clip_224` and `_384` (no weights) | No DropPath and no Dropout with p > 0 by default; heads Linear(512 / 2048 / 768, 1000) | G25, model heads |
+| L8 | 2026-12-02 | torch==2.14.1 | `torch.optim.AdamW` signature and docstring | Defaults lr 1e-3, betas (0.9, 0.999), eps 1e-8, weight_decay 0.01; the decay is applied as theta <- theta - lr * lambda * theta, outside the moment estimates | G21, PR3, I8 |
+| L9 | 2026-12-02 | torchvision==0.29.1 | Signatures of `RandAugment`, `RandomResizedCrop`, `RandomHorizontalFlip` | RandAugment: 2 ops, magnitude 9, 31 bins, nearest interpolation; RandomResizedCrop: scale (0.08, 1.0), ratio (3/4, 4/3), bilinear, antialias; flip p = 0.5 | G19 |
+| L10 | 2026-12-02 | torch==2.14.1 | `torch.optim.LBFGS` signature | lr 1, max_iter 20, tolerance_grad 1e-7, tolerance_change 1e-9, history 100, no line search by default | G1 |
+| L11 | 2026-12-02 | torch==2.14.1 | Source of `nn.Linear.reset_parameters` | Kaiming-uniform with a = sqrt(5), i.e. U(-1/sqrt(fan_in), 1/sqrt(fan_in)) for weights and bias | G21 |
 
 ## Not consulted
 

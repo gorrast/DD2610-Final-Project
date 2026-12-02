@@ -75,5 +75,5 @@ longer open gaps but are kept so the record shows what the paper left out.
 | I5 | `[P App. A.3]` | The ImageNet validation set is called the "official test split". |
 | I6 | `[P App. B]` vs `[P Fig. 8]` | The text gives R^2 = 0.795 for Duos, the figure shows 0.826. The caption says ConvNeXt-Large-based Duos, the annotation says ConvNeXt-Base. |
 | I7 | `[P Tab. 1]` vs `[P Tab. 2, App. E]` | DE(m=2) and DE(m=5) report slightly different numbers in the two tables for what is described as the same setup. App. E says the ensemble setup is "identical to Table 2", the table it sits under. |
-| I8 | `[P App. A.2]` | The weight-decay range [1e-8, 1e-5] is negligible under AdamW's decoupled decay, so that search dimension cannot matter `[PRIOR, verify in docstring]`. |
+| I8 | `[P App. A.2]` | The weight-decay range [1e-8, 1e-5] is negligible under AdamW's decoupled decay (theta <- theta - lr * lambda * theta, so at most 3e-4 x 1e-5 = 3e-9 of each weight per step), so that search dimension cannot matter `[LIB torch==2.14.1: optim.AdamW]`. |
 | I9 | `[P §3.1]` | The example sidekick is named "RegNeXt-1.6GF"; the citation [46] and the quoted size point to RegNetX-1.6GF `[PRIOR]`. |

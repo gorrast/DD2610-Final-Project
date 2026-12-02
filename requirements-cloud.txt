@@ -1,0 +1,4 @@
+# Extra packages for Kaggle and Colab, which ship torch, torchvision, numpy, scipy, scikit-learn,
+# pandas, matplotlib and pillow already. Versions match the local .venv (requirements.txt).
+timm==1.0.31
+fvcore==0.1.5.post20221221

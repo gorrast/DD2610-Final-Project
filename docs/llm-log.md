@@ -224,3 +224,14 @@ Each step in section 5 is complete or recorded as blocked in `docs/status.md`; t
 ### Work log
 
 Milestones are appended below as they are committed.
+
+- **M0, environment (commit "Pin the environment and record library facts (M0)").** Created `.venv`
+  (Python 3.13.5) with every cache, temp and config folder under `artifacts/` (`tools/env.sh`,
+  `tools/env.ps1`; the data root lives in the untracked `tools/env.local.*`). Installed torch 2.14.1 and
+  torchvision 0.29.1 from the PyTorch CUDA 13.0 wheel index (the driver reports CUDA 13.3), then timm,
+  fvcore and the scientific stack; pinned them in `requirements.txt` (and `requirements-cloud.txt` for
+  Kaggle and Colab). Verified CUDA, native bf16 on the 3080, fvcore tracing of a timm ViT with fused
+  attention off, `weights.meta` of the torchvision checkpoints, the timm LAION-2B ViT-B/16 tags (four
+  G9 candidates), sidekick configs, default stochastic depth and dropout, and the AdamW, RandAugment,
+  RandomResizedCrop and LBFGS defaults. Each lookup is a LIB row (L1-L11) in `docs/SOURCES.md`; eight
+  PRIOR items are now resolved by them, and I8 cites the AdamW docstring.
