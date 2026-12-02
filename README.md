@@ -44,7 +44,7 @@ Builds and evaluates the Duos. Nothing is trained here: a Duo has no head to tra
 | Section | Authors' code | Output |
 |---|---|---|
 | 1 · Configs | | `backbones.csv` (our 8 models with GFLOPs, counted with fvcore) and `duos.csv` (2 bases × 6 sidekicks) |
-| 2 · Logits on Hugging Face | | Copies logits already in `partA/logits/`; lists the models still missing |
+| 2 · Check Hugging Face for logits | | Copies the logits it finds in `partA/logits/`; lists the models whose logits are missing. `RECOMPUTE_LOGITS = True` treats all as missing |
 | 3 · Data | | Caltech-256, ImageNet validation set, ImageNetV2, only if some model's logits are missing |
 | 4 · Weights | `train/download_imagenet_models.py` | Caltech: `ff.pth` from Hugging Face. ImageNet: the pretrained weights. Only for missing models |
 | 5 · Logits | `1_single_model_prediction.py` | Logits on val, test and ImageNetV2 for missing models, each uploaded to Hugging Face when done |
