@@ -133,3 +133,27 @@ def native_bf16() -> bool:
     if not torch.cuda.is_available():
         return False
     return torch.cuda.get_device_capability()[0] >= 8
+
+
+def cap_gpu_memory(device=None, reserve_mib: float = 256.0) -> dict:
+    """Cap PyTorch's caching allocator at the GPU memory that is free when the job starts.
+
+    The Windows driver can serve allocations beyond the physical VRAM from shared system memory,
+    which makes an over-size configuration run very slowly instead of failing (seen in this session:
+    the memory test stalled at full VRAM without an out-of-memory error) [PRIOR][GAP G21]. With the
+    cap, PyTorch raises an out-of-memory error instead [LIB torch==2.14.1:
+    cuda.set_per_process_memory_fraction, cuda.mem_get_info].
+    """
+    import torch
+
+    if not torch.cuda.is_available():
+        return {}
+    index = getattr(device, "index", device)
+    index = torch.cuda.current_device() if index is None else int(index)
+    free, total = torch.cuda.mem_get_info(index)
+    allowed = max(0.0, free - reserve_mib * 2**20)
+    torch.cuda.set_per_process_memory_fraction(min(1.0, allowed / total), index)
+    info = {"free_mib": round(free / 2**20), "total_mib": round(total / 2**20), "cap_mib": round(allowed / 2**20)}
+    get_logger().info("GPU memory cap for this process: %d MiB (free at start %d of %d MiB)", info["cap_mib"],
+                      info["free_mib"], info["total_mib"])
+    return info

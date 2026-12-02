@@ -19,7 +19,7 @@ from . import models as M
 from .env import (artifacts_dir, configs_dir, dataset_dir, get_logger, read_json, results_dir, run_metadata,
                   splits_dir, write_json)
 from .flops import count_model
-from .gpu import query_gpus, wait_for_idle_gpu
+from .gpu import cap_gpu_memory, query_gpus, wait_for_idle_gpu
 from .inference import compute_logits, load_logits, logits_path, run_and_save
 from .paper_reference import G9_TARGET_ACC
 from .train import (FT_EPOCHS, FT_WARMUP_EPOCHS, LP_EPOCHS, LP_WARMUP_EPOCHS, SEED, TrialConfig, extract_features,
@@ -39,6 +39,7 @@ def gpu_setup(wait: bool = True) -> torch.device:
     if device.type == "cuda":
         if wait:
             wait_for_idle_gpu()
+        cap_gpu_memory(device)  # fail with an out-of-memory error rather than spill into system memory
         torch.backends.cudnn.benchmark = True
     return device
 
@@ -207,30 +208,46 @@ def stage_memfit(device: torch.device, keys=M.ALL_MODELS, vit_tag: str | None = 
         else:
             spec = raw
         is_cnn = not M._is_vit(spec) if spec.arch else True
+        layouts = (False, True) if is_cnn else (False,)
+        supports_gc = spec.source == "timm"  # timm models offer set_grad_checkpointing
         batches = [128, 32] if raw.batch is None else [raw.batch]
         decided = None
         for batch in batches:
             micro = raw.micro_batch or batch
-            options = []
-            for cl in ((False, True) if is_cnn else (False,)):
-                cfg = _ft_trial_config(spec, batch, micro, cl)
-                model = M.build_model(spec, num_classes=257, pretrained=False)
-                res = measure_train_step(model, cfg, 257, device, steps=3)
-                del model
-                row = {"model": key, "batch": batch, "micro_batch": micro, "precision": spec.precision,
-                       "channels_last": cl, **res, "gpu": gpu}
-                rows.append(row)
-                log.info("memfit %s batch %d micro %d %s channels_last=%s: fits=%s peak %.0f MiB, %.3f s/step",
-                         key, batch, micro, spec.precision, cl, res["fits"], res["peak_mib"] or -1,
-                         res["seconds_per_step"] or float("nan"))
-                if res["fits"]:
-                    options.append((res["seconds_per_step"], cl, res))
+
+            def measure(attempts):
+                found = []
+                for cl, gc in attempts:
+                    cfg = _ft_trial_config(spec, batch, micro, cl)
+                    cfg.grad_checkpointing = gc
+                    model = M.build_model(spec, num_classes=257, pretrained=False)
+                    res = measure_train_step(model, cfg, 257, device, steps=3)
+                    del model
+                    rows.append({"model": key, "batch": batch, "micro_batch": micro, "precision": spec.precision,
+                                 "channels_last": cl, "grad_checkpointing": gc, **res, "gpu": gpu})
+                    log.info("memfit %s batch %d micro %d %s channels_last=%s checkpointing=%s: fits=%s peak %.0f MiB, "
+                             "%.3f s/step", key, batch, micro, spec.precision, cl, gc, res["fits"],
+                             res["peak_mib"] or -1, res["seconds_per_step"] or float("nan"))
+                    if res["fits"]:
+                        found.append((res["seconds_per_step"], cl, gc, res))
+                return found
+
+            options = measure([(cl, False) for cl in layouts])
+            if not options and batch == batches[-1] and supports_gc:
+                # [DEV] the group's batch does not fit in fp32: recompute activations instead of
+                # changing the batch, the precision or the BatchNorm statistics
+                options = measure([(cl, True) for cl in layouts])
             if options:
-                _, cl, res = min(options, key=lambda o: o[0])
+                _, cl, gc, res = min(options, key=lambda o: o[0])
                 decided = {"batch": batch, "micro_batch": micro, "precision": spec.precision, "channels_last": cl,
-                           "peak_mib": round(res["peak_mib"], 1), "seconds_per_step": round(res["seconds_per_step"], 4),
+                           "grad_checkpointing": gc, "peak_mib": round(res["peak_mib"], 1),
+                           "seconds_per_step": round(res["seconds_per_step"], 4),
                            "rule": ("batch 128 if a full fp32 FT step fits, otherwise 32 [USER 2026-12-02]"
                                     if raw.batch is None else "batch fixed by the group [USER 2026-12-02]")}
+                if gc:
+                    decided["deviation"] = ("[DEV] activation checkpointing: a full fp32 step at the group's batch "
+                                            "does not fit otherwise; BatchNorm running statistics are updated once "
+                                            "per step as without checkpointing")
                 break
         if decided is None:
             log.error("memfit %s: no configuration fits; see results/setup/memfit.csv", key)
@@ -511,7 +528,7 @@ def stage_lpft(key: str, device: torch.device, num_workers: int | None = None, s
     ft_results = []
     for lr in ft_lrs:
         cfg = TrialConfig("ft", lr, ft_epochs, ft_warmup, spec.batch, M.micro_batch(spec), spec.precision,
-                          channels_last=channels_last)
+                          channels_last=channels_last, grad_checkpointing=M.grad_checkpointing(key))
         res = run_ft_trial(factory, train_base, val_set, cfg, run_root / "ft" / _lr_dir(lr), device,
                            num_workers=num_workers, log_prefix=f"{key} ")
         res["lr_dir"] = _lr_dir(lr)
@@ -551,6 +568,7 @@ def stage_lpft(key: str, device: torch.device, num_workers: int | None = None, s
         **selected, "label": spec.label,
         "batch": spec.batch, "micro_batch": M.micro_batch(spec), "accumulation": spec.batch // M.micro_batch(spec),
         "precision": spec.precision, **ft_meta, "channels_last": channels_last,
+        "grad_checkpointing": M.grad_checkpointing(key),
         "lp_grid": lp_lrs, "ft_grid": ft_lrs, "lp_epochs": lp_epochs, "ft_epochs": ft_epochs,
         "ft_warmup_epochs": ft_warmup, "weight_decay": cfg.weight_decay, "seed": SEED,
         "train_images": len(train.relpaths), "val_images": len(val.relpaths),

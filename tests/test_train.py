@@ -144,3 +144,31 @@ def test_diverged_trial_is_recorded(tmp_path):
                          torch.device("cpu"), num_workers=0)
     assert res["status"] == "diverged" and res["diverged_epoch"] == 1 and res["best"] is None
     assert res["checkpoint"] is None
+
+
+def _bn_states(model):
+    return {k: v.clone() for k, v in model.state_dict().items() if "running" in k}
+
+
+def test_checkpointing_with_frozen_bn_equals_plain_step():
+    import timm
+
+    torch.manual_seed(0)
+    plain = timm.create_model("resnet10t", pretrained=False, num_classes=3).train()
+    ckpt = timm.create_model("resnet10t", pretrained=False, num_classes=3).train()
+    naive = timm.create_model("resnet10t", pretrained=False, num_classes=3).train()
+    ckpt.load_state_dict(plain.state_dict())
+    naive.load_state_dict(plain.state_dict())
+    x, y = torch.randn(8, 3, 32, 32), torch.randint(0, 3, (8,))
+    scaler = torch.amp.GradScaler("cpu", enabled=False)
+    T.train_step_micro(plain, x, y, T.TrialConfig("ft", 1e-3, 1, 0, 8, 8), None, scaler, "cpu")
+    T.enable_grad_checkpointing(ckpt)
+    T.train_step_micro(ckpt, x, y, T.TrialConfig("ft", 1e-3, 1, 0, 8, 8, grad_checkpointing=True), None, scaler, "cpu")
+    naive.set_grad_checkpointing(True)  # checkpointing without freezing the running statistics
+    T.train_step_micro(naive, x, y, T.TrialConfig("ft", 1e-3, 1, 0, 8, 8), None, scaler, "cpu")
+    for (name, a), b in zip(plain.named_parameters(), ckpt.parameters()):
+        assert torch.allclose(a.grad, b.grad, atol=1e-5, rtol=1e-4), name
+    ref, got, bad = _bn_states(plain), _bn_states(ckpt), _bn_states(naive)
+    assert all(torch.allclose(ref[k], got[k], atol=1e-6) for k in ref)
+    assert not all(torch.allclose(ref[k], bad[k], atol=1e-6) for k in ref)  # the freeze is needed
+    assert all(m.momentum == 0.1 for m in ckpt.modules() if isinstance(m, nn.BatchNorm2d))

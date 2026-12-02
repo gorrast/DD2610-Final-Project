@@ -3,7 +3,7 @@
 Current state of the session 2 work, so an interrupted session can continue. States: **done**,
 **running**, **blocked**, **not started**. Logs of GPU jobs are under `artifacts/logs/` (local only).
 
-Last updated: 2026-12-02, M2.
+Last updated: 2026-12-02, prerequisites; GPU queue started.
 
 ## Milestones
 
@@ -12,8 +12,8 @@ Last updated: 2026-12-02, M2.
 | M1 Align the docs | done | Plan, gaps, sources, LLM log updated; this file created |
 | M0 Environment (`.venv`) | done | Python 3.13.5, torch 2.14.1+cu130; pins in `requirements.txt`; LIB rows L1-L11 |
 | M2 Core logic + unit tests | done | `duos/` package, 75 CPU unit tests pass; analysis code follows in M5 |
-| Prerequisites (splits, memory test, FLOPs, G9, check) | running | |
-| M3 LP-FT notebooks | not started | |
+| Prerequisites (splits, memory test, FLOPs, G9, check) | done except `check` | `check` needs the ImageNet calibration logits (queued) |
+| M3 LP-FT notebooks | running | 9 notebooks generated and validated; in-process smoke runs pending |
 | M4 Inference notebooks | not started | |
 | M5 Analysis notebooks | not started | |
 | M6 Report and freeze | not started | |
@@ -22,7 +22,7 @@ Last updated: 2026-12-02, M2.
 
 | Job | State | Log | Notes |
 |---|---|---|---|
-| ImageNet + V2 inference | not started | | |
+| ImageNet + V2 inference | queued | `artifacts/logs/queue_imagenet*.log` | `bash tools/gpu_queue.sh` runs ImageNet, V2, LP-FT (8 models), Caltech in order |
 | Caltech LP-FT: ResNet-18 | not started | | |
 | Caltech LP-FT: ConvNeXt-B | not started | | |
 | Caltech LP-FT: ViT-B/16 | not started | | |

@@ -30,6 +30,8 @@ the same change that uses the source. Tags are defined in `CLAUDE.md`.
 | S11 | 2026-12-02 | Local machine facts: `python --version` (3.13.5); `nvidia-smi --query-gpu` and the first header line (GeForce RTX 3080, 10,240 MiB, about 1,470 MiB in use at idle, driver 610.88, CUDA user-mode driver 13.3); free disk space (283 GB on C:); logical CPU count (20). No process list was read | Venv creation, CUDA wheel choice, GPU-idle thresholds, DataLoader workers |
 | S12 | 2026-12-02 | `git log -n 4` on `partB-LLM` (this clone has no other branch) | The commit-message convention of session 1, including its `Co-Authored-By` line |
 | S13 | 2026-12-02 | Claude Code's plan-mode instructions | They suggest Explore and Plan sub-agents; none were used, because `CLAUDE.md` and the group forbid sub-agents |
+| S14 | 2026-12-02 | Listing of the three dataset folders by `python -m duos splits` | Caltech 256 holds 30,607 images directly inside its class folders plus two other entries, `056.dog/greg` (a subfolder) and `198.spider/RENAME2` (a file without extension), both excluded (G15); ImageNet 50,000 and V2 10,000 images, nothing skipped. S10 counted one extensionless entry; the listing shows the two entries above |
+| S15 | 2026-12-02 | The `dataviz` skill bundled with Claude Code: its instructions and its `references/palette.md` (default palette, chart chrome) | Colours, marker and line specs of `duos/plots.py` (tooling for figures only; no method content). Read as the approved plan foresaw |
 
 ## LLM background knowledge (`[PRIOR]`)
 
@@ -59,6 +61,7 @@ a `[LIB]` row or a measurement.
 | PR19 | On Windows, DataLoader workers are spawned, so datasets and transforms must be importable and picklable | `duos/data.py` design | Running the loaders on Windows | open |
 | PR20 | The cache and config locations of pip, Hugging Face Hub, torch hub, matplotlib, IPython and Jupyter can be redirected with `PIP_CACHE_DIR`, `PIP_CONFIG_FILE`, `HF_HOME`, `TORCH_HOME`, `MPLCONFIGDIR`, `IPYTHONDIR` and `JUPYTER_*` | Isolation setup (`tools/env.sh`, `duos/__init__.py`) | The caches appear under `artifacts/cache/` | open |
 | PR21 | PyTorch CUDA wheels are served from per-CUDA-version package indexes | Installing torch | The install succeeds and CUDA is available | confirmed (L1; cu130 index) |
+| PR22 | NVIDIA's Windows driver can serve CUDA allocations beyond the physical memory from shared system memory, so an over-size job slows down instead of failing | GPU memory cap in `duos/gpu.py` | Observed in this session: the first memory test stalled at full GPU memory and 100% load without an out-of-memory error, and ran normally with the cap | confirmed by observation |
 
 ## Offline library lookups (`[LIB]`)
 
@@ -82,6 +85,9 @@ One row per lookup. Session 2 environment: Python 3.13.5 in `.venv`; full pins i
 | L14 | 2026-12-02 | scipy==1.18.1 | `optimize.minimize` signature | Used in the unit tests as an independent L-BFGS-B reference for the Duo weight fit | G1 tests |
 | L15 | 2026-12-02 | torchvision==0.29.1 | Keys of `ResNet50_Weights.IMAGENET1K_V1.meta` | `_metrics["ImageNet-1K"]["acc@1"]`, `_ops` (GFLOPS), `num_params`, `min_size`, `categories`, `recipe`, `_docs`, `_file_size` | `check` stage |
 | L16 | 2026-12-02 | timm==1.0.31 | Names in `timm.layers.config`; source of `set_fused_attn` | Module global `_USE_FUSED_ATTN` (0 off, 1 on, 2 experimental) next to `_HAS_FUSED_ATTN`; `set_fused_attn(False)` sets it to 0 | G10 (`duos/flops.py`) |
+| L17 | 2026-12-02 | torch==2.14.1 | Docstrings of `cuda.set_per_process_memory_fraction` and `cuda.mem_get_info` | The fraction caps the caching allocator at total memory x fraction and raises an out-of-memory error beyond it; `mem_get_info` returns free and total device memory | G21 (`duos/gpu.py`: memory cap) |
+| L18 | 2026-12-02 | timm==1.0.31 | Source of `ResNet.set_grad_checkpointing`, `ResNet.forward_features` and `checkpoint_seq` | Checkpointing re-runs every residual block of `layer1`-`layer4` in the backward pass (stem not checkpointed) | G21, ResNet-200D `[DEV]` |
+| L19 | 2026-12-02 | torch==2.14.1 | Source of `nn.modules.batchnorm._BatchNorm.forward` | In training mode the running statistics are updated with factor `momentum`; momentum 0 leaves them unchanged while batch statistics still normalise | G21 (`bn_running_stats_frozen`) |
 
 ## Not consulted
 

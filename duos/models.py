@@ -134,6 +134,12 @@ def role(key: str) -> str:
     return _REGISTRY[VIT_KEY if key == VIT_RUNNER_UP_KEY else key].role
 
 
+def grad_checkpointing(key: str) -> bool:
+    """Activation checkpointing, used only where the memory test found no other way to run the
+    group's batch size in fp32 [DEV]."""
+    return bool(_batch_plan().get(key, {}).get("grad_checkpointing", False))
+
+
 def layout_channels_last(key: str) -> bool:
     """Memory layout chosen by the memory and speed test for this model (no effect on the method)."""
     return bool(_batch_plan().get(key, {}).get("channels_last", False))

@@ -14,6 +14,7 @@ repeats the uninterrupted one (bit for bit on CPU) [GAP G22].
 
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import time
@@ -25,7 +26,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-from .data import EpochSampler, SeededAugmentDataset, make_loader
+from .data import EpochSampler, SeededAugmentDataset, default_num_workers, make_loader
 from .env import get_logger, read_json, write_json
 from .gpu import autocast_dtype
 
@@ -50,6 +51,7 @@ class TrialConfig:
     weight_decay: float = WEIGHT_DECAY
     seed: int = SEED
     channels_last: bool = False  # memory layout only; no effect on the method
+    grad_checkpointing: bool = False  # recompute activations in backward to save memory [DEV]
 
     @property
     def accumulation(self) -> int:
@@ -206,6 +208,33 @@ def evaluate_model(model: nn.Module, loader, device: torch.device, dtype=None, c
     return {"val_acc": correct / n, "val_nll": nll_sum / n, "val_correct": correct, "val_n": n}
 
 
+@contextlib.contextmanager
+def bn_running_stats_frozen(model: nn.Module):
+    """Keep BatchNorm running statistics fixed (momentum 0) inside the block.
+
+    With activation checkpointing the backward pass re-runs the forward of each checkpointed block;
+    in training mode that would update the running statistics a second time. Freezing them during
+    the backward pass keeps one update per step, as without checkpointing; the batch statistics used
+    for normalisation are recomputed from the same inputs [LIB torch==2.14.1: nn.BatchNorm2d.forward].
+    """
+    saved = []
+    for module in model.modules():
+        if isinstance(module, nn.modules.batchnorm._BatchNorm) and module.momentum is not None:
+            saved.append((module, module.momentum))
+            module.momentum = 0.0
+    try:
+        yield
+    finally:
+        for module, momentum in saved:
+            module.momentum = momentum
+
+
+def enable_grad_checkpointing(model: nn.Module) -> None:
+    if not hasattr(model, "set_grad_checkpointing"):
+        raise ValueError(f"{type(model).__name__} does not support activation checkpointing")
+    model.set_grad_checkpointing(True)  # [LIB timm==1.0.31: ResNet.set_grad_checkpointing, checkpoint_seq]
+
+
 def train_step_micro(model: nn.Module, x: torch.Tensor, y: torch.Tensor, cfg: TrialConfig, dtype, scaler,
                      device_type: str) -> torch.Tensor:
     """Forward and backward of one micro-batch; gradients accumulate as the mean over the full batch."""
@@ -214,7 +243,8 @@ def train_step_micro(model: nn.Module, x: torch.Tensor, y: torch.Tensor, cfg: Tr
     with torch.autocast(device_type, dtype=dtype or torch.float32, enabled=dtype is not None):
         logits = model(x)
     loss = F.cross_entropy(logits.float(), y)
-    scaler.scale(loss / cfg.accumulation).backward()
+    with bn_running_stats_frozen(model) if cfg.grad_checkpointing else contextlib.nullcontext():
+        scaler.scale(loss / cfg.accumulation).backward()
     return loss.detach()
 
 
@@ -247,6 +277,8 @@ def run_ft_trial(model_factory: Callable[[], nn.Module], train_base, val_set, cf
 
     torch.manual_seed(cfg.seed)  # [GAP G22] seeds the CPU and CUDA generators (stochastic depth)
     model = model_factory().to(device)
+    if cfg.grad_checkpointing:
+        enable_grad_checkpointing(model)  # [DEV] memory; same computation up to rounding
     if cfg.channels_last:
         model = model.to(memory_format=torch.channels_last)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)  # [P App. A.2]
@@ -267,7 +299,8 @@ def run_ft_trial(model_factory: Callable[[], nn.Module], train_base, val_set, cf
     sampler = EpochSampler(n, spe * cfg.batch, cfg.seed)
     train_loader = make_loader(train_ds, cfg.micro_batch, sampler=sampler, num_workers=num_workers,
                                generator=_loader_generator(cfg.seed))
-    val_loader = make_loader(val_set, eval_batch, num_workers=num_workers, generator=_loader_generator(cfg.seed + 1))
+    val_workers = min(4, default_num_workers() if num_workers is None else num_workers)  # eval transform is cheap
+    val_loader = make_loader(val_set, eval_batch, num_workers=val_workers, generator=_loader_generator(cfg.seed + 1))
     lr = lr_at(state["step"], cfg.lr, total, warm)
     for epoch in range(state["epoch"], cfg.epochs):
         sampler.set_epoch(epoch)
@@ -353,6 +386,8 @@ def measure_train_step(model: nn.Module, cfg: TrialConfig, num_classes: int, dev
     out = {"fits": False, "peak_mib": None, "seconds_per_step": None, "error": None}
     try:
         model = model.to(device)
+        if cfg.grad_checkpointing:
+            enable_grad_checkpointing(model)
         if cfg.channels_last:
             model = model.to(memory_format=torch.channels_last)
         model.train()
@@ -379,7 +414,9 @@ def measure_train_step(model: nn.Module, cfg: TrialConfig, num_classes: int, dev
         torch.cuda.synchronize(device)
         out.update(fits=True, seconds_per_step=min(times))
     except torch.OutOfMemoryError as exc:
-        out["error"] = f"OutOfMemoryError: {str(exc).splitlines()[0]}"
+        # Keep only the first sentence: the rest of PyTorch's message lists other processes on the GPU.
+        first = str(exc).split(". ", 2)
+        out["error"] = "OutOfMemoryError: " + ". ".join(first[:2]).strip()
     finally:
         out["peak_mib"] = torch.cuda.max_memory_allocated(device) / 2**20
         out["peak_reserved_mib"] = torch.cuda.max_memory_reserved(device) / 2**20
