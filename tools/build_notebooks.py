@@ -259,12 +259,13 @@ CPU only. For each dataset, in this order:
    (secondary) for the base models and the four methods, with paired-bootstrap intervals.
 3. **Sensitivity** analyses of the paper gaps.
 4. **Figures** comparable with the paper's.
+5. **Claims**: the checks fixed in `docs/claim-checks.md`, over every dataset evaluated so far.
 """
 
 ANALYSIS_PARAMS = '''\
 NOTEBOOK = "03_analysis"
 DATASET = "imagenet"  # "imagenet", "imagenetv2" or "caltech256"
-STEPS = ["fit"]  # then, after committing results/<dataset>/fits.json: ["evaluate", "sensitivity", "figures"]
+STEPS = ["fit"]  # then, after committing results/<dataset>/fits.json: ["evaluate", "sensitivity", "figures", "claims"]
 REQUIRE_COMMITTED_FITS = True  # evaluate refuses to run unless the fits are committed and unchanged
 '''
 
@@ -283,6 +284,8 @@ if "fit" in outputs:
     display(A.fits_table(DATASET))
 if "evaluate" in outputs:
     display(A.metrics_table(DATASET))
+if "claims" in outputs:
+    print((A.results_dir() / "claims.md").read_text(encoding="utf-8"))
 '''
 
 STAGES = {

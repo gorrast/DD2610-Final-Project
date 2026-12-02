@@ -10,6 +10,7 @@ Steps (`run(dataset, step)`):
   differences [GAP G22].
 - `sensitivity`: the alternatives listed for G1-G6, G13 and G9 in `docs/paper-gaps.md`.
 - `figures`: see `duos/plots.py`.
+- `claims`: the checks of `docs/claim-checks.md` (`duos/claims.py`), over every evaluated dataset.
 """
 
 from __future__ import annotations
@@ -410,6 +411,10 @@ def run(dataset: str, step: str, require_committed: bool = True):
         from . import plots
 
         return plots.make_figures(dataset)
+    if step == "claims":
+        from . import claims
+
+        return claims.run()  # every evaluated dataset [GAP G27]
     raise ValueError(f"unknown analysis step {step!r}")
 
 

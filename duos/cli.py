@@ -40,7 +40,7 @@ def main(argv=None) -> int:
     parser.add_argument("stage", choices=["splits", "g9", "memfit", "flops", "infer", "check", "lpft", "analyze"])
     parser.add_argument("--models", help="comma-separated model keys, or 'all' (default)")
     parser.add_argument("--dataset", choices=["imagenet", "imagenetv2", "caltech256"])
-    parser.add_argument("--analysis-step", choices=["fit", "evaluate", "sensitivity", "figures"], default="fit")
+    parser.add_argument("--analysis-step", choices=["fit", "evaluate", "sensitivity", "figures", "claims"], default="fit")
     parser.add_argument("--num-workers", type=int)
     parser.add_argument("--limit", type=int, help="only the first N images per part (smoke tests)")
     parser.add_argument("--smoke", action="store_true", help="tiny LP-FT run into artifacts/smoke")

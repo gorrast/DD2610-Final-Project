@@ -294,3 +294,9 @@ Milestones are appended below as they are committed.
   (eight models and the G9 runner-up), then LP-FT for ResNet-18, ConvNeXt-B, ViT-B/16, ResNet-10T,
   ResNet-50, ResNet-101, ResNet-152 and ResNet-200D, then Caltech inference. Projected from the
   measured step times: about 16 hours.
+- **Claim checks fixed before any test metric (G27).** With ImageNet inference running and no test
+  metric computed yet, the LLM installed `pypdf` (tooling, S16) to quote the paper's claims verbatim
+  and wrote `docs/claim-checks.md`. It lists 15 checks, C1-C15, covering §5.1-5.4, Fig. 2, 4, 5, 6 and
+  10, App. D and the abstract, each with a "holds / mostly / fails" rule. The checks are coded in
+  `duos/claims.py` with unit tests and run as the analysis step `claims`. They were committed before
+  `evaluate` ran on any dataset.
