@@ -41,18 +41,25 @@ Fine-tunes the models you list on Caltech-256 with the authors' `train/hp_tune.p
 
 Builds and evaluates the Duos. Nothing is trained here: a Duo has no head to train. It averages the logits of a large *base* model and a small *sidekick*, each divided by a temperature, and only those two temperatures are fitted, on the validation set.
 
-| Section | Authors' script | Output |
+| Section | Authors' code | Output |
 |---|---|---|
-| 1 · Data | | Caltech-256, ImageNet validation set, ImageNetV2 |
-| 2 · Configs | | `backbones.csv` (our 8 models with GFLOPs, counted with fvcore) and `duos.csv` (2 bases × 6 sidekicks) |
-| 3 · Weights | `train/download_imagenet_models.py` | Caltech: `ff.pth` from Hugging Face. ImageNet: the pretrained weights |
-| 4 · Logits | `1_single_model_prediction.py` | Every model's logits on val, test and ImageNetV2. Each model's logits go to Hugging Face as soon as they're done |
-| 5 · Temperatures | `2_temp_scale.py`, `3_duo_temp_scale.py` | One temperature per model; two per Duo |
-| 6 · Metrics | `4_evaluate_predictions.py`, `5_evaluate_duo_predictions.py` | Accuracy, F1, NLL, ECE, AUROC, AURC, SAC for single models and Duos |
-| 7 · Figures | our plotting code | Each metric against the Duo's FLOP balance (sidekick ÷ base GFLOPs), as in paper Figures 3–6 |
-| 8 · Share | | Configs, temperatures, metrics, figures and labels to `partA/evaluation/`; any logits whose upload failed in step 4 |
+| 1 · Configs | | `backbones.csv` (our 8 models with GFLOPs, counted with fvcore) and `duos.csv` (2 bases × 6 sidekicks) |
+| 2 · Logits on Hugging Face | | Copies logits already in `partA/logits/`; lists the models still missing |
+| 3 · Data | | Caltech-256, ImageNet validation set, ImageNetV2, only if some model's logits are missing |
+| 4 · Weights | `train/download_imagenet_models.py` | Caltech: `ff.pth` from Hugging Face. ImageNet: the pretrained weights. Only for missing models |
+| 5 · Logits | `1_single_model_prediction.py` | Logits on val, test and ImageNetV2 for missing models, each uploaded to Hugging Face when done |
+| 6 · Temperatures | `2_temp_scale.py`, `3_duo_temp_scale.py` | One temperature per model; two per Duo |
+| 7 · Metrics | `4_evaluate_predictions.py`, `5_evaluate_duo_predictions.py` | Accuracy, F1, NLL, ECE, AUROC, AURC, SAC for single models and Duos |
+| 8 · Figures | `plot_all_datasets` (`plot_2_duos.ipynb`) | The paper's Accuracy, AUROC, AURC and SAC@98 figures against FLOP balance (sidekick ÷ base GFLOPs) |
+| 9 · Share | | Configs, temperatures, metrics, figures and labels to `partA/evaluation/`; any logits whose upload failed in step 5 |
 
-**Logits are saved as they're computed.** Step 4 is the longest step, about 1–1.5 h, so it doesn't wait until the end. It first copies any logits already in `partA/logits/` into the working folder. The authors' script skips models whose files exist, so a failed run continues where it stopped. The script then runs one model at a time, and each model's new logits are uploaded as soon as they're done. This also means nobody else has to rerun step 4: downloading the logits takes minutes, while recomputing them takes about an hour on a GPU. In `partA/logits/<model>/`, the files are `caltech256_{val,test}.csv` and `imagenet_{val,test,ood_test}.csv`, where `ood_test` is ImageNetV2. Their rows follow the labels in `partA/evaluation/y-prediction/<dataset>/<split>/point_prediction.csv`.
+**Logits are computed once.** Step 5 is the longest step, about 1–1.5 h for all models, and the only one that needs the images and a GPU. So:
+* **Reuse:** step 2 first copies any logits already in `partA/logits/`. Steps 3–5 then only handle models whose logits are missing. With all logits on Hugging Face, the notebook goes straight to the temperatures and finishes in minutes.
+* **Saving progress:** step 5 runs the authors' script one model at a time and uploads each model's logits as soon as they're done, so a failed run continues where it stopped.
+
+In `partA/logits/<model>/`, the files are `caltech256_{val,test}.csv` and `imagenet_{val,test,ood_test}.csv`, where `ood_test` is ImageNetV2. Their rows follow the labels in `partA/evaluation/y-prediction/<dataset>/<split>/point_prediction.csv`.
+
+**Figures:** the authors' plotting function, loaded unchanged from `plot_notebooks/plot_2_duos.ipynb`, so the figures look like the paper's. Their notebook can't run as a whole because it reads fixed iWildCam results and uses one fixed base per dataset (Swin-V2-B for Caltech-256), so the notebook prepares our results the way their `plot_0_rename&merge.ipynb` does and passes them in. There is one panel per result set (Caltech-256, ImageNet, ImageNetV2) and base (ConvNeXt-B, ViT-B CLIP).
 
 **Duo modes in the results:**
 * `temperature_weighted` is the paper's Duo, with learned weights.
