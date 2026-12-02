@@ -10,7 +10,45 @@ tables are quoted from them.
 
 ## 1. Summary
 
-_To be written when all results are in._
+**Status.**
+- **Done:** ImageNet and ImageNet V2 are complete.
+- **Waiting on the group:** Caltech 256 needs the group's LP-FT runs (`01_lpft` notebooks,
+  `[USER 2026-12-02]`). Then come `02_inference` and `03_analysis`, which fill the Caltech rows
+  below with no code change.
+
+**ImageNet and ImageNet V2 (24 Duos, 57,500 test images).**
+
+- **The uncertainty claims reproduce.**
+  - The learned-weight Duo improves AUROC, AURC and NLL for every sidekick, even ResNet-10T at
+    6-7% extra FLOPs. Every one of these gains is significant except the AUROC gain of two ViT
+    pairs on V2 (C5, C8, C12).
+  - SAC@98 improves in all 24 pairs, significantly in 21 (C10).
+  - The UQ-only Duo keeps the base model's prediction. It still delivers most of the AUROC gain
+    (median ratio 0.96 on ImageNet, 0.93 on V2) and about the same AURC and SAC@98 gains (C6, C9,
+    C11). So the uncertainty gains do not depend on the Duo changing the base's predictions.
+- **The accuracy claims do not reproduce** with these sidekicks.
+  - Up to ResNet-101, the Duo's accuracy stays between -0.2 and +0.1 points of the base. Five of
+    these 16 changes, all on ImageNet, are significant drops.
+  - Accuracy rises significantly only with ResNet-200D (+0.4 to +0.8), and on V2 with ResNet-152
+    for ConvNeXt-B (+0.33).
+  - So the §5.1 statement that, once the balance reaches 10%, Duos "provide consistent accuracy
+    improvements" fails (C1). So does the abstract's "significantly improve accuracy ... with
+    only ∼10 − 20% more computation" (C13).
+  - On ImageNet, an independent numpy recomputation gives the same accuracies, and the fitted
+    weights are the NLL optimum on the calibration split.
+- **The paper's other observations hold.**
+  - Equal weighting costs 0.8 to 2.7 points of accuracy, except with ResNet-200D (C3).
+  - The learned weight ratio T_large / T_small falls as the balance grows: from 4-6 with the two
+    smallest sidekicks to 1.7-2.5 with ResNet-200D (C4).
+  - On ImageNet V2, the Duo also lowers ECE, by up to 2.4 points. That is more than the "little
+    improvement" in ECE that §5.2 reports, so C7 fails on V2, in the Duo's favour.
+- **The base models match the paper's figures** (values read off App. G by eye).
+  - ConvNeXt-B is within 0.2 of the paper on every metric except SAC@98 on ImageNet: 8.96%
+    against about 17. That metric is unstable for this model: over ten other calibration splits
+    it ranges from 9.0% to 16.1% (section 6).
+  - The ViT is 0.6-0.7 points below in accuracy. The G9 runner-up checkpoint matches the
+    paper's accuracy (86.25% and 76.37%), so the checkpoint choice probably explains the gap
+    (section 6).
 
 ## 2. Scope
 
@@ -153,6 +191,29 @@ Base ViT-B/16 CLIP:
 | ResNet-200D | 0.871 | 0.795 / 0.317 | +0.41* | +0.61* | -0.37* | +5.3* | -0.020* | +0.27* | -0.01 | +1.24* | -0.35* | +5.3* |
 <!-- END pairs_imagenet_vit_b16_clip -->
 
+On ImageNet, the learned-weight Duo improves every uncertainty and selective-classification metric
+at every balance, while its accuracy barely moves:
+
+- **AUROC and AURC.** AUROC rises by 1.10 to 1.98 points with ConvNeXt-B and by 0.58 to 0.95
+  with the ViT. AURC (× 100) falls by 0.30 to 0.83. All 24 intervals exclude 0.
+- **SAC@98.** With ConvNeXt-B it rises by 33.7 to 41.4 points, from a base of only 8.96% (section
+  6). With the ViT it rises by 1.4 to 5.3 points, from a base of 50.0%; the ResNet-10T pair is not
+  significant.
+- **Calibration.** NLL falls significantly in every pair. ECE falls in 11 of 12 pairs,
+  significantly in 10; with ViT + ResNet-200D it rises significantly, by 0.27.
+- **Accuracy.**
+  - Up to ResNet-50, accuracy falls slightly (-0.18 to -0.01 points). The drop is significant for
+    the three smallest sidekicks with ConvNeXt-B and the two smallest with the ViT.
+  - With ResNet-101 and ResNet-152 the change is below 0.1 point and not significant.
+  - Only ResNet-200D raises accuracy significantly, by +0.50 and +0.41.
+- **Unweighted Duo.** Except with ResNet-200D, it loses 0.8 to 2.1 points of accuracy. With
+  ResNet-200D it gains +0.33 for ConvNeXt-B and changes by -0.01 for the ViT.
+- **UQ-only Duo.** It keeps the base prediction, yet its AUROC gain is a median 0.96 of the Duo's.
+  Its AURC and SAC@98 gains match the Duo's to within 0.03 and 0.01 points.
+- **Learned weights.** T_large / T_small is 4.1-6.0 for ResNet-10T and ResNet-18 and falls to 1.7
+  (ConvNeXt-B) and 2.5 (ViT) with ResNet-200D (`results/figures/fig10_weight_ratio.png`).
+
+
 ### 4.2 ImageNet V2 (10,000 test images, ImageNet fits)
 
 <!-- BEGIN singles_imagenetv2 -->
@@ -194,6 +255,22 @@ Base ViT-B/16 CLIP:
 | ResNet-200D | 0.871 | 0.795 / 0.317 | +0.65* | +0.54 | -0.77* | +1.1 | -0.035* | -0.44 | -0.13 | +1.26* | -0.70* | +1.1 |
 <!-- END pairs_imagenetv2_vit_b16_clip -->
 
+ImageNet V2, evaluated with the ImageNet fits, shows the same pattern with larger uncertainty gains:
+
+- **AUROC and AURC.** AUROC rises by 0.38 to 2.27 points, significantly in 10 of 12 pairs. AURC
+  falls by 0.65 to 2.06, all significant.
+- **SAC@98.** Both bases reach 98% selective accuracy on only about 0.1% of V2. The Duos raise this
+  to 9-26% for every sidekick except ResNet-200D (+0.1 and +1.1, not significant); ResNet-200D's
+  own SAC@98 on V2 is also 0.1%.
+- **Calibration.** ECE falls by 0.4 to 2.4 points, significantly in 11 of 12 pairs, more than on
+  ImageNet. Under the shift, the ImageNet temperatures leave the bases miscalibrated (ECE 9.6% and
+  7.3%), and the Duo corrects part of it. For the ViT, the ImageNet temperature raises ECE on V2
+  from 2.7% (raw logits) to 7.3%.
+- **Accuracy.** Changes stay within ±0.16 points and are not significant, except +0.33 with
+  ResNet-152 (ConvNeXt-B) and +0.81 and +0.65 with ResNet-200D.
+- **Unweighted Duo.** It loses 0.8 to 2.7 points, except with ResNet-200D (+0.65 and -0.13).
+
+
 ### 4.3 Caltech 256 (4,591 test images)
 
 <!-- BEGIN singles_caltech256 -->
@@ -211,6 +288,10 @@ Base ViT-B/16 CLIP:
 <!-- BEGIN pairs_caltech256_vit_b16_clip -->
 _Not available yet (FileNotFoundError)._
 <!-- END pairs_caltech256_vit_b16_clip -->
+
+_Waiting for the group's LP-FT runs: the three tables above fill in when `results/caltech256/`
+exists and `python -m duos report` runs._
+
 
 ## 5. Claim-by-claim comparison
 
@@ -271,6 +352,10 @@ Details:
 - C15 ImageNet V2: holds. Pearson r +0.97, Spearman rho +1.00 over 8 models
 <!-- END claims_details -->
 
+The Caltech 256 column appears once the group's runs have been evaluated. The same code then
+recomputes every verdict, and the overall column changes with it.
+
+
 ## 6. Base models against the paper's figures
 
 The paper values were read off `[P Fig. 11, 14]` by eye (about ± 1 in the last digit shown), in
@@ -309,6 +394,23 @@ the paper's display units.
 | ImageNet V2 | ViT-B/16 CLIP | sac98 | x100 | 0.06 | 0 | +0.06 |
 <!-- END base_reference -->
 
+ConvNeXt-B matches the paper within 0.2 on every metric except SAC@98 on ImageNet: 8.96 here
+against about 17. Its temperature-scaled selective accuracy hovers around 98% at low coverage:
+
+- It first drops below 98% at 0.52% coverage.
+- It is back at 98.0% at 8.96%.
+- From there it stays just below 98% (97.94% at 10%, 97.75% at 20%).
+
+A plain numpy recomputation from the saved logits gives the same values. So for this model,
+SAC@98 moves with small changes in ranking. Over the ten other calibration splits of G13 (each
+evaluated on its own complement), the base's SAC@98 ranges from 9.0% to 16.1% (SD 2.7 points). The
+ViT's stays at 49-50%. The rule matters as well (G6, section 7).
+
+The ViT is 0.6-0.7 points lower in accuracy. Every LAION-2B candidate was at least 1 point below the
+paper's 86.2 on the calibration split, but the runner-up reaches the paper's value on the test
+split (G9 in section 7).
+
+
 ## 7. Gaps and their measured effects
 
 The largest change of each test metric over the 12 pairs and the methods, when a gap default is
@@ -317,13 +419,103 @@ replaced by its alternative (`docs/paper-gaps.md`):
 ImageNet:
 
 <!-- BEGIN sensitivity_imagenet -->
-_Not available yet (FileNotFoundError)._
+| Gap | Variant | Metric | Largest abs. change | Mean change | Cases |
+|---|---|---|---|---|---|
+| G1 | Adam | T_large | 0.000 | -0.000 | 12 |
+| G1 | Adam | T_small | 0.000 | +0.000 | 12 |
+| G1 | Adam | Acc % | 0.000 | +0.000 | 12 |
+| G1 | Adam | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | Adam | AUROC % | 0.000 | -0.000 | 12 |
+| G1 | Adam | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | Adam | ECE % | 0.000 | +0.000 | 12 |
+| G1 | Adam | NLL | 0.000 | -0.000 | 12 |
+| G1 | Adam | SAC@98 % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | T_large | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | T_small | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | Acc % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | AUROC % | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | ECE % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | NLL | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | SAC@98 % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | T_large | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | T_small | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | Acc % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | AUROC % | 0.000 | -0.000 | 12 |
+| G1 | init (2, 0) | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | ECE % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | NLL | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | SAC@98 % | 0.000 | +0.000 | 12 |
+| G2 | calibrated inputs | Acc % | 0.760 | +0.371 | 12 |
+| G2 | calibrated inputs | AURC x100 | 0.709 | -0.286 | 12 |
+| G2 | calibrated inputs | AUROC % | 2.905 | +0.683 | 12 |
+| G2 | calibrated inputs | Brier x1e5 | 3.927 | -1.103 | 12 |
+| G2 | calibrated inputs | ECE % | 12.825 | -2.018 | 12 |
+| G2 | calibrated inputs | NLL | 0.153 | -0.044 | 12 |
+| G2 | calibrated inputs | SAC@98 % | 10.568 | +3.736 | 12 |
+| G3 | 10 bins | ECE % | 0.258 | -0.018 | 48 |
+| G3 | 20 bins | ECE % | 0.082 | +0.008 | 48 |
+| G5 | float32 1-p, random tie-breaking (5 seeds) | AURC x100 | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, random tie-breaking (5 seeds) | SAC@98 % | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, tie groups at boundaries | AURC x100 | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | AURC x100 | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | AUROC % | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | SAC@98 % | 0.000 | +0.000 | 48 |
+| G6 | 1% coverage grid | SAC@98 % | 0.958 | -0.484 | 48 |
+| G6 | accuracy required at every lower coverage | SAC@98 % | 49.893 | -8.108 | 48 |
 <!-- END sensitivity_imagenet -->
 
 ImageNet V2:
 
 <!-- BEGIN sensitivity_imagenetv2 -->
-_Not available yet (FileNotFoundError)._
+| Gap | Variant | Metric | Largest abs. change | Mean change | Cases |
+|---|---|---|---|---|---|
+| G1 | Adam | T_large | 0.000 | -0.000 | 12 |
+| G1 | Adam | T_small | 0.000 | +0.000 | 12 |
+| G1 | Adam | Acc % | 0.000 | +0.000 | 12 |
+| G1 | Adam | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | Adam | AUROC % | 0.000 | +0.000 | 12 |
+| G1 | Adam | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | Adam | ECE % | 0.000 | +0.000 | 12 |
+| G1 | Adam | NLL | 0.000 | +0.000 | 12 |
+| G1 | Adam | SAC@98 % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | T_large | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | T_small | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | Acc % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | AUROC % | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | ECE % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | NLL | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | SAC@98 % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | T_large | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | T_small | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | Acc % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | AUROC % | 0.000 | -0.000 | 12 |
+| G1 | init (2, 0) | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | ECE % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | NLL | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | SAC@98 % | 0.000 | +0.000 | 12 |
+| G2 | calibrated inputs | Acc % | 1.080 | +0.485 | 12 |
+| G2 | calibrated inputs | AURC x100 | 0.861 | -0.429 | 12 |
+| G2 | calibrated inputs | AUROC % | 2.153 | +0.516 | 12 |
+| G2 | calibrated inputs | Brier x1e5 | 3.093 | -0.905 | 12 |
+| G2 | calibrated inputs | ECE % | 9.947 | -0.432 | 12 |
+| G2 | calibrated inputs | NLL | 0.139 | -0.043 | 12 |
+| G2 | calibrated inputs | SAC@98 % | 8.940 | +1.413 | 12 |
+| G3 | 10 bins | ECE % | 0.251 | -0.027 | 48 |
+| G3 | 20 bins | ECE % | 0.423 | +0.035 | 48 |
+| G5 | float32 1-p, random tie-breaking (5 seeds) | AURC x100 | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, random tie-breaking (5 seeds) | SAC@98 % | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, tie groups at boundaries | AURC x100 | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | AURC x100 | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | AUROC % | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | SAC@98 % | 0.000 | +0.000 | 48 |
+| G6 | 1% coverage grid | SAC@98 % | 1.570 | -0.341 | 48 |
+| G6 | accuracy required at every lower coverage | SAC@98 % | 18.590 | -2.711 | 48 |
 <!-- END sensitivity_imagenetv2 -->
 
 Caltech 256:
@@ -332,22 +524,96 @@ Caltech 256:
 _Not available yet (FileNotFoundError)._
 <!-- END sensitivity_caltech256 -->
 
+What the gaps change, on the datasets evaluated so far:
+
+- **No measurable effect.**
+  - **G1, fitting the Duo weights.** Other starting points and Adam reach the same weights to
+    three decimals.
+  - **G5, tie handling.** Ranking by float32 1 − p_max, under every tie rule, gives the same
+    AUROC, AURC and SAC@98 as the stable score.
+- **Small effect.**
+  - **G3, ECE bins.** 10 or 20 bins change ECE by at most 0.42 point.
+- **Large effect, so G2 and G6 matter.**
+  - **G2, the Unweighted Duo's inputs.** Averaging temperature-scaled logits instead of raw ones
+    changes its accuracy by up to about 1 point and its ECE by up to 13 points. The paper defines
+    the Unweighted Duo only as T_large = T_small = 0.5 [P §3.1] and does not say whether the
+    members are temperature-scaled first.
+  - **G6, the SAC@98 rule.** Requiring 98% accuracy at every lower coverage (the first crossing)
+    instead of taking the largest coverage that reaches 98% lowers SAC@98 by up to 50 points on
+    ImageNet and 19 on V2. A 1% coverage grid changes it by at most 1.6 points.
+
 G13, the choice of the 2,500 ImageNet calibration images: spread over 10 other uniform splits,
 each fitted on its own calibration images and evaluated on the rest:
 
 <!-- BEGIN g13 -->
-_Not available yet (FileNotFoundError)._
+| Method | Metric | Median SD over 10 splits | Largest SD | Pairs |
+|---|---|---|---|---|
+| duo | Acc % | 0.035 | 0.055 | 12 |
+| duo | AUROC % | 0.037 | 0.055 | 12 |
+| duo | AURC x100 | 0.013 | 0.018 | 12 |
+| duo | SAC@98 % | 0.329 | 0.825 | 12 |
+| duo_uq | Acc % | 0.027 | 0.027 | 12 |
+| duo_uq | AUROC % | 0.048 | 0.083 | 12 |
+| duo_uq | AURC x100 | 0.013 | 0.017 | 12 |
+| duo_uq | SAC@98 % | 0.329 | 0.825 | 12 |
+| duo_unweighted | Acc % | 0.030 | 0.034 | 12 |
+| duo_unweighted | AUROC % | 0.043 | 0.051 | 12 |
+| duo_unweighted | AURC x100 | 0.020 | 0.023 | 12 |
+| duo_unweighted | SAC@98 % | 0.377 | 1.622 | 12 |
+| base_ts | Acc % | 0.027 | 0.027 | 12 |
+| base_ts | AUROC % | 0.030 | 0.033 | 12 |
+| base_ts | AURC x100 | 0.012 | 0.014 | 12 |
+| base_ts | SAC@98 % | 1.524 | 2.707 | 12 |
 <!-- END g13 -->
+
+The choice of calibration images hardly matters, except for SAC@98. Over ten other uniform splits
+of 2,500 images:
+
+- Accuracy and AUROC vary with a median standard deviation of 0.03-0.05 points, and AURC (× 100)
+  with 0.01-0.02.
+- SAC@98 has a median SD of 0.3-0.4 points for the Duos (largest 1.6).
+- The ConvNeXt-B base's SAC@98 ranges from 9.0% to 16.1% (SD 2.7 points); the ViT's SD is 0.3.
+
+Each split is evaluated on its own complement, so these spreads include test-set variation. The
+stratified split and the 1% and 10% splits are in `results/imagenet/sensitivity.csv`.
+
 
 G9, the runner-up ViT checkpoint:
 
 <!-- BEGIN g9_imagenet -->
-_Not available yet (FileNotFoundError)._
+| Metric | Chosen base | Runner-up base | Mean Duo gain (chosen) | Mean Duo gain (runner-up) |
+|---|---|---|---|---|
+| Acc % | 85.51 | 86.25 | +0.048 | +0.048 |
+| AUROC % | 86.60 | 86.38 | +0.733 | +0.793 |
+| AURC x100 | 3.86 | 3.75 | -0.410 | -0.490 |
+| SAC@98 % | 50.0 | 50.8 | +3.814 | +4.686 |
 <!-- END g9_imagenet -->
 
 <!-- BEGIN g9_imagenetv2 -->
-_Not available yet (FileNotFoundError)._
+| Metric | Chosen base | Runner-up base | Mean Duo gain (chosen) | Mean Duo gain (runner-up) |
+|---|---|---|---|---|
+| Acc % | 75.72 | 76.37 | +0.065 | +0.003 |
+| AUROC % | 84.39 | 84.08 | +0.761 | +1.060 |
+| AURC x100 | 8.68 | 8.58 | -0.902 | -1.054 |
+| SAC@98 % | 0.1 | 0.0 | +19.128 | +18.917 |
 <!-- END g9_imagenetv2 -->
+
+**The G9 runner-up is closer to the paper.** On the test split, the runner-up checkpoint
+`vit_base_patch16_clip_224.laion2b_ft_in12k_in1k` reaches 86.25% on ImageNet and 76.37% on V2. The
+paper's figures show about 86.2 and 76.3. The chosen `laion2b_ft_in1k` reaches 85.51% and 75.72%.
+
+- **On the other metrics**, the runner-up is also closer on ImageNet AUROC and AURC (86.38 and
+  3.75, against about 86.4 and 3.77). It is not closer on V2 AUROC (84.08 against about 84.3;
+  chosen 84.39).
+- **Why the rule picked the other one.** The G9 rule compared the two on the 2,500 calibration
+  images, where they were one image apart (85.20% and 85.16%, standard error 0.7 points). So the
+  rule could not separate them. The test results hint, without proving it, that the paper used
+  the in12k variant.
+- **The choice was not changed**, since that would mean choosing on test data after the fact.
+  The Duo gains are similar with both checkpoints. Averaged over its six ImageNet pairs, the
+  runner-up's Duo gains are +0.05 points of accuracy (the same as the chosen checkpoint), +0.79
+  AUROC (chosen +0.73) and −0.49 AURC (chosen −0.41). Section 11 lists this for the group.
+
 
 ## 8. Deviations (`[DEV]`)
 
@@ -363,6 +629,17 @@ fit, so it is not a deviation.
 
 ## 9. Known problems
 
+- **Caltech 256 not evaluated yet.** The group runs the final LP-FT in
+  `notebooks/<env>/01_lpft.ipynb` `[USER 2026-12-02]`. Until then, the Caltech tables, the Caltech
+  claim column and the LP-FT curves are empty, and G16 and G17 are unmeasured. After the runs, the
+  steps are:
+  1. `02_inference` on `caltech256`.
+  2. `03_analysis`, step `fit`; then commit `results/caltech256/fits.json`.
+  3. The steps `evaluate`, `sensitivity`, `figures` and `claims`.
+  4. `python -m duos report`.
+- **A partial LP-FT run by the LLM.** Before that message, the LLM's GPU queue had started the full
+  ResNet-18 search. Its Python process could not be stopped from this session (section 10). The
+  partial run was moved to `artifacts/llm_partial_runs/` and is used for nothing.
 - **Cloud notebooks untested on their platforms.** The Kaggle and Colab environment cells (paths,
   Drive mount, pip installs) were never run. Every shared cell was run locally on fake and real
   data. The notebooks were run cell by cell in-process by `tools/run_notebook.py`, not in a Jupyter
@@ -399,6 +676,10 @@ fit, so it is not a deviation.
   listed.
 - **GPU queries.** `nvidia-smi` was queried only with `--query-gpu`. The one exposure to process
   information is the out-of-memory message described in section 9.
+- **Denied queries.** Two queries that would have read system information were denied by Claude
+  Code's permission classifier before they ran: a CPU-load query, and a search of process command
+  lines for the LLM's own leftover training process. Nothing was read, and no other way was tried
+  (`docs/llm-log.md`).
 
 ## 11. Decisions to review
 
@@ -406,9 +687,12 @@ Choices the paper leaves open that most affect the results; each has a row in
 `docs/paper-gaps.md`.
 
 1. **G9, the ViT checkpoint.** The rule chose `vit_base_patch16_clip_224.laion2b_ft_in1k`: 85.20%
-   on the calibration split, against the paper's 86.2. The runner-up, `laion2b_ft_in12k_in1k`, is
-   one image behind. Every LAION-2B candidate is at least 1 point below the paper's value at 224.
-   Section 7 compares the two.
+   on the calibration split, against the paper's 86.2. The runner-up, `laion2b_ft_in12k_in1k`, was
+   one image behind. On the test split, the runner-up matches the paper's accuracy (86.25% on
+   ImageNet, 76.37% on V2), while the chosen checkpoint is 0.6-0.7 points lower. The Duo gains are
+   similar with both (section 7). Switching now would be a choice made on test data, so the LLM
+   kept the rule's choice. The group may decide otherwise: the runner-up's ImageNet and V2 logits
+   already exist, but on Caltech it would need its own LP-FT run.
 2. **G12, resolution.** 224 × 224 everywhere, including the G9 measurement.
 3. **ImageNet sidekicks.** They are the torchvision `IMAGENET1K_V1` ResNets (69.8-78.3%), older
    and weaker recipes than the timm ResNet-10T and ResNet-200D.

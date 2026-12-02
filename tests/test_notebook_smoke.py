@@ -71,6 +71,8 @@ def test_lpft_notebook_smoke(fake_env, env_name):
     nb = REPO / "notebooks" / env_name / "01_lpft.ipynb"
     run_notebook(nb, env, "SMOKE=True", "MODELS=['resnet10t']", skip_environment=env_name != "local_rtx3080")
     assert (tmp / "artifacts" / "smoke" / "runs" / "resnet10t" / "results" / "summary.json").exists()
+    assert (tmp / "artifacts" / "smoke" / "lpft_curves.png").exists()  # the summary cell's figure
+    assert not (tmp / "results" / "caltech256").exists()  # a smoke run writes nothing to results/
 
 
 def test_analysis_notebook_smoke(fake_env):

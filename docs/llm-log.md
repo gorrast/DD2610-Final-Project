@@ -343,7 +343,66 @@ What the LLM did:
   its default is the ImageNet and V2 inference. The README and the plan say the final LP-FT runs are
   the group's.
 - **The partial run is moved aside.** Because LP-FT resumes finished trials, the LLM's partial
-  ResNet-18 run must be moved aside once its process exits (not yet done when the session hit its usage limit; see `docs/status.md`), so the group's
-  notebook run starts from scratch. It is not used for any result.
+  ResNet-18 run was moved to `artifacts/llm_partial_runs/caltech256/resnet18/` at 15:12, after
+  the session's usage limit had paused it. By then the process had written nothing since 14:22, so
+  the group's notebook run starts from scratch. It is not used for any result.
 - **ImageNet and V2 are kept.** Their inference and analysis, already done, are not LP-FT and stay
   as they are.
+
+### Wrap-up after the hand-over (2026-12-02, 14:25-15:40)
+
+No new group prompt arrived. Two interruptions happened:
+
+- **Context summary.** At about 14:20 the conversation context was summarized automatically. The
+  LLM continued from that summary and from the files in the clone. It did not read the session
+  transcript, which lies outside the clone.
+- **Usage-limit pause.** At about 14:30 the session paused at a usage limit. It resumed at 15:11
+  with an automatic continuation message, not a group prompt.
+
+What the LLM did:
+
+- **Earlier runs are visible in the LP-FT notebook.** `pipeline.lpft_existing` lists what a new
+  LP-FT call would reuse from a model's run folder: cached features, finished trials (skipped),
+  interrupted trials (resumed) and an earlier selection. The `01_lpft` check cell prints it for
+  every model, and a unit test covers it.
+- **LP-FT curves.** `plots.lpft_curves` draws, for each model, the validation accuracy per FT epoch
+  of every trial (grey), the selected trial (blue) and the best LP accuracy (dashed). The Caltech
+  `figures` step draws it, and so does the `01_lpft` summary cell; smoke runs write it under
+  `artifacts/smoke/`. It was tested on a synthetic table with the real column layout and on the
+  real smoke-run tables. The first drawing showed fractional epoch ticks, which were fixed.
+- **First commit, amended once.** The first commit (`4516a90`) contained the clone's absolute
+  path. The report generator had put exception messages into the report's "not available yet"
+  placeholders, and those messages included the path. The placeholder test caught it after the
+  commit. The generator now prints only the exception type, and the commit was amended to
+  `a2ab00b` before any push. The replaced commit is on no branch; it remains only in the local
+  reflog until Git prunes it.
+- **The leftover ResNet-18 process.** It wrote nothing after 14:22: FT trial 3 never logged an
+  epoch. The 14:55 estimate above was therefore wrong, and whether the process is still alive is
+  unknown. Its run was moved aside at 15:12 (see above).
+- **Sensitivity results.** Both sensitivity runs finished: V2 by 14:57 and ImageNet at 15:20 (5,467
+  rows). Their effects fill the "Measured effect" column of `docs/paper-gaps.md`. G16, G17 and G22
+  remain unmeasured, and their rows say why.
+- **Report written.** The summary, the ImageNet and V2 results, and the notes on claims, base
+  models, gaps, known problems and decisions are now in `docs/reproduction-report.md`.
+  - The LLM wrote the first draft of the prose after the context summary. It then checked every
+    number against the generated tables and every quotation against the paper's text.
+  - That check corrected the draft in six places:
+    - "only ResNet-200D raises accuracy" became "raises accuracy significantly", since two
+      non-significant gains also exist.
+    - The UQ-only AURC wording was corrected.
+    - The claim ids attached to the UQ-only Duo were corrected; it has no NLL, so C12 does not
+      apply.
+    - A misquoted definition of the Unweighted Duo was fixed.
+    - "The paper reports" became "the paper's figures show", since those values were read off
+      figures by eye.
+    - The G13 spread ranges were corrected.
+  - No number in `results/` changed.
+- **Independent recheck.** Plain numpy on the saved logits gives the same ConvNeXt-B SAC@98 on
+  ImageNet as the package: 8.96%, with the first crossing at 0.52%, 97.94% at 10% coverage and
+  84.09% accuracy.
+- **G9 finding, choice kept.** On the test split, the G9 runner-up (`laion2b_ft_in12k_in1k`)
+  reaches 86.25% on ImageNet and 76.37% on V2, matching the paper's figures. The chosen checkpoint
+  reaches 85.51% and 75.72%. The LLM kept the rule's choice, because switching after seeing test
+  data would be selection on test data. The report flags it for the group (decision 1).
+- **Tests.** The full suite, unit tests plus the slow notebook smoke runs, passed at 15:16. The
+  notebook tests passed again after the last changes.

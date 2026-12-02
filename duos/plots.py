@@ -283,13 +283,18 @@ def make_figures(dataset: str) -> list[Path]:
     return outs
 
 
-def lpft_curves(keys=None, out: Path | None = None) -> Path | None:
+def lpft_curves(keys=None, out: Path | None = None, trial_tables: dict | None = None) -> Path | None:
     """Validation accuracy per FT epoch of every trial (grey), the selected trial highlighted (blue), and
-    the best LP accuracy (dashed), one panel per model; from results/caltech256/lpft/<model>/trials.csv."""
+    the best LP accuracy (dashed), one panel per model. Reads results/caltech256/lpft/<model>/trials.csv,
+    or the paths in `trial_tables` ({model: path}, e.g. smoke runs); models without a table are left out."""
     import pandas as pd
+    from matplotlib.ticker import MaxNLocator
 
-    keys = [k for k in (keys or list(M.BASES) + list(M.SIDEKICKS))
-            if (results_dir() / "caltech256" / "lpft" / k / "trials.csv").exists()]
+    if trial_tables is None:
+        trial_tables = {k: results_dir() / "caltech256" / "lpft" / k / "trials.csv"
+                        for k in (keys or list(M.BASES) + list(M.SIDEKICKS))}
+    tables = {k: Path(v) for k, v in trial_tables.items() if Path(v).exists() and (keys is None or k in keys)}
+    keys = list(tables)
     if not keys:
         return None
     plt = _plt()
@@ -297,7 +302,7 @@ def lpft_curves(keys=None, out: Path | None = None) -> Path | None:
     rows = (len(keys) + cols - 1) // cols
     fig, axes = plt.subplots(rows, cols, figsize=(2.6 * cols, 2.3 * rows), squeeze=False)
     for ax, key in zip(axes.flat, keys):
-        t = pd.read_csv(results_dir() / "caltech256" / "lpft" / key / "trials.csv")
+        t = pd.read_csv(tables[key])
         ft, lp = t[t["phase"] == "ft"].dropna(subset=["epoch"]), t[t["phase"] == "lp"].dropna(subset=["epoch"])
         sel = ft[ft["selected"].astype(str) == "True"]
         sel_lr = float(sel["lr"].iloc[0]) if len(sel) else None
@@ -319,6 +324,7 @@ def lpft_curves(keys=None, out: Path | None = None) -> Path | None:
                         annotation_clip=False)
         ax.set_title(SHORT.get(key, key), loc="left")
         ax.set_xlabel("FT epoch")
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
     for ax in list(axes.flat)[len(keys):]:
         ax.axis("off")
     for r in range(rows):

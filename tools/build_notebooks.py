@@ -211,6 +211,18 @@ for key, s in summaries.items():
     root = P.artifacts_dir() / "smoke" / "runs" / key / "results" if SMOKE else P.results_dir() / "caltech256" / "lpft" / key
     trials = pd.read_csv(root / "trials.csv")
     display(trials.pivot_table(index=["phase", "lr"], values=["val_acc", "val_nll"], aggfunc="max"))
+
+# Validation accuracy per FT epoch: every trial in grey, the selected one in blue, the best LP dashed
+from IPython.display import Image
+from duos import plots
+
+if SMOKE:
+    tables = {key: P.artifacts_dir() / "smoke" / "runs" / key / "results" / "trials.csv" for key in summaries}
+    curves = plots.lpft_curves(trial_tables=tables, out=P.artifacts_dir() / "smoke" / "lpft_curves.png")
+else:
+    curves = plots.lpft_curves()  # every model searched so far -> results/caltech256/figures/lpft_curves.png
+if curves is not None:
+    display(Image(filename=str(curves)))
 '''
 
 INFER_INTRO = """\

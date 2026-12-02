@@ -1,0 +1,1100 @@
+gap,variant,base,sidekick,method,metric,value,default,diff
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,T_large,1.0475713732797873,1.0475713679207497,5.359037658081434e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,T_small,0.25467273668882223,0.2546727418317187,-5.142896442045242e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,acc,0.7347,0.7347,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,auroc,0.8380530352807013,0.8380530352807013,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,aurc,0.09444225515715621,0.09444225515715621,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,sac98,0.0932,0.0932,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,nll,1.1681988591722832,1.1681988586362364,5.360467625337151e-10
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,brier,0.000385688913250405,0.0003856889131983987,5.200630507837256e-14
+G1,"init (0.5, 0.5)",convnext_base,resnet10t,duo,ece,0.07913112254183244,0.07913112191321645,6.286159925927848e-10
+G1,"init (2, 0)",convnext_base,resnet10t,duo,T_large,1.0475713568057643,1.0475713679207497,-1.1114985376536879e-08
+G1,"init (2, 0)",convnext_base,resnet10t,duo,T_small,0.25467276587770943,0.2546727418317187,2.4045990754117952e-08
+G1,"init (2, 0)",convnext_base,resnet10t,duo,acc,0.7347,0.7347,0.0
+G1,"init (2, 0)",convnext_base,resnet10t,duo,auroc,0.8380530352807013,0.8380530352807013,0.0
+G1,"init (2, 0)",convnext_base,resnet10t,duo,aurc,0.09444225515715621,0.09444225515715621,0.0
+G1,"init (2, 0)",convnext_base,resnet10t,duo,sac98,0.0932,0.0932,0.0
+G1,"init (2, 0)",convnext_base,resnet10t,duo,nll,1.1681988591610555,1.1681988586362364,5.248190770856809e-10
+G1,"init (2, 0)",convnext_base,resnet10t,duo,brier,0.0003856889139795865,0.0003856889131983987,7.811877772261056e-13
+G1,"init (2, 0)",convnext_base,resnet10t,duo,ece,0.07913112381300834,0.07913112191321645,1.899791893245073e-09
+G1,Adam,convnext_base,resnet10t,duo,T_large,1.0475713630894774,1.0475713679207497,-4.8312722711330025e-09
+G1,Adam,convnext_base,resnet10t,duo,T_small,0.2546727568158151,0.2546727418317187,1.498409640809939e-08
+G1,Adam,convnext_base,resnet10t,duo,acc,0.7347,0.7347,0.0
+G1,Adam,convnext_base,resnet10t,duo,auroc,0.8380530352807013,0.8380530352807013,0.0
+G1,Adam,convnext_base,resnet10t,duo,aurc,0.09444225515715621,0.09444225515715621,0.0
+G1,Adam,convnext_base,resnet10t,duo,sac98,0.0932,0.0932,0.0
+G1,Adam,convnext_base,resnet10t,duo,nll,1.1681988594187538,1.1681988586362364,7.825173842235245e-10
+G1,Adam,convnext_base,resnet10t,duo,brier,0.0003856889138391157,0.0003856889131983987,6.407169716657335e-13
+G1,Adam,convnext_base,resnet10t,duo,ece,0.07913112382418908,0.07913112191321645,1.9109726301369534e-09
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,acc,0.7188,0.7188,0.0
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,auroc,0.828263391016005,0.8067334644195201,0.021529926596484894
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,aurc,0.10442154709488302,0.11303376697531094,-0.008612219880427915
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,sac98,0.1571,0.0677,0.0894
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,nll,1.2305013157748304,1.3692182087315683,-0.13871689295673795
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,brier,0.0004028343169758493,0.00043376600182197446,-3.093168484612517e-05
+G2,calibrated inputs,convnext_base,resnet10t,duo_unweighted,ece,0.03713461421499664,0.136606919255843,-0.09947230504084636
+G3,10 bins,convnext_base,resnet10t,base_ts,ece,0.09600566912018896,0.09600566912018892,4.163336342344337e-17
+G3,20 bins,convnext_base,resnet10t,base_ts,ece,0.0961167535519999,0.09600566912018892,0.00011108443181098715
+G4,sum over classes,convnext_base,resnet10t,base_ts,brier,0.39199525343153385,0.00039199525343153386,0.3916032581781023
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,base_ts,aurc,0.10745070068496834,0.10745088376317062,-1.83078202278808e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,base_ts,auroc,0.8254768455865574,0.8254767169846494,1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,base_ts,sac98,0.0012,0.0012,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet10t,base_ts,aurc,0.10745064046727203,0.10745088376317062,-2.432958985942868e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,base_ts,aurc,0.10745068348980114,0.10745088376317062,-2.0027336948558183e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,base_ts,sac98,0.0012,0.0012,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet10t,base_ts,sac98,0.0012,0.0012,0.0
+G6,1% coverage grid,convnext_base,resnet10t,base_ts,sac98,0.0,0.0012,-0.0012
+G3,10 bins,convnext_base,resnet10t,duo_unweighted,ece,0.1366069192558431,0.136606919255843,8.326672684688674e-17
+G3,20 bins,convnext_base,resnet10t,duo_unweighted,ece,0.13660691925584306,0.136606919255843,5.551115123125783e-17
+G4,sum over classes,convnext_base,resnet10t,duo_unweighted,brier,0.43376600182197445,0.00043376600182197446,0.43333223582015246
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo_unweighted,aurc,0.11303376697531094,0.11303376697531094,0.0
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo_unweighted,auroc,0.8067334396825434,0.8067334644195201,-2.4736976689254675e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo_unweighted,sac98,0.0677,0.0677,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet10t,duo_unweighted,aurc,0.11303377385947803,0.11303376697531094,6.884167097487293e-09
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,duo_unweighted,aurc,0.1130337735326878,0.11303376697531094,6.5573768637250396e-09
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,duo_unweighted,sac98,0.0677,0.0677,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet10t,duo_unweighted,sac98,0.0005,0.0677,-0.0672
+G6,1% coverage grid,convnext_base,resnet10t,duo_unweighted,sac98,0.06,0.0677,-0.0076999999999999985
+G3,10 bins,convnext_base,resnet10t,duo,ece,0.07920392585388233,0.07913112191321645,7.280394066588869e-05
+G3,20 bins,convnext_base,resnet10t,duo,ece,0.07950403299884039,0.07913112191321645,0.00037291108562394204
+G4,sum over classes,convnext_base,resnet10t,duo,brier,0.3856889131983987,0.0003856889131983987,0.3853032242852003
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo,aurc,0.09444230268567326,0.09444225515715621,4.7528517052586317e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo,auroc,0.8380530096286137,0.8380530352807013,-2.5652087565219972e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo,sac98,0.0932,0.0932,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet10t,duo,aurc,0.09444223488790708,0.09444225515715621,-2.0269249126347866e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,duo,aurc,0.094442298270662,0.09444225515715621,4.311350579322415e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,duo,sac98,0.0932,0.0932,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet10t,duo,sac98,0.0024,0.0932,-0.0908
+G6,1% coverage grid,convnext_base,resnet10t,duo,sac98,0.09,0.0932,-0.0032000000000000084
+G3,10 bins,convnext_base,resnet10t,duo_uq,ece,0.0764750143642759,0.07650455380968589,-2.9539445409995646e-05
+G3,20 bins,convnext_base,resnet10t,duo_uq,ece,0.07664115327833204,0.07650455380968589,0.0001365994686461508
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo_uq,aurc,0.09432944697311044,0.09432939944459338,4.7528517052586317e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo_uq,auroc,0.8366441208660402,0.8366441465864218,-2.572038160231216e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet10t,duo_uq,sac98,0.0932,0.0932,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet10t,duo_uq,aurc,0.09432937922790106,0.09432939944459338,-2.02166923202185e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,duo_uq,aurc,0.09432944251131473,0.09432939944459338,4.306672134191114e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet10t,duo_uq,sac98,0.0932,0.0932,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet10t,duo_uq,sac98,0.0024,0.0932,-0.0908
+G6,1% coverage grid,convnext_base,resnet10t,duo_uq,sac98,0.09,0.0932,-0.0032000000000000084
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,T_large,1.0215182844666848,1.0215182646985776,1.9768107151207914e-08
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,T_small,0.19112447007396616,0.19112444472027845,2.5353687704843253e-08
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,acc,0.7362,0.7362,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,auroc,0.840036865332479,0.840036865332479,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,aurc,0.09140404927006072,0.09140404927006072,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,sac98,0.1221,0.1221,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,nll,1.1538793627304484,1.153879355061077,7.669371360208288e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,brier,0.00038333419021073376,0.00038333418658411327,3.6266204882923203e-12
+G1,"init (0.5, 0.5)",convnext_base,resnet18,duo,ece,0.07690277158160833,0.07690275637641471,1.5205193618084145e-08
+G1,"init (2, 0)",convnext_base,resnet18,duo,T_large,1.0215182411778272,1.0215182646985776,-2.3520750458416728e-08
+G1,"init (2, 0)",convnext_base,resnet18,duo,T_small,0.1911244664305147,0.19112444472027845,2.171023624764068e-08
+G1,"init (2, 0)",convnext_base,resnet18,duo,acc,0.7362,0.7362,0.0
+G1,"init (2, 0)",convnext_base,resnet18,duo,auroc,0.840036865332479,0.840036865332479,0.0
+G1,"init (2, 0)",convnext_base,resnet18,duo,aurc,0.09140404927006072,0.09140404927006072,0.0
+G1,"init (2, 0)",convnext_base,resnet18,duo,sac98,0.1221,0.1221,0.0
+G1,"init (2, 0)",convnext_base,resnet18,duo,nll,1.1538793531388418,1.153879355061077,-1.9222352598546877e-09
+G1,"init (2, 0)",convnext_base,resnet18,duo,brier,0.0003833341867510966,0.00038333418658411327,1.6698334338524634e-13
+G1,"init (2, 0)",convnext_base,resnet18,duo,ece,0.07690275565034406,0.07690275637641471,-7.26070648049415e-10
+G1,Adam,convnext_base,resnet18,duo,T_large,1.0215182625011106,1.0215182646985776,-2.1974670971758314e-09
+G1,Adam,convnext_base,resnet18,duo,T_small,0.1911244500081515,0.19112444472027845,5.2878730560923515e-09
+G1,Adam,convnext_base,resnet18,duo,acc,0.7362,0.7362,0.0
+G1,Adam,convnext_base,resnet18,duo,auroc,0.840036865332479,0.840036865332479,0.0
+G1,Adam,convnext_base,resnet18,duo,aurc,0.09140404927006072,0.09140404927006072,0.0
+G1,Adam,convnext_base,resnet18,duo,sac98,0.1221,0.1221,0.0
+G1,Adam,convnext_base,resnet18,duo,nll,1.1538793553340736,1.153879355061077,2.7299651428336347e-10
+G1,Adam,convnext_base,resnet18,duo,brier,0.000383334186881333,0.00038333418658411327,2.9721971411822423e-13
+G1,Adam,convnext_base,resnet18,duo,ece,0.07690275739970336,0.07690275637641471,1.023288648260845e-09
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,acc,0.7222,0.7114,0.01079999999999992
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,auroc,0.8336945506281402,0.8263693290401191,0.00732522158802118
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,aurc,0.09942021114638368,0.10748270257142876,-0.008062491425045087
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,sac98,0.1886,0.1778,0.010799999999999976
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,nll,1.1972248573256823,1.2651827400852573,-0.06795788275957504
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,brier,0.00039562475019758056,0.0004118407661994535,-1.6216016001872945e-05
+G2,calibrated inputs,convnext_base,resnet18,duo_unweighted,ece,0.042607704883125416,0.03739182469292117,0.005215880190204247
+G3,10 bins,convnext_base,resnet18,base_ts,ece,0.09600566912018896,0.09600566912018892,4.163336342344337e-17
+G3,20 bins,convnext_base,resnet18,base_ts,ece,0.0961167535519999,0.09600566912018892,0.00011108443181098715
+G4,sum over classes,convnext_base,resnet18,base_ts,brier,0.39199525343153385,0.00039199525343153386,0.3916032581781023
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,base_ts,aurc,0.10745070068496834,0.10745088376317062,-1.83078202278808e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,base_ts,auroc,0.8254768455865574,0.8254767169846494,1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,base_ts,sac98,0.0012,0.0012,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet18,base_ts,aurc,0.10745064046727203,0.10745088376317062,-2.432958985942868e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,base_ts,aurc,0.10745068348980114,0.10745088376317062,-2.0027336948558183e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,base_ts,sac98,0.0012,0.0012,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet18,base_ts,sac98,0.0012,0.0012,0.0
+G6,1% coverage grid,convnext_base,resnet18,base_ts,sac98,0.0,0.0012,-0.0012
+G3,10 bins,convnext_base,resnet18,duo_unweighted,ece,0.03901566273647451,0.03739182469292117,0.001623838043553344
+G3,20 bins,convnext_base,resnet18,duo_unweighted,ece,0.04161916715486177,0.03739182469292117,0.004227342461940599
+G4,sum over classes,convnext_base,resnet18,duo_unweighted,brier,0.41184076619945353,0.0004118407661994535,0.4114289254332541
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo_unweighted,aurc,0.10748272672018547,0.10748270257142876,2.41487567026466e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo_unweighted,auroc,0.826369304686707,0.8263693290401191,-2.435341206474817e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo_unweighted,sac98,0.1778,0.1778,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet18,duo_unweighted,aurc,0.10748269508319727,0.10748270257142876,-7.488231493213426e-09
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,duo_unweighted,aurc,0.10748272189043413,0.10748270257142876,1.9319005367668396e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,duo_unweighted,sac98,0.1778,0.1778,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet18,duo_unweighted,sac98,0.1778,0.1778,0.0
+G6,1% coverage grid,convnext_base,resnet18,duo_unweighted,sac98,0.17,0.1778,-0.007800000000000001
+G3,10 bins,convnext_base,resnet18,duo,ece,0.07689112814782302,0.07690275637641471,-1.1628228591686884e-05
+G3,20 bins,convnext_base,resnet18,duo,ece,0.0774404482250843,0.07690275637641471,0.0005376918486695859
+G4,sum over classes,convnext_base,resnet18,duo,brier,0.3833341865841133,0.00038333418658411327,0.3829508523975292
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo,aurc,0.09140409316677886,0.09140404927006072,4.3896718135427726e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo,auroc,0.840036865332479,0.840036865332479,0.0
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo,sac98,0.1221,0.1221,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet18,duo,aurc,0.09140406239689156,0.09140404927006072,1.3126830830656466e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,duo,aurc,0.09140405781934405,0.09140404927006072,8.549283322945023e-09
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,duo,sac98,0.12210000000000001,0.1221,1.3877787807814457e-17
+G6,accuracy required at every lower coverage,convnext_base,resnet18,duo,sac98,0.1107,0.1221,-0.011399999999999993
+G6,1% coverage grid,convnext_base,resnet18,duo,sac98,0.12,0.1221,-0.0021000000000000046
+G3,10 bins,convnext_base,resnet18,duo_uq,ece,0.07396407986267928,0.07396407986267928,0.0
+G3,20 bins,convnext_base,resnet18,duo_uq,ece,0.07499126261919918,0.07396407986267928,0.0010271827565199038
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo_uq,aurc,0.09137140787484828,0.09137136397813014,4.3896718135427726e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo_uq,auroc,0.840883019795023,0.840883019795023,0.0
+G5,"float32 1-p, ties in sample order",convnext_base,resnet18,duo_uq,sac98,0.1221,0.1221,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet18,duo_uq,aurc,0.09137138494862738,0.09137136397813014,2.0970497241479258e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,duo_uq,aurc,0.09137137252741345,0.09137136397813014,8.549283309067235e-09
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet18,duo_uq,sac98,0.12210000000000001,0.1221,1.3877787807814457e-17
+G6,accuracy required at every lower coverage,convnext_base,resnet18,duo_uq,sac98,0.1107,0.1221,-0.011399999999999993
+G6,1% coverage grid,convnext_base,resnet18,duo_uq,sac98,0.12,0.1221,-0.0021000000000000046
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,T_large,0.9134101564970303,0.9134101612983266,-4.801296360490426e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,T_small,0.2525030244254233,0.2525030232461909,1.1792323784121095e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,acc,0.7342,0.7342,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,auroc,0.8477883924989941,0.8477883924989941,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,aurc,0.08884966233038066,0.08884966233038066,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,sac98,0.1669,0.1669,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,nll,1.1412078073308363,1.141207808027189,-6.963527532377611e-10
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,brier,0.0003808772890476001,0.00038087728926825123,-2.2065113408284431e-13
+G1,"init (0.5, 0.5)",convnext_base,resnet50,duo,ece,0.0742020175942091,0.07420201879527472,-1.2010656219585414e-09
+G1,"init (2, 0)",convnext_base,resnet50,duo,T_large,0.9134102127230348,0.9134101612983266,5.142470815844291e-08
+G1,"init (2, 0)",convnext_base,resnet50,duo,T_small,0.252503023332674,0.2525030232461909,8.648309846037705e-11
+G1,"init (2, 0)",convnext_base,resnet50,duo,acc,0.7342,0.7342,0.0
+G1,"init (2, 0)",convnext_base,resnet50,duo,auroc,0.8477883924989941,0.8477883924989941,0.0
+G1,"init (2, 0)",convnext_base,resnet50,duo,aurc,0.08884966233038066,0.08884966233038066,0.0
+G1,"init (2, 0)",convnext_base,resnet50,duo,sac98,0.1669,0.1669,0.0
+G1,"init (2, 0)",convnext_base,resnet50,duo,nll,1.1412078180147955,1.141207808027189,9.9876065196014e-09
+G1,"init (2, 0)",convnext_base,resnet50,duo,brier,0.00038087729283067725,0.00038087728926825123,3.5624260160717347e-12
+G1,"init (2, 0)",convnext_base,resnet50,duo,ece,0.07420203625365591,0.07420201879527472,1.7458381199042527e-08
+G1,Adam,convnext_base,resnet50,duo,T_large,0.9134101556929893,0.9134101612983266,-5.605337305425451e-09
+G1,Adam,convnext_base,resnet50,duo,T_small,0.2525030268070356,0.2525030232461909,3.5608447301882507e-09
+G1,Adam,convnext_base,resnet50,duo,acc,0.7342,0.7342,0.0
+G1,Adam,convnext_base,resnet50,duo,auroc,0.8477883924989941,0.8477883924989941,0.0
+G1,Adam,convnext_base,resnet50,duo,aurc,0.08884966233038066,0.08884966233038066,0.0
+G1,Adam,convnext_base,resnet50,duo,sac98,0.1669,0.1669,0.0
+G1,Adam,convnext_base,resnet50,duo,nll,1.141207807648629,1.141207808027189,-3.7856007217840215e-10
+G1,Adam,convnext_base,resnet50,duo,brier,0.0003808772892166014,0.00038087728926825123,-5.164981940405933e-14
+G1,Adam,convnext_base,resnet50,duo,ece,0.07420201818215076,0.07420201879527472,-6.131239543849532e-10
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,acc,0.7268,0.7188,0.008000000000000007
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,auroc,0.8464614737500312,0.8433927733198447,0.0030687004301864773
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,aurc,0.09208332915264593,0.09690885836573888,-0.004825529213092955
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,sac98,0.2336,0.2254,0.008200000000000013
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,nll,1.1616507565682204,1.1934323041919677,-0.0317815476237473
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,brier,0.0003870551321658646,0.0003941464316808406,-7.091299514976003e-06
+G2,calibrated inputs,convnext_base,resnet50,duo_unweighted,ece,0.05635873569774552,0.033207855762731296,0.023150879935014225
+G3,10 bins,convnext_base,resnet50,base_ts,ece,0.09600566912018896,0.09600566912018892,4.163336342344337e-17
+G3,20 bins,convnext_base,resnet50,base_ts,ece,0.0961167535519999,0.09600566912018892,0.00011108443181098715
+G4,sum over classes,convnext_base,resnet50,base_ts,brier,0.39199525343153385,0.00039199525343153386,0.3916032581781023
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,base_ts,aurc,0.10745070068496834,0.10745088376317062,-1.83078202278808e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,base_ts,auroc,0.8254768455865574,0.8254767169846494,1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,base_ts,sac98,0.0012,0.0012,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet50,base_ts,aurc,0.10745064046727203,0.10745088376317062,-2.432958985942868e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,base_ts,aurc,0.10745068348980114,0.10745088376317062,-2.0027336948558183e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,base_ts,sac98,0.0012,0.0012,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet50,base_ts,sac98,0.0012,0.0012,0.0
+G6,1% coverage grid,convnext_base,resnet50,base_ts,sac98,0.0,0.0012,-0.0012
+G3,10 bins,convnext_base,resnet50,duo_unweighted,ece,0.03132875796140008,0.033207855762731296,-0.001879097801331213
+G3,20 bins,convnext_base,resnet50,duo_unweighted,ece,0.034667017907834476,0.033207855762731296,0.0014591621451031794
+G4,sum over classes,convnext_base,resnet50,duo_unweighted,brier,0.3941464316808406,0.0003941464316808406,0.3937522852491598
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo_unweighted,aurc,0.0969088360043793,0.09690885836573888,-2.2361359583444873e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo_unweighted,auroc,0.8433928227937981,0.8433927733198447,4.947395337850935e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo_unweighted,sac98,0.2254,0.2254,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet50,duo_unweighted,aurc,0.09690881826759642,0.09690885836573888,-4.0098142459199515e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,duo_unweighted,aurc,0.0969088360043793,0.09690885836573888,-2.2361359583444873e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,duo_unweighted,sac98,0.2254,0.2254,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet50,duo_unweighted,sac98,0.2221,0.2254,-0.0032999999999999974
+G6,1% coverage grid,convnext_base,resnet50,duo_unweighted,sac98,0.22,0.2254,-0.005399999999999988
+G3,10 bins,convnext_base,resnet50,duo,ece,0.07433589797935251,0.07420201879527472,0.00013387918407779809
+G3,20 bins,convnext_base,resnet50,duo,ece,0.0749500544805546,0.07420201879527472,0.0007480356852798825
+G4,sum over classes,convnext_base,resnet50,duo,brier,0.3808772892682512,0.00038087728926825123,0.38049641197898293
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo,aurc,0.08884971623043793,0.08884966233038066,5.3900057264688606e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo,auroc,0.8477882900139154,0.8477883924989941,-1.0248507864574208e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo,sac98,0.1669,0.1669,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet50,duo,aurc,0.08884972217451552,0.08884966233038066,5.984413485593532e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,duo,aurc,0.08884971060127186,0.08884966233038066,4.827089120085226e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,duo,sac98,0.1669,0.1669,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet50,duo,sac98,0.1669,0.1669,0.0
+G6,1% coverage grid,convnext_base,resnet50,duo,sac98,0.16,0.1669,-0.0068999999999999895
+G3,10 bins,convnext_base,resnet50,duo_uq,ece,0.06882263968199781,0.06932415601315245,-0.0005015163311546389
+G3,20 bins,convnext_base,resnet50,duo_uq,ece,0.07103632984592892,0.06932415601315245,0.0017121738327764702
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo_uq,aurc,0.08869329291620195,0.08869323901377528,5.3902426674912185e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo_uq,auroc,0.8457652111879956,0.8457653140695219,-1.0288152629822633e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet50,duo_uq,sac98,0.1669,0.1669,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet50,duo_uq,aurc,0.08869329886385724,0.08869323901377528,5.985008195985575e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,duo_uq,aurc,0.08869328728863081,0.08869323901377528,4.827485552971744e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet50,duo_uq,sac98,0.1669,0.1669,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet50,duo_uq,sac98,0.1669,0.1669,0.0
+G6,1% coverage grid,convnext_base,resnet50,duo_uq,sac98,0.16,0.1669,-0.0068999999999999895
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,T_large,0.8845085836251626,0.8845086681420363,-8.451687372179606e-08
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,T_small,0.25427897113164855,0.25427891444035833,5.6691290217791845e-08
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,acc,0.7346,0.7346,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,auroc,0.8481801455087544,0.8481801455087544,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,aurc,0.08866906350708775,0.08866906350708775,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,sac98,0.15,0.15,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,nll,1.1342075292637412,1.1342075337354338,-4.471692571783592e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,brier,0.00037972206867582895,0.0003797220688368446,-1.6101567778745163e-13
+G1,"init (0.5, 0.5)",convnext_base,resnet101,duo,ece,0.07399418912737872,0.07399419507396683,-5.9465881108167196e-09
+G1,"init (2, 0)",convnext_base,resnet101,duo,T_large,0.8845085979462681,0.8845086681420363,-7.019576819811135e-08
+G1,"init (2, 0)",convnext_base,resnet101,duo,T_small,0.2542789647189301,0.25427891444035833,5.027857175043948e-08
+G1,"init (2, 0)",convnext_base,resnet101,duo,acc,0.7346,0.7346,0.0
+G1,"init (2, 0)",convnext_base,resnet101,duo,auroc,0.8481801455087544,0.8481801455087544,0.0
+G1,"init (2, 0)",convnext_base,resnet101,duo,aurc,0.08866906350708775,0.08866906350708775,0.0
+G1,"init (2, 0)",convnext_base,resnet101,duo,sac98,0.15,0.15,0.0
+G1,"init (2, 0)",convnext_base,resnet101,duo,nll,1.1342075306788377,1.1342075337354338,-3.0565960873474296e-09
+G1,"init (2, 0)",convnext_base,resnet101,duo,brier,0.0003797220690131027,0.0003797220688368446,1.7625809665966496e-13
+G1,"init (2, 0)",convnext_base,resnet101,duo,ece,0.07399419139046641,0.07399419507396683,-3.683500421347574e-09
+G1,Adam,convnext_base,resnet101,duo,T_large,0.8845085871906435,0.8845086681420363,-8.095139281127928e-08
+G1,Adam,convnext_base,resnet101,duo,T_small,0.25427896740379013,0.25427891444035833,5.296343180694052e-08
+G1,Adam,convnext_base,resnet101,duo,acc,0.7346,0.7346,0.0
+G1,Adam,convnext_base,resnet101,duo,auroc,0.8481801455087544,0.8481801455087544,0.0
+G1,Adam,convnext_base,resnet101,duo,aurc,0.08866906350708775,0.08866906350708775,0.0
+G1,Adam,convnext_base,resnet101,duo,sac98,0.15,0.15,0.0
+G1,Adam,convnext_base,resnet101,duo,nll,1.1342075291773144,1.1342075337354338,-4.558119437447772e-09
+G1,Adam,convnext_base,resnet101,duo,brier,0.00037972206855291094,0.0003797220688368446,-2.8393368385615236e-13
+G1,Adam,convnext_base,resnet101,duo,ece,0.07399418885291771,0.07399419507396683,-6.221049120291866e-09
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,acc,0.7282,0.7232,0.0050000000000000044
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,auroc,0.8485880695270264,0.8439965759118113,0.004591493615215048
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,aurc,0.09094037053954868,0.09473687173358507,-0.003796501194036392
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,sac98,0.2171,0.2225,-0.005400000000000016
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,nll,1.1480947979192389,1.178877361117534,-0.0307825631982952
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,brier,0.00038443246934146596,0.0003917616725519996,-7.32920321053367e-06
+G2,calibrated inputs,convnext_base,resnet101,duo_unweighted,ece,0.06259893424743854,0.04730909117389326,0.015289843073545278
+G3,10 bins,convnext_base,resnet101,base_ts,ece,0.09600566912018896,0.09600566912018892,4.163336342344337e-17
+G3,20 bins,convnext_base,resnet101,base_ts,ece,0.0961167535519999,0.09600566912018892,0.00011108443181098715
+G4,sum over classes,convnext_base,resnet101,base_ts,brier,0.39199525343153385,0.00039199525343153386,0.3916032581781023
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,base_ts,aurc,0.10745070068496834,0.10745088376317062,-1.83078202278808e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,base_ts,auroc,0.8254768455865574,0.8254767169846494,1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,base_ts,sac98,0.0012,0.0012,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet101,base_ts,aurc,0.10745064046727203,0.10745088376317062,-2.432958985942868e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,base_ts,aurc,0.10745068348980114,0.10745088376317062,-2.0027336948558183e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,base_ts,sac98,0.0012,0.0012,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet101,base_ts,sac98,0.0012,0.0012,0.0
+G6,1% coverage grid,convnext_base,resnet101,base_ts,sac98,0.0,0.0012,-0.0012
+G3,10 bins,convnext_base,resnet101,duo_unweighted,ece,0.04592920849508435,0.04730909117389326,-0.0013798826788089108
+G3,20 bins,convnext_base,resnet101,duo_unweighted,ece,0.04713510653545184,0.04730909117389326,-0.00017398463844141981
+G4,sum over classes,convnext_base,resnet101,duo_unweighted,brier,0.3917616725519996,0.0003917616725519996,0.3913699108794476
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo_unweighted,aurc,0.09473677530872085,0.09473687173358507,-9.642486421823637e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo_unweighted,auroc,0.8439967507529158,0.8439965759118113,1.7484110448329204e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo_unweighted,sac98,0.2225,0.2225,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet101,duo_unweighted,aurc,0.09473678919349783,0.09473687173358507,-8.254008723729278e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,duo_unweighted,aurc,0.09473679157162404,0.09473687173358507,-8.016196102744733e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,duo_unweighted,sac98,0.2225,0.2225,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet101,duo_unweighted,sac98,0.2225,0.2225,0.0
+G6,1% coverage grid,convnext_base,resnet101,duo_unweighted,sac98,0.22,0.2225,-0.0025000000000000022
+G3,10 bins,convnext_base,resnet101,duo,ece,0.07427570740068445,0.07399419507396683,0.00028151232671762283
+G3,20 bins,convnext_base,resnet101,duo,ece,0.07475116362445479,0.07399419507396683,0.0007569685504879575
+G4,sum over classes,convnext_base,resnet101,duo,brier,0.3797220688368446,0.0003797220688368446,0.37934234676800777
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo,aurc,0.08866892607719139,0.08866906350708775,-1.3742989636578162e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo,auroc,0.8481802480924057,0.8481801455087544,1.0258365124027335e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo,sac98,0.15,0.15,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet101,duo,aurc,0.0886689018814212,0.08866906350708775,-1.616256665587512e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,duo,aurc,0.0886686843207152,0.08866906350708775,-3.791863725510769e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,duo,sac98,0.15,0.15,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet101,duo,sac98,0.1231,0.15,-0.026899999999999993
+G6,1% coverage grid,convnext_base,resnet101,duo,sac98,0.15,0.15,0.0
+G3,10 bins,convnext_base,resnet101,duo_uq,ece,0.06923128872828208,0.06928130210944278,-5.001338116070175e-05
+G3,20 bins,convnext_base,resnet101,duo_uq,ece,0.06956678963924598,0.06928130210944278,0.00028548752980320224
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo_uq,aurc,0.08846212772365045,0.08846226515354683,-1.374298963796594e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo_uq,auroc,0.8470537508649765,0.8470536479834501,1.0288152640924864e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet101,duo_uq,sac98,0.15,0.15,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet101,duo_uq,aurc,0.08846209346151213,0.08846226515354683,-1.716920347005768e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,duo_uq,aurc,0.0884618859576494,0.08846226515354683,-3.791958974319609e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet101,duo_uq,sac98,0.15,0.15,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet101,duo_uq,sac98,0.1231,0.15,-0.026899999999999993
+G6,1% coverage grid,convnext_base,resnet101,duo_uq,sac98,0.15,0.15,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,T_large,0.8752677799373267,0.8752677974662708,-1.752894407403005e-08
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,T_small,0.2580207596752931,0.2580207480506625,1.1624630591455798e-08
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,acc,0.7391,0.7391,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,auroc,0.8454963639440279,0.8454963639440279,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,aurc,0.08686356999014665,0.08686356999014665,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,sac98,0.1782,0.1782,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,nll,1.122577206034919,1.1225772075446436,-1.5097245675832482e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,brier,0.00037652158292440677,0.00037652158312428334,-1.998765736255237e-13
+G1,"init (0.5, 0.5)",convnext_base,resnet152,duo,ece,0.07196186335080854,0.07196186436484672,-1.0140381867529413e-09
+G1,"init (2, 0)",convnext_base,resnet152,duo,T_large,0.8752678718997444,0.8752677974662708,7.443347360691632e-08
+G1,"init (2, 0)",convnext_base,resnet152,duo,T_small,0.2580207294829921,0.2580207480506625,-1.8567670401203884e-08
+G1,"init (2, 0)",convnext_base,resnet152,duo,acc,0.7391,0.7391,0.0
+G1,"init (2, 0)",convnext_base,resnet152,duo,auroc,0.8454963120851974,0.8454963639440279,-5.1858830563134006e-08
+G1,"init (2, 0)",convnext_base,resnet152,duo,aurc,0.08686358865382782,0.08686356999014665,1.8663681169983626e-08
+G1,"init (2, 0)",convnext_base,resnet152,duo,sac98,0.1782,0.1782,0.0
+G1,"init (2, 0)",convnext_base,resnet152,duo,nll,1.122577219426951,1.1225772075446436,1.1882307360266964e-08
+G1,"init (2, 0)",convnext_base,resnet152,duo,brier,0.0003765215866976818,0.00037652158312428334,3.5733984673179398e-12
+G1,"init (2, 0)",convnext_base,resnet152,duo,ece,0.07196187978327141,0.07196186436484672,1.5418424689772614e-08
+G1,Adam,convnext_base,resnet152,duo,T_large,0.8752677803370105,0.8752677974662708,-1.7129260343473618e-08
+G1,Adam,convnext_base,resnet152,duo,T_small,0.25802075952371095,0.2580207480506625,1.14730484557235e-08
+G1,Adam,convnext_base,resnet152,duo,acc,0.7391,0.7391,0.0
+G1,Adam,convnext_base,resnet152,duo,auroc,0.8454963639440279,0.8454963639440279,0.0
+G1,Adam,convnext_base,resnet152,duo,aurc,0.08686356999014665,0.08686356999014665,0.0
+G1,Adam,convnext_base,resnet152,duo,sac98,0.1782,0.1782,0.0
+G1,Adam,convnext_base,resnet152,duo,nll,1.1225772060895052,1.1225772075446436,-1.455138454176108e-09
+G1,Adam,convnext_base,resnet152,duo,brier,0.00037652158293900446,0.00037652158312428334,-1.8527887557517886e-13
+G1,Adam,convnext_base,resnet152,duo,ece,0.07196186341487906,0.07196186436484672,-9.499676600910334e-10
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,acc,0.7343,0.7281,0.006199999999999983
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,auroc,0.8465113210930957,0.8453113114542028,0.001200009638892885
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,aurc,0.08832301772395158,0.09162805195468102,-0.003305034230729434
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,sac98,0.2029,0.2,0.002899999999999986
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,nll,1.1252603715618188,1.1473265929234546,-0.02206622136163583
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,brier,0.0003783511216976086,0.0003837901476638126,-5.439025966204e-06
+G2,calibrated inputs,convnext_base,resnet152,duo_unweighted,ece,0.06134279739935554,0.047981751714153226,0.013361045685202314
+G3,10 bins,convnext_base,resnet152,base_ts,ece,0.09600566912018896,0.09600566912018892,4.163336342344337e-17
+G3,20 bins,convnext_base,resnet152,base_ts,ece,0.0961167535519999,0.09600566912018892,0.00011108443181098715
+G4,sum over classes,convnext_base,resnet152,base_ts,brier,0.39199525343153385,0.00039199525343153386,0.3916032581781023
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,base_ts,aurc,0.10745070068496834,0.10745088376317062,-1.83078202278808e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,base_ts,auroc,0.8254768455865574,0.8254767169846494,1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,base_ts,sac98,0.0012,0.0012,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet152,base_ts,aurc,0.10745064046727203,0.10745088376317062,-2.432958985942868e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,base_ts,aurc,0.10745068348980114,0.10745088376317062,-2.0027336948558183e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,base_ts,sac98,0.0012,0.0012,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet152,base_ts,sac98,0.0012,0.0012,0.0
+G6,1% coverage grid,convnext_base,resnet152,base_ts,sac98,0.0,0.0012,-0.0012
+G3,10 bins,convnext_base,resnet152,duo_unweighted,ece,0.04798175171415325,0.047981751714153226,2.7755575615628914e-17
+G3,20 bins,convnext_base,resnet152,duo_unweighted,ece,0.04806996692667823,0.047981751714153226,8.821521252500714e-05
+G4,sum over classes,convnext_base,resnet152,duo_unweighted,brier,0.3837901476638126,0.0003837901476638126,0.38340635751614877
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo_unweighted,aurc,0.09162810126571187,0.09162805195468102,4.931103085581423e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo_unweighted,auroc,0.8453112861979006,0.8453113114542028,-2.5256302160769906e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo_unweighted,sac98,0.2,0.2,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet152,duo_unweighted,aurc,0.09162821933637229,0.09162805195468102,1.6738169127117342e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,duo_unweighted,aurc,0.09162816862493171,0.09162805195468102,1.1667025069661552e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,duo_unweighted,sac98,0.2,0.2,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet152,duo_unweighted,sac98,0.1994,0.2,-0.0006000000000000172
+G6,1% coverage grid,convnext_base,resnet152,duo_unweighted,sac98,0.2,0.2,0.0
+G3,10 bins,convnext_base,resnet152,duo,ece,0.07185908551672546,0.07196186436484672,-0.00010277884812126548
+G3,20 bins,convnext_base,resnet152,duo,ece,0.0728692981081284,0.07196186436484672,0.0009074337432816715
+G4,sum over classes,convnext_base,resnet152,duo,brier,0.37652158312428335,0.00037652158312428334,0.37614506154115906
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo,aurc,0.08686333574024181,0.08686356999014665,-2.3424990483467134e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo,auroc,0.8454964417322737,0.8454963639440279,7.778824573367871e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo,sac98,0.1782,0.1782,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet152,duo,aurc,0.0868635470622835,0.08686356999014665,-2.292786314972428e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,duo,aurc,0.08686335816660876,0.08686356999014665,-2.118235378906208e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,duo,sac98,0.1782,0.1782,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet152,duo,sac98,0.1782,0.1782,0.0
+G6,1% coverage grid,convnext_base,resnet152,duo,sac98,0.17,0.1782,-0.008199999999999985
+G3,10 bins,convnext_base,resnet152,duo_uq,ece,0.06790819581726602,0.06958914655251548,-0.001680950735249459
+G3,20 bins,convnext_base,resnet152,duo_uq,ece,0.06954024288785317,0.06958914655251548,-4.890366466231422e-05
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo_uq,aurc,0.08698058171835935,0.0869808159682642,-2.3424990484854913e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo_uq,auroc,0.8505919751586382,0.8505918979974934,7.716114480693648e-08
+G5,"float32 1-p, ties in sample order",convnext_base,resnet152,duo_uq,sac98,0.1782,0.1782,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet152,duo_uq,aurc,0.0869807930403926,0.0869808159682642,-2.292787158741927e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,duo_uq,aurc,0.08698060414472628,0.0869808159682642,-2.1182353791837638e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet152,duo_uq,sac98,0.1782,0.1782,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet152,duo_uq,sac98,0.1782,0.1782,0.0
+G6,1% coverage grid,convnext_base,resnet152,duo_uq,sac98,0.17,0.1782,-0.008199999999999985
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,T_large,0.7423521477207212,0.7423521506312786,-2.9105573506882365e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,T_small,0.43804968670783506,0.43804968450079923,2.2070358318693195e-09
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,acc,0.7439,0.7439,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,auroc,0.844649747662611,0.844649747662611,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,aurc,0.0913328123548125,0.0913328123548125,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,sac98,0.002,0.002,0.0
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,nll,1.1466599021851422,1.1466599021847215,4.2077452633293433e-13
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,brier,0.00037418407122068333,0.00037418407121989257,7.907628545023027e-16
+G1,"init (0.5, 0.5)",convnext_base,resnet200d,duo,ece,0.08707695390691758,0.08707695394066123,-3.374364676567154e-11
+G1,"init (2, 0)",convnext_base,resnet200d,duo,T_large,0.7423521547328151,0.7423521506312786,4.101536554834695e-09
+G1,"init (2, 0)",convnext_base,resnet200d,duo,T_small,0.43804968221615853,0.43804968450079923,-2.284640698846374e-09
+G1,"init (2, 0)",convnext_base,resnet200d,duo,acc,0.7439,0.7439,0.0
+G1,"init (2, 0)",convnext_base,resnet200d,duo,auroc,0.844649747662611,0.844649747662611,0.0
+G1,"init (2, 0)",convnext_base,resnet200d,duo,aurc,0.0913328123548125,0.0913328123548125,0.0
+G1,"init (2, 0)",convnext_base,resnet200d,duo,sac98,0.002,0.002,0.0
+G1,"init (2, 0)",convnext_base,resnet200d,duo,nll,1.146659902424963,1.1466599021847215,2.4024160438784747e-10
+G1,"init (2, 0)",convnext_base,resnet200d,duo,brier,0.0003741840713059143,0.00037418407121989257,8.602173877728103e-14
+G1,"init (2, 0)",convnext_base,resnet200d,duo,ece,0.08707695432043747,0.08707695394066123,3.7977623823515216e-10
+G1,Adam,convnext_base,resnet200d,duo,T_large,0.7423521488201789,0.7423521506312786,-1.8110997146436603e-09
+G1,Adam,convnext_base,resnet200d,duo,T_small,0.4380496863895149,0.43804968450079923,1.888715683850961e-09
+G1,Adam,convnext_base,resnet200d,duo,acc,0.7439,0.7439,0.0
+G1,Adam,convnext_base,resnet200d,duo,auroc,0.844649747662611,0.844649747662611,0.0
+G1,Adam,convnext_base,resnet200d,duo,aurc,0.0913328123548125,0.0913328123548125,0.0
+G1,Adam,convnext_base,resnet200d,duo,sac98,0.002,0.002,0.0
+G1,Adam,convnext_base,resnet200d,duo,nll,1.1466599023353439,1.1466599021847215,1.506224034386605e-10
+G1,Adam,convnext_base,resnet200d,duo,brier,0.0003741840712747863,0.00037418407121989257,5.4893752304135957e-14
+G1,Adam,convnext_base,resnet200d,duo,ece,0.08707695412708216,0.08707695394066123,1.8642093424503514e-10
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,acc,0.7436,0.7423,0.0013000000000000789
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,auroc,0.8447485102201291,0.8416303645901048,0.003118145630024327
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,aurc,0.09131545431460683,0.09409609733030906,-0.0027806430157022305
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,sac98,0.0111,0.0023,0.0088
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,nll,1.143834984332756,1.1543871731573632,-0.010552188824607178
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,brier,0.0003728433621623433,0.00036616898612407025,6.674376038273027e-06
+G2,calibrated inputs,convnext_base,resnet200d,duo_unweighted,ece,0.07906336969663565,0.03585538305022338,0.04320798664641227
+G3,10 bins,convnext_base,resnet200d,base_ts,ece,0.09600566912018896,0.09600566912018892,4.163336342344337e-17
+G3,20 bins,convnext_base,resnet200d,base_ts,ece,0.0961167535519999,0.09600566912018892,0.00011108443181098715
+G4,sum over classes,convnext_base,resnet200d,base_ts,brier,0.39199525343153385,0.00039199525343153386,0.3916032581781023
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,base_ts,aurc,0.10745070068496834,0.10745088376317062,-1.83078202278808e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,base_ts,auroc,0.8254768455865574,0.8254767169846494,1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,base_ts,sac98,0.0012,0.0012,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet200d,base_ts,aurc,0.10745064046727203,0.10745088376317062,-2.432958985942868e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,base_ts,aurc,0.10745068348980114,0.10745088376317062,-2.0027336948558183e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,base_ts,sac98,0.0012,0.0012,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet200d,base_ts,sac98,0.0012,0.0012,0.0
+G6,1% coverage grid,convnext_base,resnet200d,base_ts,sac98,0.0,0.0012,-0.0012
+G3,10 bins,convnext_base,resnet200d,duo_unweighted,ece,0.03334815993917674,0.03585538305022338,-0.00250722311104664
+G3,20 bins,convnext_base,resnet200d,duo_unweighted,ece,0.035931421737637234,0.03585538305022338,7.60386874138555e-05
+G4,sum over classes,convnext_base,resnet200d,duo_unweighted,brier,0.36616898612407023,0.00036616898612407025,0.36580281713794616
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo_unweighted,aurc,0.09409594100415672,0.09409609733030906,-1.5632615234240088e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo_unweighted,auroc,0.8416303645901048,0.8416303645901048,0.0
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo_unweighted,sac98,0.0023,0.0023,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet200d,duo_unweighted,aurc,0.09409592392429725,0.09409609733030906,-1.7340601181359272e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,duo_unweighted,aurc,0.09409594100415672,0.09409609733030906,-1.5632615234240088e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,duo_unweighted,sac98,0.0023,0.0023,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet200d,duo_unweighted,sac98,0.0023,0.0023,0.0
+G6,1% coverage grid,convnext_base,resnet200d,duo_unweighted,sac98,0.0,0.0023,-0.0023
+G3,10 bins,convnext_base,resnet200d,duo,ece,0.08691966407516837,0.08707695394066123,-0.00015728986549286283
+G3,20 bins,convnext_base,resnet200d,duo,ece,0.08692940753192567,0.08707695394066123,-0.0001475464087355577
+G4,sum over classes,convnext_base,resnet200d,duo,brier,0.37418407121989256,0.00037418407121989257,0.37380988714867264
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo,aurc,0.09133291825274754,0.0913328123548125,1.0589793504600653e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo,auroc,0.8446496164378255,0.844649747662611,-1.3122478548233119e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo,sac98,0.002,0.002,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet200d,duo,aurc,0.09133289466159342,0.0913328123548125,8.230678091858401e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,duo,aurc,0.09133287964076664,0.0913328123548125,6.72859541417381e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,duo,sac98,0.002,0.002,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet200d,duo,sac98,0.002,0.002,0.0
+G6,1% coverage grid,convnext_base,resnet200d,duo,sac98,0.0,0.002,-0.002
+G3,10 bins,convnext_base,resnet200d,duo_uq,ece,0.07979354339589574,0.08026032574711323,-0.00046678235121748457
+G3,20 bins,convnext_base,resnet200d,duo_uq,ece,0.08059824335560539,0.08026032574711323,0.00033791760849216645
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo_uq,aurc,0.09219651198218466,0.09219640608424959,1.058979350737621e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo_uq,auroc,0.8544383039033868,0.8544384325052948,-1.286019080115608e-07
+G5,"float32 1-p, ties in sample order",convnext_base,resnet200d,duo_uq,sac98,0.002,0.002,0.0
+G5,"float32 1-p, tie groups at boundaries",convnext_base,resnet200d,duo_uq,aurc,0.09219648845485084,0.09219640608424959,8.237060125648732e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,duo_uq,aurc,0.09219647337971477,0.09219640608424959,6.729546518646767e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",convnext_base,resnet200d,duo_uq,sac98,0.002,0.002,0.0
+G6,accuracy required at every lower coverage,convnext_base,resnet200d,duo_uq,sac98,0.002,0.002,0.0
+G6,1% coverage grid,convnext_base,resnet200d,duo_uq,sac98,0.0,0.002,-0.002
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,T_large,0.9546177415021686,0.954617759135875,-1.7633706383968217e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,T_small,0.21967653166229578,0.21967647124982637,6.041246941590472e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,acc,0.7567,0.7567,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,auroc,0.8477564799803764,0.8477564799803764,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,aurc,0.08035327626705711,0.08035327626705711,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,sac98,0.1829,0.1829,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,nll,1.0148067990182836,1.0148067956743552,3.343928467458568e-09
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,brier,0.0003506754966650741,0.00035067549424907797,2.4159961141065334e-12
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet10t,duo,ece,0.05986185307446317,0.059861846649338656,6.425124515763159e-09
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,T_large,0.9546177276549243,0.954617759135875,-3.148095073512991e-08
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,T_small,0.21967653544301693,0.21967647124982637,6.419319056871764e-08
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,acc,0.7567,0.7567,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,auroc,0.8477564799803764,0.8477564799803764,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,aurc,0.08035327626705711,0.08035327626705711,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,sac98,0.1829,0.1829,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,nll,1.0148067973616275,1.0148067956743552,1.687272321859723e-09
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,brier,0.0003506754961229559,0.00035067549424907797,1.8738779516795645e-12
+G1,"init (2, 0)",vit_b16_clip,resnet10t,duo,ece,0.05986184934914735,0.059861846649338656,2.699808696049466e-09
+G1,Adam,vit_b16_clip,resnet10t,duo,T_large,0.9546177343023817,0.954617759135875,-2.4833493261766648e-08
+G1,Adam,vit_b16_clip,resnet10t,duo,T_small,0.21967652761535297,0.21967647124982637,5.636552660726046e-08
+G1,Adam,vit_b16_clip,resnet10t,duo,acc,0.7567,0.7567,0.0
+G1,Adam,vit_b16_clip,resnet10t,duo,auroc,0.8477564799803764,0.8477564799803764,0.0
+G1,Adam,vit_b16_clip,resnet10t,duo,aurc,0.08035327626705711,0.08035327626705711,0.0
+G1,Adam,vit_b16_clip,resnet10t,duo,sac98,0.1829,0.1829,0.0
+G1,Adam,vit_b16_clip,resnet10t,duo,nll,1.0148067975671307,1.0148067956743552,1.892775491896259e-09
+G1,Adam,vit_b16_clip,resnet10t,duo,brier,0.0003506754960472628,0.00035067549424907797,1.798184810688358e-12
+G1,Adam,vit_b16_clip,resnet10t,duo,ece,0.05986184992961215,0.059861846649338656,3.280273497274777e-09
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,acc,0.7327,0.7367,-0.0040000000000000036
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,auroc,0.8367306403944106,0.8233307183660663,0.01339992202834428
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,aurc,0.09416565674658202,0.09714357357251295,-0.002977916825930932
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,sac98,0.1815,0.1559,0.025599999999999984
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,nll,1.1135065978575613,1.1724481126652484,-0.05894151480768706
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,brier,0.0003776861253760492,0.0003887026141636748,-1.101648878762564e-05
+G2,calibrated inputs,vit_b16_clip,resnet10t,duo_unweighted,ece,0.029161530096430376,0.08906734346287921,-0.05990581336644884
+G3,10 bins,vit_b16_clip,resnet10t,base_ts,ece,0.07323658707810204,0.07325560410933647,-1.9017031234427884e-05
+G3,20 bins,vit_b16_clip,resnet10t,base_ts,ece,0.07323658707810209,0.07325560410933647,-1.901703123438625e-05
+G4,sum over classes,vit_b16_clip,resnet10t,base_ts,brier,0.35269470779726836,0.00035269470779726835,0.3523420130894711
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,base_ts,aurc,0.08683996301276913,0.08684001696368882,-5.395091969007115e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,base_ts,auroc,0.8439374644815592,0.8439373556961354,1.0878542378023326e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,base_ts,sac98,0.0006,0.0006,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet10t,base_ts,aurc,0.08683973162451707,0.08684001696368882,-2.8533917174888845e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,base_ts,aurc,0.08683994002395223,0.08684001696368882,-7.693973658184916e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,base_ts,sac98,0.0006,0.0006,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet10t,base_ts,sac98,0.0006,0.0006,0.0
+G6,1% coverage grid,vit_b16_clip,resnet10t,base_ts,sac98,0.0,0.0006,-0.0006
+G3,10 bins,vit_b16_clip,resnet10t,duo_unweighted,ece,0.08906734346287917,0.08906734346287921,-4.163336342344337e-17
+G3,20 bins,vit_b16_clip,resnet10t,duo_unweighted,ece,0.08906734346287924,0.08906734346287921,2.7755575615628914e-17
+G4,sum over classes,vit_b16_clip,resnet10t,duo_unweighted,brier,0.3887026141636748,0.0003887026141636748,0.3883139115495111
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo_unweighted,aurc,0.0971436183034252,0.09714357357251295,4.4730912251989e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo_unweighted,auroc,0.8233305894822226,0.8233307183660663,-1.2888384370857153e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo_unweighted,sac98,0.1559,0.1559,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet10t,duo_unweighted,aurc,0.09714363088072955,0.09714357357251295,5.730821660276941e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,duo_unweighted,aurc,0.09714363717779201,0.09714357357251295,6.360527905757696e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,duo_unweighted,sac98,0.1559,0.1559,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet10t,duo_unweighted,sac98,0.0005,0.1559,-0.1554
+G6,1% coverage grid,vit_b16_clip,resnet10t,duo_unweighted,sac98,0.15,0.1559,-0.005900000000000016
+G3,10 bins,vit_b16_clip,resnet10t,duo,ece,0.05929387797368554,0.059861846649338656,-0.0005679686756531188
+G3,20 bins,vit_b16_clip,resnet10t,duo,ece,0.0593113056954512,0.059861846649338656,-0.0005505409538874573
+G4,sum over classes,vit_b16_clip,resnet10t,duo,brier,0.35067549424907796,0.00035067549424907797,0.3503248187548289
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo,aurc,0.0803535060136582,0.08035327626705711,2.2974660109087441e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo,auroc,0.8477564256635788,0.8477564799803764,-5.431679761525032e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo,sac98,0.1829,0.1829,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet10t,duo,aurc,0.0803535030046777,0.08035327626705711,2.2673762058167402e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,duo,aurc,0.08035353303409176,0.08035327626705711,2.567670346481643e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,duo,sac98,0.1829,0.1829,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet10t,duo,sac98,0.0004,0.1829,-0.1825
+G6,1% coverage grid,vit_b16_clip,resnet10t,duo,sac98,0.18,0.1829,-0.0029000000000000137
+G3,10 bins,vit_b16_clip,resnet10t,duo_uq,ece,0.05846470692266901,0.05826322772191164,0.00020147920075736653
+G3,20 bins,vit_b16_clip,resnet10t,duo_uq,ece,0.05879029031366383,0.05826322772191164,0.0005270625917521907
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo_uq,aurc,0.08041941139641902,0.08041918164981793,2.2974660109087441e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo_uq,auroc,0.8465657747132199,0.8465658291059318,-5.439271189011663e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet10t,duo_uq,sac98,0.1829,0.1829,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet10t,duo_uq,aurc,0.08041940838744706,0.08041918164981793,2.267376291303913e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,duo_uq,aurc,0.08041943841685256,0.08041918164981793,2.567670346342865e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet10t,duo_uq,sac98,0.1829,0.1829,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet10t,duo_uq,sac98,0.0004,0.1829,-0.1825
+G6,1% coverage grid,vit_b16_clip,resnet10t,duo_uq,sac98,0.18,0.1829,-0.0029000000000000137
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,T_large,0.9445642712469559,0.9445642608289156,1.0418040208293178e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,T_small,0.15657068269354668,0.15657068905454494,-6.3609982559054146e-09
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,acc,0.7568,0.7568,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,auroc,0.8499822551845722,0.8499822551845722,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,aurc,0.07862895338846554,0.07862895338846554,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,sac98,0.22,0.22,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,nll,1.008581373172493,1.0085813723814048,7.910883059736307e-10
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,brier,0.00034932557179750577,0.0003493255716944951,1.0301064471904264e-13
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet18,duo,ece,0.05696952936659072,0.05696952775201347,1.6145772496756194e-09
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,T_large,0.9445642780108686,0.9445642608289156,1.718195297151226e-08
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,T_small,0.15657068150643283,0.15657068905454494,-7.548112107569338e-09
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,acc,0.7568,0.7568,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,auroc,0.8499822551845722,0.8499822551845722,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,aurc,0.07862895338846554,0.07862895338846554,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,sac98,0.22,0.22,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,nll,1.0085813739929272,1.0085813723814048,1.6115224710233633e-09
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,brier,0.0003493255720750052,0.0003493255716944951,3.8051007657247116e-13
+G1,"init (2, 0)",vit_b16_clip,resnet18,duo,ece,0.05696953129403995,0.05696952775201347,3.54202647767643e-09
+G1,Adam,vit_b16_clip,resnet18,duo,T_large,0.9445642658856548,0.9445642608289156,5.056739138531441e-09
+G1,Adam,vit_b16_clip,resnet18,duo,T_small,0.15657068777956792,0.15657068905454494,-1.2749770128550608e-09
+G1,Adam,vit_b16_clip,resnet18,duo,acc,0.7568,0.7568,0.0
+G1,Adam,vit_b16_clip,resnet18,duo,auroc,0.8499822551845722,0.8499822551845722,0.0
+G1,Adam,vit_b16_clip,resnet18,duo,aurc,0.07862895338846554,0.07862895338846554,0.0
+G1,Adam,vit_b16_clip,resnet18,duo,sac98,0.22,0.22,0.0
+G1,Adam,vit_b16_clip,resnet18,duo,nll,1.0085813729543658,1.0085813723814048,5.729610119686868e-10
+G1,Adam,vit_b16_clip,resnet18,duo,brier,0.0003493255718742223,0.0003493255716944951,1.797271641408582e-13
+G1,Adam,vit_b16_clip,resnet18,duo,ece,0.056969529077220055,0.05696952775201347,1.3252065833579962e-09
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,acc,0.7374,0.73,0.007400000000000073
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,auroc,0.8382232524435395,0.8332510400811771,0.004972212362362338
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,aurc,0.09030109955046477,0.0954812318627773,-0.005180132312312527
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,sac98,0.2185,0.2104,0.008099999999999996
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,nll,1.0891085706151495,1.1342714283919026,-0.04516285777675311
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,brier,0.00037225780977569737,0.0003838298576910444,-1.1572047915347041e-05
+G2,calibrated inputs,vit_b16_clip,resnet18,duo_unweighted,ece,0.03356235878335173,0.032015702752680654,0.0015466560306710772
+G3,10 bins,vit_b16_clip,resnet18,base_ts,ece,0.07323658707810204,0.07325560410933647,-1.9017031234427884e-05
+G3,20 bins,vit_b16_clip,resnet18,base_ts,ece,0.07323658707810209,0.07325560410933647,-1.901703123438625e-05
+G4,sum over classes,vit_b16_clip,resnet18,base_ts,brier,0.35269470779726836,0.00035269470779726835,0.3523420130894711
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,base_ts,aurc,0.08683996301276913,0.08684001696368882,-5.395091969007115e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,base_ts,auroc,0.8439374644815592,0.8439373556961354,1.0878542378023326e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,base_ts,sac98,0.0006,0.0006,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet18,base_ts,aurc,0.08683973162451707,0.08684001696368882,-2.8533917174888845e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,base_ts,aurc,0.08683994002395223,0.08684001696368882,-7.693973658184916e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,base_ts,sac98,0.0006,0.0006,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet18,base_ts,sac98,0.0006,0.0006,0.0
+G6,1% coverage grid,vit_b16_clip,resnet18,base_ts,sac98,0.0,0.0006,-0.0006
+G3,10 bins,vit_b16_clip,resnet18,duo_unweighted,ece,0.030076926137193084,0.032015702752680654,-0.0019387766154875703
+G3,20 bins,vit_b16_clip,resnet18,duo_unweighted,ece,0.0313464728978454,0.032015702752680654,-0.0006692298548352515
+G4,sum over classes,vit_b16_clip,resnet18,duo_unweighted,brier,0.3838298576910444,0.0003838298576910444,0.38344602783335335
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo_unweighted,aurc,0.09548120787238942,0.0954812318627773,-2.3990387870709284e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo_unweighted,auroc,0.8332511161846778,0.8332510400811771,7.610350072351224e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo_unweighted,sac98,0.2104,0.2104,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet18,duo_unweighted,aurc,0.09548116837895082,0.0954812318627773,-6.348382647347606e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,duo_unweighted,aurc,0.09548119165617316,0.0954812318627773,-4.020660412940025e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,duo_unweighted,sac98,0.2104,0.2104,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet18,duo_unweighted,sac98,0.2029,0.2104,-0.007500000000000007
+G6,1% coverage grid,vit_b16_clip,resnet18,duo_unweighted,sac98,0.21,0.2104,-0.00040000000000001146
+G3,10 bins,vit_b16_clip,resnet18,duo,ece,0.056896219544351756,0.05696952775201347,-7.330820766171531e-05
+G3,20 bins,vit_b16_clip,resnet18,duo,ece,0.0570323452790569,0.05696952775201347,6.281752704342947e-05
+G4,sum over classes,vit_b16_clip,resnet18,duo,brier,0.34932557169449513,0.0003493255716944951,0.34897624612280065
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo,aurc,0.07862891817719792,0.07862895338846554,-3.5211267623846965e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo,auroc,0.8499823095165239,0.8499822551845722,5.4331951715447246e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo,sac98,0.22,0.22,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet18,duo,aurc,0.07862890526023922,0.07862895338846554,-4.81282263209426e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,duo,aurc,0.07862889669033991,0.07862895338846554,-5.669812562503207e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,duo,sac98,0.22000000000000003,0.22,2.7755575615628914e-17
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet18,duo,sac98,0.0341,0.22,-0.1859
+G6,1% coverage grid,vit_b16_clip,resnet18,duo,sac98,0.22,0.22,0.0
+G3,10 bins,vit_b16_clip,resnet18,duo_uq,ece,0.05596394677736,0.055448435796431945,0.0005155109809280578
+G3,20 bins,vit_b16_clip,resnet18,duo_uq,ece,0.05657537469096605,0.055448435796431945,0.0011269388945341074
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo_uq,aurc,0.0787098183987063,0.07870985360997393,-3.5211267623846965e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo_uq,auroc,0.8488968831670657,0.8488968287743538,5.439271189011663e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet18,duo_uq,sac98,0.22,0.22,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet18,duo_uq,aurc,0.07870980548177238,0.07870985360997393,-4.8128201549091365e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,duo_uq,aurc,0.07870979691184832,0.07870985360997393,-5.669812561115428e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet18,duo_uq,sac98,0.22000000000000003,0.22,2.7755575615628914e-17
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet18,duo_uq,sac98,0.0341,0.22,-0.1859
+G6,1% coverage grid,vit_b16_clip,resnet18,duo_uq,sac98,0.22,0.22,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,T_large,0.860966400520447,0.8609663982708449,2.2496021712115066e-09
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,T_small,0.2142343325776725,0.21423433866174432,-6.084071829670634e-09
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,acc,0.7559,0.7559,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,auroc,0.8536486887610717,0.8536486887610717,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,aurc,0.07678195770360279,0.07678195770360279,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,sac98,0.2557,0.2557,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,nll,1.0009202929725667,1.000920293615265,-6.426983389928864e-10
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,brier,0.0003481505957540329,0.00034815059610349917,-3.494662783980196e-13
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet50,duo,ece,0.056707143477389685,0.056707144539339484,-1.0619497989305948e-09
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,T_large,0.860966363241452,0.8609663982708449,-3.5029392830843165e-08
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,T_small,0.21423434538368305,0.21423433866174432,6.7219387278605325e-09
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,acc,0.7559,0.7559,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,auroc,0.8536486887610717,0.8536486887610717,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,aurc,0.07678195770360279,0.07678195770360279,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,sac98,0.2557,0.2557,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,nll,1.0009202902150505,1.000920293615265,-3.400214554361014e-09
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,brier,0.0003481505949094956,0.00034815059610349917,-1.1940035548815842e-12
+G1,"init (2, 0)",vit_b16_clip,resnet50,duo,ece,0.05670713581713797,0.056707144539339484,-8.72220151659775e-09
+G1,Adam,vit_b16_clip,resnet50,duo,T_large,0.8609664104086495,0.8609663982708449,1.2137804650258488e-08
+G1,Adam,vit_b16_clip,resnet50,duo,T_small,0.21423433447027157,0.21423433866174432,-4.191472752212988e-09
+G1,Adam,vit_b16_clip,resnet50,duo,acc,0.7559,0.7559,0.0
+G1,Adam,vit_b16_clip,resnet50,duo,auroc,0.8536486887610717,0.8536486887610717,0.0
+G1,Adam,vit_b16_clip,resnet50,duo,aurc,0.07678195770360279,0.07678195770360279,0.0
+G1,Adam,vit_b16_clip,resnet50,duo,sac98,0.2557,0.2557,0.0
+G1,Adam,vit_b16_clip,resnet50,duo,nll,1.0009202945097564,1.000920293615265,8.944913698627488e-10
+G1,Adam,vit_b16_clip,resnet50,duo,brier,0.0003481505963768229,0.00034815059610349917,2.7332373560631784e-13
+G1,Adam,vit_b16_clip,resnet50,duo,ece,0.05670714702717915,0.056707144539339484,2.487839663445346e-09
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,acc,0.7418,0.7369,0.0049000000000000155
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,auroc,0.8501208879358289,0.8462328885648369,0.0038879993709919347
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,aurc,0.08342808436455154,0.08681685620410017,-0.003388771839548624
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,sac98,0.2602,0.2537,0.006500000000000006
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,nll,1.0493805334169402,1.0810268105313954,-0.031646277114455224
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,brier,0.0003624604099444411,0.00037069376816530763,-8.233358220866558e-06
+G2,calibrated inputs,vit_b16_clip,resnet50,duo_unweighted,ece,0.0421046749100214,0.03992886662779678,0.00217580828222462
+G3,10 bins,vit_b16_clip,resnet50,base_ts,ece,0.07323658707810204,0.07325560410933647,-1.9017031234427884e-05
+G3,20 bins,vit_b16_clip,resnet50,base_ts,ece,0.07323658707810209,0.07325560410933647,-1.901703123438625e-05
+G4,sum over classes,vit_b16_clip,resnet50,base_ts,brier,0.35269470779726836,0.00035269470779726835,0.3523420130894711
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,base_ts,aurc,0.08683996301276913,0.08684001696368882,-5.395091969007115e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,base_ts,auroc,0.8439374644815592,0.8439373556961354,1.0878542378023326e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,base_ts,sac98,0.0006,0.0006,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet50,base_ts,aurc,0.08683973162451707,0.08684001696368882,-2.8533917174888845e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,base_ts,aurc,0.08683994002395223,0.08684001696368882,-7.693973658184916e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,base_ts,sac98,0.0006,0.0006,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet50,base_ts,sac98,0.0006,0.0006,0.0
+G6,1% coverage grid,vit_b16_clip,resnet50,base_ts,sac98,0.0,0.0006,-0.0006
+G3,10 bins,vit_b16_clip,resnet50,duo_unweighted,ece,0.039928866627796766,0.03992886662779678,-1.3877787807814457e-17
+G3,20 bins,vit_b16_clip,resnet50,duo_unweighted,ece,0.040427023418115854,0.03992886662779678,0.0004981567903190737
+G4,sum over classes,vit_b16_clip,resnet50,duo_unweighted,brier,0.37069376816530764,0.00037069376816530763,0.37032307439714235
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo_unweighted,aurc,0.08681695793678451,0.08681685620410017,1.0173268434610083e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo_unweighted,auroc,0.8462328369861127,0.8462328885648369,-5.1578724180600943e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo_unweighted,sac98,0.2537,0.2537,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet50,duo_unweighted,aurc,0.08681692384074635,0.08681685620410017,6.763664618658627e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,duo_unweighted,aurc,0.08681687697830252,0.08681685620410017,2.0774202358353477e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,duo_unweighted,sac98,0.2537,0.2537,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet50,duo_unweighted,sac98,0.2447,0.2537,-0.00899999999999998
+G6,1% coverage grid,vit_b16_clip,resnet50,duo_unweighted,sac98,0.25,0.2537,-0.003699999999999981
+G3,10 bins,vit_b16_clip,resnet50,duo,ece,0.05672280343344767,0.056707144539339484,1.565889410818505e-05
+G3,20 bins,vit_b16_clip,resnet50,duo,ece,0.057175015363862325,0.056707144539339484,0.00046787082452284107
+G4,sum over classes,vit_b16_clip,resnet50,duo,brier,0.3481505961034992,0.00034815059610349917,0.3478024455073957
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo,aurc,0.076781945118655,0.07678195770360279,-1.2584947778337963e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo,auroc,0.8536487158591116,0.8536486887610717,2.709803992306803e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo,sac98,0.2557,0.2557,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet50,duo,aurc,0.07678191594037068,0.07678195770360279,-4.176323210869359e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,duo,aurc,0.07678196440040948,0.07678195770360279,6.69680669251882e-09
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,duo,sac98,0.2557,0.2557,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet50,duo,sac98,0.2489,0.2557,-0.006799999999999973
+G6,1% coverage grid,vit_b16_clip,resnet50,duo,sac98,0.24,0.2557,-0.015699999999999992
+G3,10 bins,vit_b16_clip,resnet50,duo_uq,ece,0.055281096719778496,0.05528109671977846,3.469446951953614e-17
+G3,20 bins,vit_b16_clip,resnet50,duo_uq,ece,0.05531116006857473,0.05528109671977846,3.0063348796266487e-05
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo_uq,aurc,0.07675144076313066,0.07675144076313066,0.0
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo_uq,auroc,0.8515777639547766,0.8515777911511325,-2.7196355945058315e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet50,duo_uq,sac98,0.2557,0.2557,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet50,duo_uq,aurc,0.07675141158485321,0.07675144076313066,-2.9178277446972878e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,duo_uq,aurc,0.07675146004488513,0.07675144076313066,1.9281754470856782e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet50,duo_uq,sac98,0.2557,0.2557,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet50,duo_uq,sac98,0.2489,0.2557,-0.006799999999999973
+G6,1% coverage grid,vit_b16_clip,resnet50,duo_uq,sac98,0.24,0.2557,-0.015699999999999992
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,T_large,0.843944515177139,0.8439444988897988,1.6287340143250617e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,T_small,0.21514757874876206,0.21514759548793144,-1.6739169383939156e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,acc,0.7557,0.7557,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,auroc,0.8554651722905373,0.8554651722905373,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,aurc,0.07661136373985143,0.07661136373985143,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,sac98,0.2526,0.2526,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,nll,0.9976140113478179,0.9976140119930955,-6.452776091236956e-10
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,brier,0.00034707037446189497,0.00034707037497749523,-5.156002578013408e-13
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet101,duo,ece,0.057233978302071116,0.057233978690089386,-3.88018270292001e-10
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,T_large,0.8439445069643139,0.8439444988897988,8.074515056577525e-09
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,T_small,0.21514757861638545,0.21514759548793144,-1.687154599361307e-08
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,acc,0.7557,0.7557,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,auroc,0.8554651722905373,0.8554651722905373,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,aurc,0.07661136373985143,0.07661136373985143,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,sac98,0.2526,0.2526,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,nll,0.9976140102406079,0.9976140119930955,-1.752487599482322e-09
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,brier,0.00034707037404153055,0.00034707037497749523,-9.359646846625325e-13
+G1,"init (2, 0)",vit_b16_clip,resnet101,duo,ece,0.057233975631706846,0.057233978690089386,-3.05838254027746e-09
+G1,Adam,vit_b16_clip,resnet101,duo,T_large,0.8439445052466609,0.8439444988897988,6.356862036760447e-09
+G1,Adam,vit_b16_clip,resnet101,duo,T_small,0.21514759290278745,0.21514759548793144,-2.585143987765548e-09
+G1,Adam,vit_b16_clip,resnet101,duo,acc,0.7557,0.7557,0.0
+G1,Adam,vit_b16_clip,resnet101,duo,auroc,0.8554651722905373,0.8554651722905373,0.0
+G1,Adam,vit_b16_clip,resnet101,duo,aurc,0.07661136373985143,0.07661136373985143,0.0
+G1,Adam,vit_b16_clip,resnet101,duo,sac98,0.2526,0.2526,0.0
+G1,Adam,vit_b16_clip,resnet101,duo,nll,0.9976140124009846,0.9976140119930955,4.0788905586452984e-10
+G1,Adam,vit_b16_clip,resnet101,duo,brier,0.00034707037508957653,0.00034707037497749523,1.1208129693449087e-13
+G1,Adam,vit_b16_clip,resnet101,duo,ece,0.057233979858511336,0.057233978690089386,1.168421949471199e-09
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,acc,0.7476,0.7396,0.008000000000000007
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,auroc,0.8489075236212827,0.8493515093889752,-0.00044398576769244524
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,aurc,0.08144085628152185,0.08494842537532343,-0.0035075690938015797
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,sac98,0.2729,0.2558,0.01709999999999995
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,nll,1.0362590512487562,1.0746426134131182,-0.038383562164362006
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,brier,0.00035808965493129986,0.00036791448733029835,-9.82483239899849e-06
+G2,calibrated inputs,vit_b16_clip,resnet101,duo_unweighted,ece,0.04417079625646671,0.053978757416923234,-0.009807961160456527
+G3,10 bins,vit_b16_clip,resnet101,base_ts,ece,0.07323658707810204,0.07325560410933647,-1.9017031234427884e-05
+G3,20 bins,vit_b16_clip,resnet101,base_ts,ece,0.07323658707810209,0.07325560410933647,-1.901703123438625e-05
+G4,sum over classes,vit_b16_clip,resnet101,base_ts,brier,0.35269470779726836,0.00035269470779726835,0.3523420130894711
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,base_ts,aurc,0.08683996301276913,0.08684001696368882,-5.395091969007115e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,base_ts,auroc,0.8439374644815592,0.8439373556961354,1.0878542378023326e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,base_ts,sac98,0.0006,0.0006,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet101,base_ts,aurc,0.08683973162451707,0.08684001696368882,-2.8533917174888845e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,base_ts,aurc,0.08683994002395223,0.08684001696368882,-7.693973658184916e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,base_ts,sac98,0.0006,0.0006,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet101,base_ts,sac98,0.0006,0.0006,0.0
+G6,1% coverage grid,vit_b16_clip,resnet101,base_ts,sac98,0.0,0.0006,-0.0006
+G3,10 bins,vit_b16_clip,resnet101,duo_unweighted,ece,0.052557754465685204,0.053978757416923234,-0.0014210029512380304
+G3,20 bins,vit_b16_clip,resnet101,duo_unweighted,ece,0.05304672122166642,0.053978757416923234,-0.0009320361952568149
+G4,sum over classes,vit_b16_clip,resnet101,duo_unweighted,brier,0.36791448733029836,0.00036791448733029835,0.36754657284296804
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo_unweighted,aurc,0.08494890133381028,0.08494842537532343,4.7595848684522934e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo_unweighted,auroc,0.8493514315040555,0.8493515093889752,-7.788491973581557e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo_unweighted,sac98,0.2558,0.2558,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet101,duo_unweighted,aurc,0.08494893579673633,0.08494842537532343,5.104214128998086e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,duo_unweighted,aurc,0.08494880549149836,0.08494842537532343,3.8011617492506033e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,duo_unweighted,sac98,0.2558,0.2558,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet101,duo_unweighted,sac98,0.253,0.2558,-0.0028000000000000247
+G6,1% coverage grid,vit_b16_clip,resnet101,duo_unweighted,sac98,0.25,0.2558,-0.005800000000000027
+G3,10 bins,vit_b16_clip,resnet101,duo,ece,0.05721645109887479,0.057233978690089386,-1.7527591214594462e-05
+G3,20 bins,vit_b16_clip,resnet101,duo,ece,0.05782522889893287,0.057233978690089386,0.0005912502088434857
+G4,sum over classes,vit_b16_clip,resnet101,duo,brier,0.3470703749774952,0.00034707037497749523,0.3467233046025177
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo,aurc,0.0766112150132659,0.07661136373985143,-1.4872658553322093e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo,auroc,0.8554653618716881,0.8554651722905373,1.895811507779399e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo,sac98,0.2526,0.2526,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet101,duo,aurc,0.07661128619152735,0.07661136373985143,-7.754832408168877e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,duo,aurc,0.07661129400589473,0.07661136373985143,-6.973395670628602e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,duo,sac98,0.2526,0.2526,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet101,duo,sac98,0.2465,0.2526,-0.006099999999999994
+G6,1% coverage grid,vit_b16_clip,resnet101,duo,sac98,0.25,0.2526,-0.002599999999999991
+G3,10 bins,vit_b16_clip,resnet101,duo_uq,ece,0.05537735773606113,0.05543550048711971,-5.814275105858052e-05
+G3,20 bins,vit_b16_clip,resnet101,duo_uq,ece,0.056680212938652684,0.05543550048711971,0.0012447124515329727
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo_uq,aurc,0.07654184935982758,0.0765419981880868,-1.4882825921658238e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo_uq,auroc,0.8532590970722796,0.853258906697788,1.903744916154082e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet101,duo_uq,sac98,0.2526,0.2526,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet101,duo_uq,aurc,0.07654192073928116,0.0765419981880868,-7.744880563265166e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,duo_uq,aurc,0.07654192835829246,0.0765419981880868,-6.982979433578507e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet101,duo_uq,sac98,0.2526,0.2526,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet101,duo_uq,sac98,0.2465,0.2526,-0.006099999999999994
+G6,1% coverage grid,vit_b16_clip,resnet101,duo_uq,sac98,0.25,0.2526,-0.002599999999999991
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,T_large,0.8359535004646635,0.8359534835830399,1.6881623654541045e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,T_small,0.21888653604706285,0.2188865527522123,-1.6705149458173807e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,acc,0.7583,0.7583,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,auroc,0.853162172577414,0.853162172577414,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,aurc,0.07543590500394275,0.07543590500394275,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,sac98,0.2286,0.2286,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,nll,0.992310131175569,0.9923101313257655,-1.501965218864143e-10
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,brier,0.0003458556436566673,0.00034585564401078573,-3.54118427289829e-13
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet152,duo,ece,0.056878953164054724,0.056878953510892234,-3.4683751010122776e-10
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,T_large,0.8359535413950779,0.8359534835830399,5.7812038045668146e-08
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,T_small,0.2188864838365959,0.2188865527522123,-6.891561640798294e-08
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,acc,0.7583,0.7583,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,auroc,0.853162172577414,0.853162172577414,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,aurc,0.0754359155551455,0.07543590500394275,1.055120275872401e-08
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,sac98,0.2286,0.2286,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,nll,0.992310129030547,0.9923101313257655,-2.2952184597357927e-09
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,brier,0.0003458556419455287,0.00034585564401078573,-2.0652570365681244e-12
+G1,"init (2, 0)",vit_b16_clip,resnet152,duo,ece,0.05687894858045806,0.056878953510892234,-4.93043417204575e-09
+G1,Adam,vit_b16_clip,resnet152,duo,T_large,0.8359534886218659,0.8359534835830399,5.038826023096021e-09
+G1,Adam,vit_b16_clip,resnet152,duo,T_small,0.21888655087631226,0.2188865527522123,-1.8759000464108055e-09
+G1,Adam,vit_b16_clip,resnet152,duo,acc,0.7583,0.7583,0.0
+G1,Adam,vit_b16_clip,resnet152,duo,auroc,0.853162172577414,0.853162172577414,0.0
+G1,Adam,vit_b16_clip,resnet152,duo,aurc,0.07543590500394275,0.07543590500394275,0.0
+G1,Adam,vit_b16_clip,resnet152,duo,sac98,0.2286,0.2286,0.0
+G1,Adam,vit_b16_clip,resnet152,duo,nll,0.9923101317540283,0.9923101313257655,4.282627585894261e-10
+G1,Adam,vit_b16_clip,resnet152,duo,brier,0.00034585564413157404,0.00034585564401078573,1.2078830774128746e-13
+G1,Adam,vit_b16_clip,resnet152,duo,ece,0.05687895440162154,0.056878953510892234,8.907293028159735e-10
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,acc,0.7522,0.7434,0.00880000000000003
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,auroc,0.8483715993483951,0.8505538266493126,-0.0021822273009174387
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,aurc,0.07914347477416359,0.082471987955059,-0.003328513180895415
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,sac98,0.239,0.2414,-0.0024000000000000132
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,nll,1.0189356630185824,1.052558626461466,-0.03362296344288351
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,brier,0.0003538012296456477,0.0003625802097514497,-8.778980105801995e-06
+G2,calibrated inputs,vit_b16_clip,resnet152,duo_unweighted,ece,0.04330881657592741,0.05100802515714274,-0.007699208581215332
+G3,10 bins,vit_b16_clip,resnet152,base_ts,ece,0.07323658707810204,0.07325560410933647,-1.9017031234427884e-05
+G3,20 bins,vit_b16_clip,resnet152,base_ts,ece,0.07323658707810209,0.07325560410933647,-1.901703123438625e-05
+G4,sum over classes,vit_b16_clip,resnet152,base_ts,brier,0.35269470779726836,0.00035269470779726835,0.3523420130894711
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,base_ts,aurc,0.08683996301276913,0.08684001696368882,-5.395091969007115e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,base_ts,auroc,0.8439374644815592,0.8439373556961354,1.0878542378023326e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,base_ts,sac98,0.0006,0.0006,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet152,base_ts,aurc,0.08683973162451707,0.08684001696368882,-2.8533917174888845e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,base_ts,aurc,0.08683994002395223,0.08684001696368882,-7.693973658184916e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,base_ts,sac98,0.0006,0.0006,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet152,base_ts,sac98,0.0006,0.0006,0.0
+G6,1% coverage grid,vit_b16_clip,resnet152,base_ts,sac98,0.0,0.0006,-0.0006
+G3,10 bins,vit_b16_clip,resnet152,duo_unweighted,ece,0.05046388076190168,0.05100802515714274,-0.0005441443952410585
+G3,20 bins,vit_b16_clip,resnet152,duo_unweighted,ece,0.05101348986641818,0.05100802515714274,5.464709275440627e-06
+G4,sum over classes,vit_b16_clip,resnet152,duo_unweighted,brier,0.3625802097514497,0.0003625802097514497,0.3622176295416983
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo_unweighted,aurc,0.08247234629468438,0.082471987955059,3.583396253753479e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo_unweighted,auroc,0.8505538266493126,0.8505538266493126,0.0
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo_unweighted,sac98,0.2414,0.2414,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet152,duo_unweighted,aurc,0.08247231958546603,0.082471987955059,3.3163040702444135e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,duo_unweighted,aurc,0.08247226416274886,0.082471987955059,2.762076898588095e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,duo_unweighted,sac98,0.2414,0.2414,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet152,duo_unweighted,sac98,0.2248,0.2414,-0.016600000000000004
+G6,1% coverage grid,vit_b16_clip,resnet152,duo_unweighted,sac98,0.24,0.2414,-0.0014000000000000123
+G3,10 bins,vit_b16_clip,resnet152,duo,ece,0.05595442907080826,0.056878953510892234,-0.0009245244400839722
+G3,20 bins,vit_b16_clip,resnet152,duo,ece,0.057403832282346856,0.056878953510892234,0.0005248787714546219
+G4,sum over classes,vit_b16_clip,resnet152,duo,brier,0.3458556440107857,0.00034585564401078573,0.34550978836677493
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo,aurc,0.07543604726908668,0.07543590500394275,1.4226514392923217e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo,auroc,0.8531621452969158,0.853162172577414,-2.728049819378242e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo,sac98,0.2286,0.2286,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet152,duo,aurc,0.07543604194442417,0.07543590500394275,1.369404814266506e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,duo,aurc,0.07543592054924188,0.07543590500394275,1.5545299131281e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,duo,sac98,0.2286,0.2286,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet152,duo,sac98,0.2286,0.2286,0.0
+G6,1% coverage grid,vit_b16_clip,resnet152,duo,sac98,0.22,0.2286,-0.008599999999999997
+G3,10 bins,vit_b16_clip,resnet152,duo_uq,ece,0.05463552603382266,0.055475532407942695,-0.0008400063741200378
+G3,20 bins,vit_b16_clip,resnet152,duo_uq,ece,0.05571948851529213,0.055475532407942695,0.0002439561073494384
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo_uq,aurc,0.07550263801646144,0.07550249575131752,1.4226514391535439e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo_uq,auroc,0.8547233488765947,0.8547233760729507,-2.7196355945058315e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet152,duo_uq,sac98,0.2286,0.2286,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet152,duo_uq,aurc,0.07550263269284911,0.07550249575131752,1.369415315866096e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,duo_uq,aurc,0.07550251129661664,0.07550249575131752,1.554529911740321e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet152,duo_uq,sac98,0.2286,0.2286,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet152,duo_uq,sac98,0.2286,0.2286,0.0
+G6,1% coverage grid,vit_b16_clip,resnet152,duo_uq,sac98,0.22,0.2286,-0.008599999999999997
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,T_large,0.7950326382458682,0.7950326292352624,9.010605817039163e-09
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,T_small,0.3169007732524235,0.316900748260131,2.4992292513292824e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,acc,0.7637,0.7637,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,auroc,0.849295844655873,0.8492959000691058,-5.541323278013266e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,aurc,0.07909870258776304,0.07909867876122023,2.3826542808191853e-08
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,sac98,0.0115,0.0115,0.0
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,nll,1.009260178164357,1.009260171325952,6.838405175457751e-09
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,brier,0.0003444900538763617,0.00034449005117308024,2.7032814463485988e-12
+G1,"init (0.5, 0.5)",vit_b16_clip,resnet200d,duo,ece,0.06885596646931576,0.06885595507764058,1.1391675172611748e-08
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,T_large,0.7950326267502079,0.7950326292352624,-2.485054495515726e-09
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,T_small,0.3169007718320902,0.316900748260131,2.3571959217871807e-08
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,acc,0.7637,0.7637,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,auroc,0.849295844655873,0.8492959000691058,-5.541323278013266e-08
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,aurc,0.07909870258776304,0.07909867876122023,2.3826542808191853e-08
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,sac98,0.0115,0.0115,0.0
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,nll,1.0092601760544064,1.009260171325952,4.728454516822467e-09
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,brier,0.00034449005302036856,0.00034449005117308024,1.8472883270802265e-12
+G1,"init (2, 0)",vit_b16_clip,resnet200d,duo,ece,0.06885596250787256,0.06885595507764058,7.430231971361501e-09
+G1,Adam,vit_b16_clip,resnet200d,duo,T_large,0.7950326183989712,0.7950326292352624,-1.0836291197691139e-08
+G1,Adam,vit_b16_clip,resnet200d,duo,T_small,0.3169007767363107,0.316900748260131,2.8476179692038528e-08
+G1,Adam,vit_b16_clip,resnet200d,duo,acc,0.7637,0.7637,0.0
+G1,Adam,vit_b16_clip,resnet200d,duo,auroc,0.8492959000691058,0.8492959000691058,0.0
+G1,Adam,vit_b16_clip,resnet200d,duo,aurc,0.07909867876122023,0.07909867876122023,0.0
+G1,Adam,vit_b16_clip,resnet200d,duo,sac98,0.0115,0.0115,0.0
+G1,Adam,vit_b16_clip,resnet200d,duo,nll,1.0092601758104192,1.009260171325952,4.484467241994139e-09
+G1,Adam,vit_b16_clip,resnet200d,duo,brier,0.0003444900529037309,0.00034449005117308024,1.7306506705158653e-12
+G1,Adam,vit_b16_clip,resnet200d,duo,ece,0.06885596168996054,0.06885595507764058,6.61231995546796e-09
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,acc,0.7577,0.7559,0.0018000000000000238
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,auroc,0.8518755660349044,0.8504610921192992,0.00141447391560523
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,aurc,0.08033578278581471,0.08200443304421441,-0.0016686502583996982
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,sac98,0.0027,0.0027,0.0
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,nll,1.0295577076122524,1.0382602859044252,-0.008702578292172802
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,brier,0.00034947166662371317,0.0003482939732969144,1.177693326798743e-06
+G2,calibrated inputs,vit_b16_clip,resnet200d,duo_unweighted,ece,0.06554412198418219,0.04448316904472277,0.02106095293945942
+G3,10 bins,vit_b16_clip,resnet200d,base_ts,ece,0.07323658707810204,0.07325560410933647,-1.9017031234427884e-05
+G3,20 bins,vit_b16_clip,resnet200d,base_ts,ece,0.07323658707810209,0.07325560410933647,-1.901703123438625e-05
+G4,sum over classes,vit_b16_clip,resnet200d,base_ts,brier,0.35269470779726836,0.00035269470779726835,0.3523420130894711
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,base_ts,aurc,0.08683996301276913,0.08684001696368882,-5.395091969007115e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,base_ts,auroc,0.8439374644815592,0.8439373556961354,1.0878542378023326e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,base_ts,sac98,0.0006,0.0006,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet200d,base_ts,aurc,0.08683973162451707,0.08684001696368882,-2.8533917174888845e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,base_ts,aurc,0.08683994002395223,0.08684001696368882,-7.693973658184916e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,base_ts,sac98,0.0006,0.0006,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet200d,base_ts,sac98,0.0006,0.0006,0.0
+G6,1% coverage grid,vit_b16_clip,resnet200d,base_ts,sac98,0.0,0.0006,-0.0006
+G3,10 bins,vit_b16_clip,resnet200d,duo_unweighted,ece,0.043143921314178386,0.04448316904472277,-0.0013392477305443837
+G3,20 bins,vit_b16_clip,resnet200d,duo_unweighted,ece,0.043760749900024536,0.04448316904472277,-0.0007224191446982345
+G4,sum over classes,vit_b16_clip,resnet200d,duo_unweighted,brier,0.3482939732969144,0.0003482939732969144,0.34794567932361753
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo_unweighted,aurc,0.08200443304421441,0.08200443304421441,0.0
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo_unweighted,auroc,0.8504610650212592,0.8504610921192992,-2.709804003409033e-08
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo_unweighted,sac98,0.0027,0.0027,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet200d,duo_unweighted,aurc,0.08200439239259277,0.08200443304421441,-4.065162163835456e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,duo_unweighted,aurc,0.08200444544090883,0.08200443304421441,1.2396694420990784e-08
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,duo_unweighted,sac98,0.0027,0.0027,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet200d,duo_unweighted,sac98,0.0027,0.0027,0.0
+G6,1% coverage grid,vit_b16_clip,resnet200d,duo_unweighted,sac98,0.0,0.0027,-0.0027
+G3,10 bins,vit_b16_clip,resnet200d,duo,ece,0.0685407697981148,0.06885595507764058,-0.000315185279525787
+G3,20 bins,vit_b16_clip,resnet200d,duo,ece,0.06935211534927373,0.06885595507764058,0.000496160271633142
+G4,sum over classes,vit_b16_clip,resnet200d,duo,brier,0.34449005117308024,0.00034449005117308024,0.34414556112190714
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo,aurc,0.07909853242414827,0.07909867876122023,-1.4633707196010093e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo,auroc,0.8492960940154207,0.8492959000691058,1.9394631489699776e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo,sac98,0.0115,0.0115,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet200d,duo,aurc,0.07909851270892151,0.07909867876122023,-1.6605229871680116e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,duo,aurc,0.07909853078495799,0.07909867876122023,-1.4797626224360982e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,duo,sac98,0.0115,0.0115,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet200d,duo,sac98,0.0025,0.0115,-0.009
+G6,1% coverage grid,vit_b16_clip,resnet200d,duo,sac98,0.01,0.0115,-0.0014999999999999996
+G3,10 bins,vit_b16_clip,resnet200d,duo_uq,ece,0.06621511293762333,0.06520374037725947,0.001011372560363863
+G3,20 bins,vit_b16_clip,resnet200d,duo_uq,ece,0.0663309551629476,0.06520374037725947,0.001127214785688127
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo_uq,aurc,0.07988706984680342,0.07988721629886963,-1.4645206621033413e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo_uq,auroc,0.8565683496642011,0.8565681592897095,1.903744916154082e-07
+G5,"float32 1-p, ties in sample order",vit_b16_clip,resnet200d,duo_uq,sac98,0.0115,0.0115,0.0
+G5,"float32 1-p, tie groups at boundaries",vit_b16_clip,resnet200d,duo_uq,aurc,0.07988705075164235,0.07988721629886963,-1.655472272876768e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,duo_uq,aurc,0.07988706839298416,0.07988721629886963,-1.479058854697568e-07
+G5,"float32 1-p, random tie-breaking (5 seeds)",vit_b16_clip,resnet200d,duo_uq,sac98,0.0115,0.0115,0.0
+G6,accuracy required at every lower coverage,vit_b16_clip,resnet200d,duo_uq,sac98,0.0025,0.0115,-0.009
+G6,1% coverage grid,vit_b16_clip,resnet200d,duo_uq,sac98,0.01,0.0115,-0.0014999999999999996
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,acc,0.7451,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,auroc,0.8157003683382142,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,aurc,0.09569880887228058,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,sac98,0.092,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,nll,1.178540879243698,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,brier,0.00038835203791431395,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_unweighted,ece,0.11473930902140815,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,acc,0.7616,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,auroc,0.8492006518421127,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,aurc,0.07756135960398737,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,sac98,0.1657,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,nll,0.9950812248591983,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,brier,0.0003425913036926558,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo,ece,0.060754085311471646,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,auroc,0.8464691602362843,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,aurc,0.07738187147349829,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,sac98,0.1657,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,nll,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,brier,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet10t,duo_uq,ece,0.057416485416104106,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,acc,0.7368,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,auroc,0.8303564209313915,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,aurc,0.09316253942365997,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,sac98,0.1886,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,nll,1.118668907099017,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,brier,0.0003773303791775465,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_unweighted,ece,0.036894103545871235,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,acc,0.7632,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,auroc,0.8499397097569268,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,aurc,0.07566743439747828,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,sac98,0.2075,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,nll,0.9889094704425051,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,brier,0.00034131831083554964,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo,ece,0.05852628967528834,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,auroc,0.8492752309332625,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,aurc,0.07562628897240617,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,sac98,0.2075,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,nll,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,brier,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet18,duo_uq,ece,0.055440403526466994,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,acc,0.7421,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,auroc,0.8445546025215115,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,aurc,0.08501529111655934,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,sac98,0.2523,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,nll,1.0637173877658739,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,brier,0.00036416946915849614,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_unweighted,ece,0.03411205381683268,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,acc,0.7622,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,auroc,0.8527760594745987,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,aurc,0.07425642981567,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,sac98,0.2471,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,nll,0.9825394445818083,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,brier,0.0003403253898414643,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo,ece,0.05582700836675849,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,auroc,0.8508342822387678,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,aurc,0.07412657964949598,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,sac98,0.2471,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,nll,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,brier,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet50,duo_uq,ece,0.05449461103978748,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,acc,0.7451,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,auroc,0.8464594024230175,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,aurc,0.08326829984338359,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,sac98,0.2515,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,nll,1.0543200878831431,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,brier,0.0003609637959228868,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_unweighted,ece,0.04609534388316687,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,acc,0.7636,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,auroc,0.8524109126862781,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,aurc,0.07404996373432941,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,sac98,0.263,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,nll,0.9788022592600996,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,brier,0.00033874511242887323,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo,ece,0.055166005049289604,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,auroc,0.8520609649737942,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,aurc,0.0740873818183522,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,sac98,0.263,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,nll,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,brier,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet101,duo_uq,ece,0.05220005419049128,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,acc,0.7485,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,auroc,0.8506311496418948,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,aurc,0.08035383896291766,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,sac98,0.2403,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,nll,1.0304685817035726,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,brier,0.0003547958326776251,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_unweighted,ece,0.042812086884781955,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,acc,0.7629,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,auroc,0.8556949251173088,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,aurc,0.07300090373576738,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,sac98,0.2512,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,nll,0.972467113846495,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,brier,0.0003376072087434167,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo,ece,0.058911943282214316,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,auroc,0.8549306500620545,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,aurc,0.0728782381054337,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,sac98,0.2512,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,nll,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,brier,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet152,duo_uq,ece,0.05454262955493834,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,auroc,0.8408305313170379,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,aurc,0.0858143509934589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,sac98,0.0004,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,nll,1.036709902598505,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,brier,0.00034691740141899795,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,base_ts,ece,0.07226972326032467,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,acc,0.7606,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,auroc,0.8487273490940955,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,aurc,0.08076022108701578,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,sac98,0.0024,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,nll,1.0292653275606265,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,brier,0.00034168147701072555,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_unweighted,ece,0.035307023318530334,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,acc,0.7689,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,auroc,0.8485488916010605,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,aurc,0.07712589409567565,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,sac98,0.0029,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,nll,0.9942546857446974,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,brier,0.0003372833276038988,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo,ece,0.0688243138848565,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,acc,0.7637,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,auroc,0.8553255247591589,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,aurc,0.07756681960637431,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,sac98,0.0029,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,nll,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,brier,nan,nan,nan
+G9,runner-up checkpoint,vit_b16_clip_runnerup,resnet200d,duo_uq,ece,0.0652321941866446,nan,nan

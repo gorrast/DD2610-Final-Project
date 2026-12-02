@@ -113,14 +113,19 @@ def test_lpft_curves_from_synthetic_trials(isolated_dirs):
     for key, best_lr in (("resnet18", 5.9e-05), ("convnext_base", 3.22e-06)):
         d = isolated_dirs / "results" / "caltech256" / "lpft" / key
         d.mkdir(parents=True)
-        rows = [{"phase": "lp", "lr": 1e-3, "epoch": e, "val_acc": 0.7 + 0.01 * e, "selected": e == 8} for e in range(1, 9)]
+        rows = [{"phase": "lp", "lr": 1e-3, "epoch": e, "val_acc": 0.7 + 0.01 * e, "trial_status": "finished",
+                 "best_epoch_of_trial": e == 8, "selected": e == 8} for e in range(1, 9)]
         for lr in (3.7e-05, best_lr, 1.5e-04):
             for e in range(1, 17):
                 rows.append({"phase": "ft", "lr": lr, "epoch": e, "val_acc": 0.75 + 0.005 * e * (2 if lr == best_lr else 1),
+                             "trial_status": "finished", "best_epoch_of_trial": e == 16,
                              "selected": lr == best_lr and e == 16})
         rows.append({"phase": "ft", "lr": 9e-04, "trial_status": "diverged"})  # trial without history
         with open(d / "trials.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["phase", "lr", "epoch", "val_acc", "selected", "trial_status"])
+            # the columns stage_lpft writes (checked against a smoke run's trials.csv)
+            w = csv.DictWriter(f, fieldnames=["phase", "lr", "epoch", "train_loss", "val_acc", "val_nll", "val_correct",
+                                              "val_n", "lr_last", "seconds", "trial_status", "best_epoch_of_trial",
+                                              "selected"])
             w.writeheader()
             w.writerows(rows)
     out = plots.lpft_curves()
