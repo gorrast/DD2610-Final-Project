@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "duos"
+version = "0.1.0"
+description = "Clean-room reproduction of 'Asymmetric Duos' (DD2610 Group 18, Part B)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "torchvision",
+    "timm",
+    "fvcore",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "pandas",
+    "matplotlib",
+    "pillow",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "nbformat"]
+notebook = ["ipykernel"]
+
+[tool.setuptools.packages.find]
+include = ["duos*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -m 'not slow'"
+markers = [
+    "slow: end-to-end notebook smoke tests (run with -m slow)",
+    "gpu: needs a CUDA device",
+]
+filterwarnings = [
+    "ignore::FutureWarning",
+    "ignore::DeprecationWarning",
+]

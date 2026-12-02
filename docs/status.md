@@ -3,7 +3,7 @@
 Current state of the session 2 work, so an interrupted session can continue. States: **done**,
 **running**, **blocked**, **not started**. Logs of GPU jobs are under `artifacts/logs/` (local only).
 
-Last updated: 2026-12-02, M0.
+Last updated: 2026-12-02, M2.
 
 ## Milestones
 
@@ -11,8 +11,8 @@ Last updated: 2026-12-02, M0.
 |---|---|---|
 | M1 Align the docs | done | Plan, gaps, sources, LLM log updated; this file created |
 | M0 Environment (`.venv`) | done | Python 3.13.5, torch 2.14.1+cu130; pins in `requirements.txt`; LIB rows L1-L11 |
-| M2 Core logic + unit tests | running | |
-| Prerequisites (splits, memory test, FLOPs, G9, check) | not started | |
+| M2 Core logic + unit tests | done | `duos/` package, 75 CPU unit tests pass; analysis code follows in M5 |
+| Prerequisites (splits, memory test, FLOPs, G9, check) | running | |
 | M3 LP-FT notebooks | not started | |
 | M4 Inference notebooks | not started | |
 | M5 Analysis notebooks | not started | |

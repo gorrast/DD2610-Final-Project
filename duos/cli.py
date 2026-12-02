@@ -1,0 +1,92 @@
+"""Command line: `python -m duos <stage> [options]`.
+
+Stages, in the order they are normally run:
+
+    splits    list the datasets and write the committed split files
+    g9        score the CLIP ViT-B/16 candidates and record the G9 choice
+    memfit    measure FT steps on this GPU and write configs/batch_plan.json
+    flops     count FLOPs with fvcore (results/setup/flops.csv)
+    infer     fp32 logits of models on a dataset (imagenet, imagenetv2, caltech256)
+    check     compare calibration-split accuracy and FLOPs with weights.meta and the paper
+    lpft      Caltech 256 linear probing then fine-tuning, one model at a time
+    analyze   fit (validation only) or evaluate (test) temperatures, Duo weights and metrics
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from .env import artifacts_dir, get_logger, setup_logging
+
+
+def _models(value: str | None, default):
+    from . import models as M
+
+    if not value or value == "all":
+        return list(default)
+    keys = [v.strip() for v in value.split(",") if v.strip()]
+    for k in keys:
+        if k not in M.ALL_MODELS and k != M.VIT_RUNNER_UP_KEY:
+            raise SystemExit(f"unknown model {k!r}; choose from {', '.join(M.ALL_MODELS)}")
+    return keys
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m duos", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("stage", choices=["splits", "g9", "memfit", "flops", "infer", "check", "lpft", "analyze"])
+    parser.add_argument("--models", help="comma-separated model keys, or 'all' (default)")
+    parser.add_argument("--dataset", choices=["imagenet", "imagenetv2", "caltech256"])
+    parser.add_argument("--analysis-step", choices=["fit", "evaluate", "sensitivity", "figures"], default="fit")
+    parser.add_argument("--num-workers", type=int)
+    parser.add_argument("--limit", type=int, help="only the first N images per part (smoke tests)")
+    parser.add_argument("--smoke", action="store_true", help="tiny LP-FT run into artifacts/smoke")
+    parser.add_argument("--force", action="store_true", help="recompute outputs that exist")
+    parser.add_argument("--no-wait", action="store_true", help="do not wait for an idle GPU")
+    parser.add_argument("--log", help="log file (default: artifacts/logs/<stage>_<time>.log)")
+    args = parser.parse_args(argv)
+
+    log_file = Path(args.log) if args.log else artifacts_dir() / "logs" / (
+        f"{args.stage}{'_' + args.dataset if args.dataset else ''}_{datetime.now():%Y%m%d_%H%M%S}.log")
+    setup_logging(log_file)
+    log = get_logger()
+    log.info("duos %s (log: %s)", " ".join(sys.argv[1:] if argv is None else argv), log_file.name)
+
+    from . import models as M
+    from . import pipeline as P
+
+    if args.stage == "splits":
+        P.stage_splits()
+    elif args.stage == "flops":
+        P.stage_flops(_models(args.models, M.ALL_MODELS))
+    elif args.stage == "analyze":
+        from . import analysis as A
+
+        if not args.dataset:
+            raise SystemExit("--dataset is required for analyze")
+        A.run(args.dataset, args.analysis_step)
+    else:
+        device = P.gpu_setup(wait=not args.no_wait)
+        if args.stage == "g9":
+            P.stage_g9(device, num_workers=args.num_workers, limit=args.limit)
+        elif args.stage == "memfit":
+            P.stage_memfit(device, _models(args.models, M.ALL_MODELS))
+        elif args.stage == "check":
+            P.stage_check(device, num_workers=args.num_workers)
+        elif args.stage == "infer":
+            if not args.dataset:
+                raise SystemExit("--dataset is required for infer")
+            P.stage_infer(args.dataset, _models(args.models, M.ALL_MODELS), device, num_workers=args.num_workers,
+                          force=args.force, limit=args.limit)
+        elif args.stage == "lpft":
+            for key in _models(args.models, M.ALL_MODELS):
+                P.stage_lpft(key, device, num_workers=args.num_workers, smoke=args.smoke)
+    log.info("done")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

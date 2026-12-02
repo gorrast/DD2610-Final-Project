@@ -77,6 +77,11 @@ One row per lookup. Session 2 environment: Python 3.13.5 in `.venv`; full pins i
 | L9 | 2026-12-02 | torchvision==0.29.1 | Signatures of `RandAugment`, `RandomResizedCrop`, `RandomHorizontalFlip` | RandAugment: 2 ops, magnitude 9, 31 bins, nearest interpolation; RandomResizedCrop: scale (0.08, 1.0), ratio (3/4, 4/3), bilinear, antialias; flip p = 0.5 | G19 |
 | L10 | 2026-12-02 | torch==2.14.1 | `torch.optim.LBFGS` signature | lr 1, max_iter 20, tolerance_grad 1e-7, tolerance_change 1e-9, history 100, no line search by default | G1 |
 | L11 | 2026-12-02 | torch==2.14.1 | Source of `nn.Linear.reset_parameters` | Kaiming-uniform with a = sqrt(5), i.e. U(-1/sqrt(fan_in), 1/sqrt(fan_in)) for weights and bias | G21 |
+| L12 | 2026-12-02 | torch==2.14.1 | Source of `torch.cuda.is_bf16_supported` | Defaults to `including_emulation=True`: returns True for compute capability >= 8, otherwise tries to create a bf16 tensor, so emulated bf16 also counts; the code therefore tests compute capability >= 8 for native bf16 | G21 (`duos/gpu.py`) |
+| L13 | 2026-12-02 | scikit-learn==1.9.1 | `metrics.roc_auc_score` signature and docstring | Binary AUROC with optional `sample_weight`; used as the reference in the unit tests of the AUROC implementation | G5 tests |
+| L14 | 2026-12-02 | scipy==1.18.1 | `optimize.minimize` signature | Used in the unit tests as an independent L-BFGS-B reference for the Duo weight fit | G1 tests |
+| L15 | 2026-12-02 | torchvision==0.29.1 | Keys of `ResNet50_Weights.IMAGENET1K_V1.meta` | `_metrics["ImageNet-1K"]["acc@1"]`, `_ops` (GFLOPS), `num_params`, `min_size`, `categories`, `recipe`, `_docs`, `_file_size` | `check` stage |
+| L16 | 2026-12-02 | timm==1.0.31 | Names in `timm.layers.config`; source of `set_fused_attn` | Module global `_USE_FUSED_ATTN` (0 off, 1 on, 2 experimental) next to `_HAS_FUSED_ATTN`; `set_fused_attn(False)` sets it to 0 | G10 (`duos/flops.py`) |
 
 ## Not consulted
 

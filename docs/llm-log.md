@@ -235,3 +235,21 @@ Milestones are appended below as they are committed.
   G9 candidates), sidekick configs, default stochastic depth and dropout, and the AdamW, RandAugment,
   RandomResizedCrop and LBFGS defaults. Each lookup is a LIB row (L1-L11) in `docs/SOURCES.md`; eight
   PRIOR items are now resolved by them, and I8 cites the AdamW docstring.
+
+- **M2, core package and unit tests (commit "Add the duos package with unit tests (M2)").** `duos/`:
+  `env` (paths from environment variables, provenance metadata, logging), `gpu` (idle-GPU wait through
+  `nvidia-smi --query-gpu` only; native-bf16 test), `data` (listings, labels, committed splits,
+  picklable datasets, per-sample seeded augmentation, FT transform), `models` (registry of the eight
+  models with the group's grids and batch rules, G9 candidates and runner-up, heads, feature
+  extractor, 224 evaluation transforms), `flops` (fvcore with fused attention off), `train` (cached-
+  feature LP, resumable FT with accumulation and bf16 autocast, selection, memory test), `inference`
+  (fp32 logits and their storage), `calibration` (temperature and Duo weight fits, L-BFGS in float64),
+  `duo` (the four methods), `metrics` (all metrics, with integer-count weights for the bootstrap),
+  `pipeline` (stages shared by CLI and notebooks), `cli`. 75 unit tests pass on CPU (metrics against
+  scikit-learn and brute force, fits against known values and scipy, labels including the V2
+  ordering trap, splits, head(features) = forward for all eight architectures and four G9 candidates,
+  schedule, gradient accumulation, bit-exact resumption, divergence handling, fvcore hand count,
+  logits round trip, placeholder scan). Two test-design errors were fixed while writing the tests (an
+  under-trained LP test and a float equality); no code changed for them. The placeholder scan skips
+  `docs/project-proposal.md`, the group's own file, which lists its authors' addresses. New lookups:
+  LIB rows L12-L16; gap rows G3, G5, G18, G20, G21 and G22 now state the exact rules the code uses.
