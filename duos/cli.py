@@ -37,7 +37,7 @@ def _models(value: str | None, default):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m duos", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["splits", "g9", "memfit", "flops", "infer", "check", "lpft", "analyze"])
+    parser.add_argument("stage", choices=["splits", "g9", "memfit", "flops", "infer", "check", "lpft", "analyze", "report"])
     parser.add_argument("--models", help="comma-separated model keys, or 'all' (default)")
     parser.add_argument("--dataset", choices=["imagenet", "imagenetv2", "caltech256"])
     parser.add_argument("--analysis-step", choices=["fit", "evaluate", "sensitivity", "figures", "claims"], default="fit")
@@ -62,6 +62,10 @@ def main(argv=None) -> int:
         P.stage_splits()
     elif args.stage == "flops":
         P.stage_flops(_models(args.models, M.ALL_MODELS))
+    elif args.stage == "report":
+        from . import report
+
+        log.info("refreshed report blocks: %s", ", ".join(report.refresh()))
     elif args.stage == "analyze":
         from . import analysis as A
 
