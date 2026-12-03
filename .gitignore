@@ -1,5 +1,8 @@
 _personal/*
 
+# The group's deliverable layout written by `python -m duos export` (checkpoints and logits, several GB)
+partB/
+
 # Run artifacts (logits, checkpoints, cached features) stay on the machine that produced them
 artifacts/
 

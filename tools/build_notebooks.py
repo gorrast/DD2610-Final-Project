@@ -304,10 +304,34 @@ if "claims" in outputs:
     print((A.results_dir() / "claims.md").read_text(encoding="utf-8"))
 '''
 
+# The group's deliverable layout, partB/ [USER 2026-12-03]; folder: $DUOS_EXPORT or <repo>/partB
+LPFT_EXPORT = '''# Copy the selected checkpoints into partB/models/<model>/: lp.pth, ff.pth, compute_time.txt
+from duos import export as E
+
+for key in summaries:
+    print(E.export_model(key, smoke=SMOKE))
+'''
+
+INFER_EXPORT = '''# Copy the logits into partB/logits/<model>/<dataset>_<split>.csv (large: about 0.5 GB per model for ImageNet test)
+from duos import export as E
+
+for dataset in DATASETS:
+    for path in E.export_logits(dataset, [k for k in keys if k in E.EXPORT_MODELS], smoke=bool(LIMIT),
+                                logits_root=out_root / "logits" if out_root else None):
+        print(path)
+'''
+
+ANALYSIS_EXPORT = '''# Write partB/evaluation/ from every dataset analysed so far (temperatures, configs, metrics, figures,
+# point predictions)
+from duos import export as E
+
+print(f"{len(E.export_evaluation())} files under {E.export_root() / 'evaluation'}")
+'''
+
 STAGES = {
-    "01_lpft": (LPFT_INTRO, LPFT_PARAMS, [LPFT_CHECK, LPFT_RUN, LPFT_SUMMARY]),
-    "02_inference": (INFER_INTRO, INFER_PARAMS, [INFER_RUN, INFER_SUMMARY]),
-    "03_analysis": (ANALYSIS_INTRO, ANALYSIS_PARAMS, [ANALYSIS_RUN, ANALYSIS_SUMMARY]),
+    "01_lpft": (LPFT_INTRO, LPFT_PARAMS, [LPFT_CHECK, LPFT_RUN, LPFT_SUMMARY, LPFT_EXPORT]),
+    "02_inference": (INFER_INTRO, INFER_PARAMS, [INFER_RUN, INFER_SUMMARY, INFER_EXPORT]),
+    "03_analysis": (ANALYSIS_INTRO, ANALYSIS_PARAMS, [ANALYSIS_RUN, ANALYSIS_SUMMARY, ANALYSIS_EXPORT]),
 }
 
 

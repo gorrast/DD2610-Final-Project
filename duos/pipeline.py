@@ -456,7 +456,7 @@ def _features(spec: M.ModelSpec, root: Path, parts: dict, device, num_workers, c
         if not torch.equal(labels, torch.as_tensor(part.labels)):
             raise RuntimeError("feature labels differ from the split listing")
         cache_dir.mkdir(parents=True, exist_ok=True)
-        torch.save({"features": feats, "labels": labels, "n": len(labels)}, path)
+        torch.save({"features": feats, "labels": labels, "n": len(labels), "seconds": time.time() - t0}, path)
         log.info("features %s %s: %s in %.0f s", spec.key, name, tuple(feats.shape), time.time() - t0)
         out[name] = (feats, labels)
     if model is not None:

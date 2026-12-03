@@ -33,7 +33,7 @@ def run_notebook(path, env, *sets, skip_environment=False):
 def fake_env(tmp_path):
     """Isolated artifacts/configs/splits/results, the repository's committed configs, no GPU."""
     env = dict(os.environ)
-    for name in ("ARTIFACTS", "CONFIGS", "SPLITS", "RESULTS"):
+    for name in ("ARTIFACTS", "CONFIGS", "SPLITS", "RESULTS", "EXPORT"):
         d = tmp_path / name.lower()
         d.mkdir()
         env[f"DUOS_{name}"] = str(d)
@@ -73,6 +73,9 @@ def test_lpft_notebook_smoke(fake_env, env_name):
     assert (tmp / "artifacts" / "smoke" / "runs" / "resnet10t" / "results" / "summary.json").exists()
     assert (tmp / "artifacts" / "smoke" / "lpft_curves.png").exists()  # the summary cell's figure
     assert not (tmp / "results" / "caltech256").exists()  # a smoke run writes nothing to results/
+    exported = tmp / "artifacts" / "smoke" / "partB" / "models" / "resnet10t"  # the export cell
+    assert {p.name for p in exported.iterdir()} == {"lp.pth", "ff.pth", "compute_time.txt"}
+    assert not any((tmp / "export").iterdir())  # smoke exports stay under artifacts/smoke
 
 
 def test_analysis_notebook_smoke(fake_env):
@@ -100,3 +103,8 @@ def test_analysis_notebook_smoke(fake_env):
     for f in ("fits.json", "metrics.csv", "bootstrap.csv", "sensitivity.csv"):
         assert (tmp / "results" / "caltech256" / f).exists(), f
     assert (tmp / "results" / "figures" / "fig_auroc_vs_balance.png").exists()
+    ev = tmp / "export" / "evaluation"  # the export cell
+    for f in ("checkpoints/caltech256/temperature_duo.csv", "evaluation/eval_res/evaluation_duo_caltech256.csv",
+              "evaluation/figures/SAC@98.pdf", "evaluation/figures/duos_caltech256.png",
+              "y-prediction/caltech256/test/point_prediction.csv"):
+        assert (ev / f).exists(), f

@@ -16,6 +16,7 @@ source the LLM used is in `docs/SOURCES.md`, `docs/paper-gaps.md` and `docs/llm-
 | `configs/` | Committed decisions measured on the local GPU: batch plan, G9 checkpoint choice |
 | `results/` | Committed outputs: setup checks, LP-FT search tables, fits, metrics, bootstrap, sensitivity, figures |
 | `artifacts/` | Not committed: caches, features, checkpoints, logits, logs |
+| `partB/` | Not committed: the group's deliverable layout (`models/`, `logits/`, `evaluation/`), written by `python -m duos export` and by the last cell of each notebook; see below |
 
 ## Data
 
@@ -65,6 +66,27 @@ at a time [USER 2026-12-02]. From the command line they need `python -m duos lpf
 --final`. A run resumes from the last finished epoch of an interrupted trial and skips finished
 trials, so a model's folder `artifacts/runs/caltech256/<key>/` must not hold runs that should not
 count.
+
+### The `partB/` deliverable
+
+The pipeline works in `artifacts/` and `results/`; `duos/export.py` copies its outputs into the
+group's layout under `partB/` (or `$DUOS_EXPORT`) [USER 2026-12-03]. Each notebook's last cell writes
+its part, and `python -m duos export [--part models|logits|evaluation] [--out DIR]` writes all
+that exists so far:
+
+| Path below `partB/` | Written from | Contents |
+|---|---|---|
+| `models/<model>/lp.pth`, `ff.pth` | `01_lpft` | state_dicts of the 257-class model: pretrained backbone + selected LP head; selected FT checkpoint |
+| `models/<model>/compute_time.txt` | `01_lpft` | device; LP hours (feature extraction + all LP trials); FT hours (all FT trials) |
+| `logits/<model>/<dataset>_<split>.csv` | `02_inference` | `image, label, logit_0 ...`; `imagenet_val` is the 2,500-image calibration split, `imagenet_ood_test` is ImageNet V2 |
+| `evaluation/checkpoints/<dataset>/temperature_*.csv` | `03_analysis` | fitted temperatures and Duo weights (caltech256, imagenet; V2 uses imagenet) |
+| `evaluation/configs/backbones.csv`, `duos.csv` | `03_analysis` | the 8 models with weights and GFLOPs; the 12 pairs with their FLOPs balance |
+| `evaluation/evaluation/eval_res/evaluation_{single_model,duo}_<dataset>.csv` | `03_analysis` | test metrics; Duo files add the paired-bootstrap difference to the base and its 95% interval |
+| `evaluation/evaluation/figures/` | `03_analysis` | `Accuracy`, `AUROC`, `AURC`, `SAC@98` (png, pdf) against FLOPs balance; `duos_<dataset>.png`: differences to the base |
+| `evaluation/y-prediction/<dataset>/<split>/point_prediction.csv` | `03_analysis` | per image: label, predicted class and confidence of every model and every Duo method |
+
+Logits CSVs are large (about 0.5 GB per model for ImageNet test). Smoke runs export to
+`artifacts/smoke/partB/`.
 
 GPU stages wait until `nvidia-smi` reports the GPU idle (another job may be using it). Logs are
 written to `artifacts/logs/`.

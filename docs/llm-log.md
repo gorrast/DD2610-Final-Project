@@ -406,3 +406,61 @@ What the LLM did:
   data would be selection on test data. The report flags it for the group (decision 1).
 - **Tests.** The full suite, unit tests plus the slow notebook smoke runs, passed at 15:16. The
   notebook tests passed again after the last changes.
+
+### Group message: output layout (2026-12-03)
+
+> please adjust the structure of the outputs to align with this structure:
+
+followed by this pasted layout (verbatim):
+
+```
+partB/
+│   ├── models/
+│   │   └── <model_name>/                 # one folder per model (8 total)
+│   │       ├── lp.pth                    # linear-probe weights (state_dict)
+│   │       ├── ff.pth                    # final full-fine-tune weights (state_dict)
+│   │       └── compute_time.txt          # device + LP and FF time in hours
+│   ├── logits/
+│   │   └── <model_name>/                 # one folder per model (8 total)
+│   │       ├── caltech256_val.csv
+│   │       ├── caltech256_test.csv
+│   │       ├── imagenet_val.csv
+│   │       ├── imagenet_test.csv
+│   │       └── imagenet_ood_test.csv     # ImageNetV2
+│   └── evaluation/                       # mirrors original_code's relative output paths
+│       ├── checkpoints/
+│       │   └── <dataset>/                # caltech256, imagenet
+│       │       ├── temperature_single_model.csv
+│       │       └── temperature_duo.csv
+│       ├── configs/
+│       │   ├── backbones.csv
+│       │   └── duos.csv
+│       ├── evaluation/
+│       │   ├── eval_res/
+│       │   │   ├── evaluation_single_model_<dataset>.csv   # caltech256, imagenet, imagenet_ood
+│       │   │   └── evaluation_duo_<dataset>.csv            # caltech256, imagenet, imagenet_ood
+│       │   └── figures/
+│       │       ├── <metric>.pdf / <metric>.png             # Accuracy, AUROC, AURC, SAC@98
+│       │       └── duos_<dataset>.png                      # caltech256, imagenet, imagenet_ood
+│       └── y-prediction/
+│           └── <dataset>/<split>/point_prediction.csv      # caltech256: val, test; imagenet: val, test, ood_test
+```
+
+What the LLM did:
+
+- **Source of the layout.** The folders and file names come from this message `[USER 2026-12-03]`.
+  The comment says `evaluation/` mirrors the original code's output paths. The LLM did not open
+  the original code to learn what those files contain; their columns are its own choice (G28).
+- **An export step, not a new working layout.** The pipeline keeps its resumable working folders
+  (`artifacts/`) and the committed record (`results/`). The new `duos/export.py` writes the group's
+  layout from them, under `partB/` (gitignored: several GB) or `$DUOS_EXPORT`. The CLI gains
+  `python -m duos export`, and each notebook gains a last cell that exports its part. Feature
+  extraction now stores its time in the feature cache, for `compute_time.txt`.
+- **Tests.** Two unit tests cover the layout, the logits round trip, `lp.pth` loading into the
+  model and `compute_time.txt`. The notebook smoke tests check each export cell; the inference
+  cell's code was run on the real-data smoke logits.
+- **Exported now.** `evaluation/` for ImageNet and V2, and the logits of the 8 models for
+  ImageNet and V2. Check: accuracies recomputed from the exported point predictions equal all 48
+  ImageNet test accuracies in the metrics. `models/` and the Caltech files follow the group's
+  LP-FT runs.
+

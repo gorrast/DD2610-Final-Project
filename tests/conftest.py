@@ -19,7 +19,7 @@ def pytest_configure(config):
 @pytest.fixture
 def isolated_dirs(tmp_path, monkeypatch):
     """Point artifacts, configs, splits and results at a temporary folder."""
-    for name in ("ARTIFACTS", "CONFIGS", "SPLITS", "RESULTS"):
+    for name in ("ARTIFACTS", "CONFIGS", "SPLITS", "RESULTS", "EXPORT"):
         path = tmp_path / name.lower()
         path.mkdir()
         monkeypatch.setenv(f"DUOS_{name}", str(path))

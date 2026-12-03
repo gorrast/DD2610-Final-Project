@@ -9,7 +9,8 @@ REPO = Path(__file__).resolve().parent.parent
 TEXT_SUFFIXES = {".md", ".py", ".txt", ".toml", ".json", ".csv", ".ipynb", ".sh", ".ps1", ".yml", ".yaml", ".cfg",
                  ".gitignore", ".gitattributes", ""}
 ABSOLUTE_PATH = re.compile(r"(?i)\b[a-z]:[\\/]+(users|documents|home)\b|/home/[a-z]|/Users/[A-Z]")
-EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# the domain's first label must contain a letter, so metric names such as "SAC@98.pdf" do not match
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@(?=[A-Za-z0-9-]*[A-Za-z])[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 ALLOWED_EMAILS = {"noreply@anthropic.com"}
 # Written by the group, not by this session: the proposal lists its authors' contact addresses.
 GROUP_FILES = {"docs/project-proposal.md"}
@@ -40,3 +41,11 @@ def test_no_absolute_paths_or_emails_in_repository_files():
                 if m.group(0) not in ALLOWED_EMAILS:
                     problems.append(f"{rel}:{i}: email address")
     assert not problems, "\n".join(problems)
+
+
+def test_email_pattern():
+    at = "@"  # assembled here, so the scan above does not flag this file
+    assert EMAIL.search(f"write to first.last{at}example.org today")
+    assert EMAIL.search(f"a{at}mail2.example.se")
+    assert not EMAIL.search("figures/SAC@98.pdf")
+

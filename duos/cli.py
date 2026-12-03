@@ -37,7 +37,8 @@ def _models(value: str | None, default):
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m duos", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("stage", choices=["splits", "g9", "memfit", "flops", "infer", "check", "lpft", "analyze", "report"])
+    parser.add_argument("stage", choices=["splits", "g9", "memfit", "flops", "infer", "check", "lpft", "analyze", "report",
+                                          "export"])
     parser.add_argument("--models", help="comma-separated model keys, or 'all' (default)")
     parser.add_argument("--dataset", choices=["imagenet", "imagenetv2", "caltech256"])
     parser.add_argument("--analysis-step", choices=["fit", "evaluate", "sensitivity", "figures", "claims"], default="fit")
@@ -48,6 +49,9 @@ def main(argv=None) -> int:
                         help="allow a full LP-FT run from the command line (the group runs them in the notebooks)")
     parser.add_argument("--force", action="store_true", help="recompute outputs that exist")
     parser.add_argument("--no-wait", action="store_true", help="do not wait for an idle GPU")
+    parser.add_argument("--part", choices=["models", "logits", "evaluation", "all"], default="all",
+                        help="export: which part of the group's partB layout to write")
+    parser.add_argument("--out", help="export: target folder (default: $DUOS_EXPORT or <repo>/partB)")
     parser.add_argument("--log", help="log file (default: artifacts/logs/<stage>_<time>.log)")
     args = parser.parse_args(argv)
 
@@ -72,6 +76,22 @@ def main(argv=None) -> int:
         from . import report
 
         log.info("refreshed report blocks: %s", ", ".join(report.refresh()))
+    elif args.stage == "export":
+        # [USER 2026-12-03] the group's deliverable layout; see duos/export.py
+        from . import export as E
+
+        out = Path(args.out) if args.out else None
+        if args.part in ("models", "all"):
+            for key in _models(args.models, E.EXPORT_MODELS):
+                if (P.runs_root() / key / "selected.json").exists():
+                    E.export_model(key, out=out)
+                else:
+                    log.info("export: %s has no finished LP-FT run; skipped", key)
+        if args.part in ("logits", "all"):
+            for ds in [args.dataset] if args.dataset else ["imagenet", "imagenetv2", "caltech256"]:
+                E.export_logits(ds, _models(args.models, E.EXPORT_MODELS), out=out, overwrite=args.force)
+        if args.part in ("evaluation", "all"):
+            E.export_evaluation(out=out)
     elif args.stage == "analyze":
         from . import analysis as A
 

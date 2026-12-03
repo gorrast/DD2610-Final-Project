@@ -3,7 +3,7 @@
 Current state of the session 2 work, so an interrupted session can continue. States: **done**,
 **running**, **blocked**, **not started**. Logs of GPU jobs are under `artifacts/logs/` (local only).
 
-Last updated: 2026-12-02 15:32. ImageNet and V2 done and reported; Caltech LP-FT handed to the group; everything else is built and tested.
+Last updated: 2026-12-03 11:15. Outputs also exported to the group's `partB/` layout.
 
 ## Milestones
 
@@ -17,6 +17,7 @@ Last updated: 2026-12-02 15:32. ImageNet and V2 done and reported; Caltech LP-FT
 | M4 Inference notebooks | done | Smoke run on real data (48 images per split, CPU) passes |
 | M5 Analysis notebooks | done for ImageNet and V2 | Claim checks fixed first (`b880911`); ImageNet fits frozen (`6d254b9`); test metrics, bootstrap, sensitivity, figures and claims for ImageNet and V2. Caltech: the same steps after the group's LP-FT runs |
 | M6 Report and freeze | done except Caltech | `docs/reproduction-report.md` written for ImageNet and V2; its tables regenerate with `python -m duos report` once the Caltech results exist |
+| Export to the group's `partB/` layout `[USER 2026-12-03]` | done for ImageNet and V2 | `python -m duos export`; each notebook's last cell exports its part. `models/` and the Caltech files are written when the group's notebooks run |
 
 ## GPU jobs (local RTX 3080)
 
