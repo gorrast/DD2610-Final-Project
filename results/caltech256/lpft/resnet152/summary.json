@@ -1,0 +1,81 @@
+{
+  "model": "resnet152",
+  "weights": "ResNet152_Weights.IMAGENET1K_V1",
+  "lp": {
+    "lr": 0.0007,
+    "epoch": 8,
+    "val_acc": 0.8797647571335221,
+    "val_nll": 0.46724387485370905
+  },
+  "ft": {
+    "lr": 2.95e-05,
+    "epoch": 16,
+    "val_acc": 0.8937050751470268,
+    "val_nll": 0.43491939710297645,
+    "checkpoint": "ft/lr_2.95e-05/best.pt"
+  },
+  "label": "ResNet-152",
+  "batch": 32,
+  "micro_batch": 32,
+  "accumulation": 1,
+  "precision": "fp32",
+  "autocast_dtype": "float32",
+  "grad_scaler": false,
+  "precision_note": null,
+  "channels_last": false,
+  "grad_checkpointing": false,
+  "lp_grid": [
+    0.0007,
+    0.0009,
+    0.00125,
+    0.0017
+  ],
+  "ft_grid": [
+    1.85e-05,
+    2.95e-05,
+    4.7e-05,
+    7.5e-05
+  ],
+  "lp_epochs": 8,
+  "ft_epochs": 16,
+  "ft_warmup_epochs": 2,
+  "weight_decay": 1e-06,
+  "seed": 0,
+  "train_images": 21425,
+  "val_images": 4591,
+  "steps_per_epoch": 669,
+  "smoke": false,
+  "trial_status": {
+    "lp 0.0007": "finished",
+    "lp 0.0009": "finished",
+    "lp 0.00125": "finished",
+    "lp 0.0017": "finished",
+    "ft 1.85e-05": "finished",
+    "ft 2.95e-05": "finished",
+    "ft 4.7e-05": "finished",
+    "ft 7.5e-05": "finished"
+  },
+  "hours_this_call": 2.655,
+  "metadata": {
+    "created_utc": "2026-12-03T18:44:14+00:00",
+    "environment": "local",
+    "git_commit": "29a7daa982d588bfd779876e304e231a6bdf8e3e-dirty",
+    "versions": {
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "torch": "2.14.1+cu130",
+      "cuda_runtime": "13.0",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "cudnn": 92400,
+      "torchvision": "0.29.1+cu130",
+      "timm": "1.0.31",
+      "numpy": "2.5.4",
+      "sklearn": "1.9.1",
+      "scipy": "1.18.1",
+      "fvcore": "0.1.5.post20221221"
+    },
+    "gpu": [
+      "NVIDIA GeForce RTX 3080"
+    ]
+  }
+}
