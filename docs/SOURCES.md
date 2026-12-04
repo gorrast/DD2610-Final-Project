@@ -33,6 +33,7 @@ the same change that uses the source. Tags are defined in `CLAUDE.md`.
 | S14 | 2026-12-02 | Listing of the three dataset folders by `python -m duos splits` | Caltech 256 holds 30,607 images directly inside its class folders plus two other entries, `056.dog/greg` (a subfolder) and `198.spider/RENAME2` (a file without extension), both excluded (G15); ImageNet 50,000 and V2 10,000 images, nothing skipped. S10 counted one extensionless entry; the listing shows the two entries above |
 | S15 | 2026-12-02 | The `dataviz` skill bundled with Claude Code: its instructions and its `references/palette.md` (default palette, chart chrome) | Colours, marker and line specs of `duos/plots.py` (tooling for figures only; no method content). Read as the approved plan foresaw |
 | S16 | 2026-12-02 | `pypdf==7.2.0`, installed into `.venv` with pip (tooling only; not in `requirements.txt`) | Extracts the text of `docs/asymmetrics_duos.pdf` into `artifacts/paper.txt` (not committed), so the report can quote the paper's claims (§5.1-5.4, App. D, Fig. 2 and 10 captions) verbatim. Same source as S1; no other file was read with it |
+| S17 | 2026-12-04 | `pymupdf==2.2`, installed into `.venv` with pip (tooling only; not in `requirements.txt`) | Renders pages 6, 20 and 26 of `docs/asymmetrics_duos.pdf` (Fig. 3; App. G grids for ViT-B and ConvNeXt-B) to `artifacts/paper_pages/` (not committed), to compare the group's question about the accuracy figure with the paper's panels by eye. Same source as S1; no other file was read with it |
 
 ## LLM background knowledge (`[PRIOR]`)
 

@@ -502,3 +502,29 @@ What the LLM did:
   - The test-split outputs were deleted unread.
   - `results/` was not written.
 
+### Group message: review of the accuracy figure (2026-12-04)
+
+> I commited everything, then ran the full notebook as it looks now. I look at the figures produced
+> in partB/evaluation/evaluation/figures/Accuracy.png for instance, and notice that the results dont
+> look very good. I can also see that models are included there that we havent trained yet? How is
+> that possible? Review, both how those models got in there, and compare the results we have gotten
+> to the paper
+
+What the LLM did (review only, no code change):
+
+- **Why untrained models appear.** The notebook ran `STEPS = ["fit"]` for Caltech, so no Caltech
+  metrics exist yet. `Accuracy.png` shows only the ImageNet and ImageNet V2 rows evaluated in the
+  previous session. Those use the 8 pretrained ImageNet models as they are, with no training
+  (`[P App. A.3]`: "we don't need to fine-tune models on ImageNet").
+- **Comparison with the paper.** The LLM rendered pages 6, 20 and 26 of the paper with `pymupdf`
+  (S17) and compared the App. G accuracy panels by eye.
+  - The paper's Duo gains on ImageNet are also small, mostly 0.1 to 0.5 points.
+  - Ours are smaller: they turn clearly positive only with ResNet-200D.
+  - Our Unweighted Duo is much further below the base than the paper's at the same balance. This
+    points to sidekicks that are weaker per FLOP than the paper's: torchvision `IMAGENET1K_V1`
+    ResNets, which the group chose (G7). The LLM did not change that decision.
+- **Caltech.** Only the LP-FT validation accuracies and the fits exist yet. The fitted weight ratios
+  T_large / T_small (4.6, 3.4, 2.5) fall as the balance grows, as App. D describes. The selected
+  learning rates sit at the edge of their grid for ConvNeXt-B (FT, top value), ResNet-10T (LP, top
+  value) and ResNet-152 (LP, bottom value).
+
