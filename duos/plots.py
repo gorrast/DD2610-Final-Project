@@ -54,6 +54,26 @@ def _read(dataset: str):
     return pd.read_csv(results_dir() / dataset / "metrics.csv")
 
 
+def _bases(*frames) -> list[str]:
+    """The base models that have pairs in any of the frames (metrics or bootstrap tables), in registry order;
+    an analysis may cover a subset of the models."""
+    present = set()
+    for df in frames:
+        rows = df[df["kind"] == "pair"] if "kind" in df else df
+        present |= set(rows["base"])
+    return [b for b in M.BASES if b in present]
+
+
+def _figure_legend(fig, axes, ncol, y):
+    """One legend for the figure, from every panel (a panel may lack a series)."""
+    handles = {}
+    for ax in axes:
+        for h, label in zip(*ax.get_legend_handles_labels()):
+            handles.setdefault(label, h)
+    fig.legend(list(handles.values()), list(handles), loc="upper center", ncol=ncol, bbox_to_anchor=(0.5, y),
+               fontsize=8)
+
+
 def _style_balance_axis(ax, sub):
     ax.set_xscale("log")
     ticks = sorted(sub["balance"].unique())
@@ -98,11 +118,16 @@ def metric_vs_balance(metric: str, datasets=("imagenet", "imagenetv2", "caltech2
     scale = DISPLAY_SCALE[metric]
     methods = methods or (("duo", "duo_unweighted") if metric == "acc" else ("duo", "duo_unweighted", "duo_uq"))
     data = {d: _read(d) for d in datasets if (results_dir() / d / "metrics.csv").exists()}
-    fig, axes = plt.subplots(len(data), len(M.BASES), figsize=(7.2, 2.5 * len(data)), squeeze=False)
+    bases = _bases(*data.values())
+    fig, axes = plt.subplots(len(data), len(bases), figsize=(3.6 * len(bases), 2.5 * len(data)), squeeze=False)
     for i, (dataset, df) in enumerate(data.items()):
-        for j, base in enumerate(M.BASES):
+        for j, base in enumerate(bases):
             ax = axes[i][j]
             sub = df[(df["kind"] == "pair") & (df["base"] == base)]
+            if sub.empty:  # this base was not analysed on this dataset
+                ax.axis("off")
+                ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}: not evaluated", loc="left")
+                continue
             base_val = df[(df["kind"] == "single") & (df["base"] == base) & (df["method"] == "ts")][metric].iloc[0]
             _base_line(ax, base_val * scale)
             for method in methods:
@@ -113,8 +138,7 @@ def metric_vs_balance(metric: str, datasets=("imagenet", "imagenetv2", "caltech2
             ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}", loc="left")
             if j == 0:
                 ax.set_ylabel(METRIC_LABELS[metric])
-    handles, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=len(methods), bbox_to_anchor=(0.5, 1.02), fontsize=8)
+    _figure_legend(fig, axes.flat, len(methods), 1.02)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     out = out or results_dir() / "figures" / f"fig_{metric}_vs_balance.png"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -130,9 +154,10 @@ def differences(dataset: str, metrics=("acc", "auroc", "aurc", "sac98"), out: Pa
     plt = _plt()
     boot = pd.read_csv(results_dir() / dataset / "bootstrap.csv")
     df = _read(dataset)
-    fig, axes = plt.subplots(len(metrics), len(M.BASES), figsize=(7.2, 2.2 * len(metrics)), squeeze=False)
+    bases = _bases(boot)
+    fig, axes = plt.subplots(len(metrics), len(bases), figsize=(3.6 * len(bases), 2.2 * len(metrics)), squeeze=False)
     for i, metric in enumerate(metrics):
-        for j, base in enumerate(M.BASES):
+        for j, base in enumerate(bases):
             ax = axes[i][j]
             ax.axhline(0, color=INK, linewidth=1.0, zorder=1)
             sub = boot[(boot["base"] == base) & (boot["metric"] == metric)]
@@ -153,8 +178,7 @@ def differences(dataset: str, metrics=("acc", "auroc", "aurc", "sac98"), out: Pa
                 ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}", loc="left")
             if j == 0:
                 ax.set_ylabel("delta " + METRIC_LABELS[metric].split(" (")[0])
-    handles, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.02), fontsize=8)
+    _figure_legend(fig, axes.flat, 3, 1.02)
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     out = out or results_dir() / dataset / "figures" / "differences_vs_base.png"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -216,6 +240,8 @@ def weight_ratio(datasets=("imagenet", "caltech256"), out: Path | None = None) -
         ax.axhline(1.0, color=INK, linewidth=1.0, linestyle=(0, (4, 3)))
         for base, marker in zip(M.BASES, ("o", "s")):
             s = df[(df["kind"] == "pair") & (df["base"] == base) & (df["method"] == "duo")].sort_values("balance")
+            if s.empty:
+                continue
             ax.plot(s["balance"], s["T_ratio"], color=BASE_COLORS[base], linewidth=1.0, alpha=0.6)
             ax.scatter(s["balance"], s["T_ratio"], color=BASE_COLORS[base], marker=marker, s=36,
                        edgecolors="white", linewidths=1.0, zorder=3, label=f"base {SHORT[base]}")
@@ -233,8 +259,7 @@ def weight_ratio(datasets=("imagenet", "caltech256"), out: Path | None = None) -
         ax.set_xlabel("FLOPs balance (sidekick / base)")
         ax.set_title(DATASET_NAMES[dataset], loc="left")
     axes[0][0].set_ylabel("T_large / T_small")
-    handles, labels = axes[0][0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, bbox_to_anchor=(0.5, 1.04), fontsize=8)
+    _figure_legend(fig, axes.flat, 2, 1.04)
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     out = out or results_dir() / "figures" / "fig10_weight_ratio.png"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -275,7 +300,7 @@ def size_vs_accuracy(datasets=("imagenet", "imagenetv2", "caltech256"), out: Pat
 def make_figures(dataset: str) -> list[Path]:
     """Per-dataset figures, then the cross-dataset ones from whatever datasets are evaluated."""
     outs = [differences(dataset)]
-    outs += [appendix_grid(dataset, base) for base in M.BASES]
+    outs += [appendix_grid(dataset, base) for base in _bases(_read(dataset))]
     outs += [metric_vs_balance(m) for m in ("acc", "auroc", "aurc", "sac98")]
     outs += [weight_ratio(), size_vs_accuracy()]
     if dataset == "caltech256":

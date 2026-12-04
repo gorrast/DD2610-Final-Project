@@ -281,6 +281,10 @@ CPU only. For each dataset, in this order:
 ANALYSIS_PARAMS = '''\
 NOTEBOOK = "03_analysis"
 DATASET = "imagenet"  # "imagenet", "imagenetv2" or "caltech256"
+MODELS = "all"  # "all" or a list of model keys with at least one base (convnext_base, vit_b16_clip) and one
+                # sidekick (resnet10t, resnet18, resnet50, resnet101, resnet152, resnet200d); every base-sidekick
+                # pair among them is analysed. "fit" fits exactly these models; the later steps use them, or with
+                # "all" every model in the committed fits.
 STEPS = ["fit"]  # then, after committing results/<dataset>/fits.json: ["evaluate", "sensitivity", "figures", "claims"]
 REQUIRE_COMMITTED_FITS = True  # evaluate refuses to run unless the fits are committed and unchanged
 '''
@@ -290,7 +294,7 @@ from duos import analysis as A
 
 outputs = {}
 for step in STEPS:
-    outputs[step] = A.run(DATASET, step, require_committed=REQUIRE_COMMITTED_FITS)
+    outputs[step] = A.run(DATASET, step, require_committed=REQUIRE_COMMITTED_FITS, models=MODELS)
 '''
 
 ANALYSIS_SUMMARY = '''\

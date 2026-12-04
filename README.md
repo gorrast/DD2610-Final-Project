@@ -58,8 +58,17 @@ python -m duos analyze --dataset imagenet --analysis-step evaluate  # test metri
 python -m duos analyze --dataset imagenet --analysis-step sensitivity
 python -m duos analyze --dataset imagenet --analysis-step figures
 python -m duos analyze --dataset imagenet --analysis-step claims    # docs/claim-checks.md
+python -m duos analyze --dataset caltech256 --analysis-step fit --models convnext_base,resnet18  # a subset
 python -m duos report                          # refresh the tables of docs/reproduction-report.md
 ```
+
+The analysis can run on a subset of the models (`MODELS` in `03_analysis`, `--models` on the
+command line), for example while some Caltech 256 runs are unfinished. The subset needs at least
+one base and one sidekick; every base-sidekick pair in it is analysed. The fit step fits exactly the
+chosen models. The later steps use the chosen models; with `"all"` they use every model in the
+committed fits. Adding models later means fitting again with the larger set, committing the new
+`fits.json` and rerunning the later steps. The fits of the earlier models stay the same, because
+each temperature and each pair's weights are fitted on their own.
 
 The full Caltech 256 LP-FT runs are done by the group in `notebooks/<env>/01_lpft.ipynb`, one model
 at a time [USER 2026-12-02]. From the command line they need `python -m duos lpft --models <key>

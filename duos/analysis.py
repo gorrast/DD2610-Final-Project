@@ -400,13 +400,49 @@ def _g9_runner_up(dataset: str, sidekicks) -> list[dict]:
 # Entry points and tables
 
 
-def run(dataset: str, step: str, require_committed: bool = True):
+def roles(models="all") -> tuple[list[str], list[str]]:
+    """The bases and sidekicks among `models` ("all" = the 8 models), in registry order. Every pair of a
+    chosen base and a chosen sidekick is analysed, so a subset needs at least one of each."""
+    if models is None or models == "all":
+        return list(M.BASES), list(M.SIDEKICKS)
+    models = [models] if isinstance(models, str) else list(models)
+    unknown = [k for k in models if k not in M.BASES and k not in M.SIDEKICKS]
+    if unknown:
+        raise ValueError(f"unknown model keys {unknown}; choose from {list(M.BASES) + list(M.SIDEKICKS)}")
+    bases, sidekicks = [k for k in M.BASES if k in models], [k for k in M.SIDEKICKS if k in models]
+    if not bases or not sidekicks:
+        raise ValueError(f"MODELS needs at least one base {list(M.BASES)} and one sidekick {list(M.SIDEKICKS)}")
+    return bases, sidekicks
+
+
+def fitted_roles(dataset: str, models="all") -> tuple[list[str], list[str]]:
+    """Bases and sidekicks for the test-data steps: "all" means every model in the frozen fits; a list
+    must be covered by them (temperatures and the Duo weights of all its pairs)."""
+    path = fits_path(dataset)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: run the fit step first")
+    fits = read_json(path)
+    fitted = [k for k in fits["temperatures"] if k in M.BASES or k in M.SIDEKICKS]
+    bases, sidekicks = roles(fitted if models is None or models == "all" else models)
+    missing = [k for k in bases + sidekicks if k not in fits["temperatures"]]
+    missing += [pair_name(b, s) for b, s in pairs(bases, sidekicks) if pair_name(b, s) not in fits["duo_weights"]]
+    if missing:
+        raise ValueError(f"{path.name} has no fit for {missing}: run the fit step with these models first")
+    return bases, sidekicks
+
+
+def run(dataset: str, step: str, require_committed: bool = True, models="all"):
+    """One analysis step on `models` ("all" or a list of keys). The fit step fits exactly these models;
+    the test-data steps use them, or with "all" every model in the frozen fits."""
     if step == "fit":
-        return fit(dataset, extra_models=())
+        bases, sidekicks = roles(models)
+        return fit(dataset, bases, sidekicks, extra_models=())
     if step == "evaluate":
-        return evaluate_dataset(dataset, require_committed=require_committed)
+        bases, sidekicks = fitted_roles(dataset, models)
+        return evaluate_dataset(dataset, require_committed=require_committed, bases=bases, sidekicks=sidekicks)
     if step == "sensitivity":
-        return sensitivity(dataset, require_committed=require_committed)
+        bases, sidekicks = fitted_roles(dataset, models)
+        return sensitivity(dataset, require_committed=require_committed, bases=bases, sidekicks=sidekicks)
     if step == "figures":
         from . import plots
 

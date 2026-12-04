@@ -178,16 +178,19 @@ def _pred_conf(z: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def point_predictions(dataset: str, split: str, fits: dict, logits_root: Path | None = None) -> pd.DataFrame | None:
     """One row per image: label, then predicted class and confidence (max softmax probability) of every
-    temperature-scaled model and of every Duo method of the 12 pairs [GAP G28]."""
+    temperature-scaled model and of every Duo method of the fitted pairs [GAP G28]. Covers the models in
+    `fits` (all 8, or the subset an analysis was run on); None if any of their logits are missing."""
     from .duo import combine
 
     root = Path(logits_root) if logits_root is not None else logits_dir()
-    paths = {k: root / dataset / k / f"{split}.npz" for k in EXPORT_MODELS}
-    if not all(p.exists() for p in paths.values()):
+    keys = [k for k in EXPORT_MODELS if k in fits["temperatures"]]
+    bases = [k for k in keys if k in M.BASES]
+    paths = {k: root / dataset / k / f"{split}.npz" for k in keys}
+    if not bases or not all(p.exists() for p in paths.values()):
         return None
-    temps = {k: fits["temperatures"][k]["T"] for k in EXPORT_MODELS}
+    temps = {k: fits["temperatures"][k]["T"] for k in keys}
     cols, z = {}, {}
-    for k in EXPORT_MODELS:
+    for k in keys:
         ls = load_logits(paths[k])
         if not cols:
             cols["image"], cols["label"] = ls.relpaths, ls.labels
@@ -198,7 +201,7 @@ def point_predictions(dataset: str, split: str, fits: dict, logits_root: Path | 
         pred, conf, _ = _pred_conf(ls.logits / temps[k])  # [GAP G1] z / T
         cols[f"{k}:pred"], cols[f"{k}:confidence"] = pred, conf
         if k not in M.BASES:
-            for base in M.BASES:
+            for base in bases:
                 t_l, t_s = (fits["duo_weights"][f"{base}+{k}"][t] for t in ("T_large", "T_small"))
                 zl = z[base]
                 pd_, cd_, lse = _pred_conf(combine(zl, ls.logits, t_l, t_s))  # [P §3.1]

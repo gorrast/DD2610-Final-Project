@@ -464,3 +464,41 @@ What the LLM did:
   ImageNet test accuracies in the metrics. `models/` and the Caltech files follow the group's
   LP-FT runs.
 
+### Group message: analysis of a subset of the models (2026-12-04)
+
+> Nice, I have done LP-FT on 3 sidekicks and one base model, and ran the
+> notebooks/local_rtx3080/02_inference.ipynb notebook on those models for all datasets to produce
+> logits. I now want to do the full analysis for those models only (mainly on caltech256), but the
+> 03_analysis.ipynb notebook failed as I did not have all the logits. Fix the notebook so it supports
+> me choosing which MODELS it should use like it does for the other notebooks
+
+What the LLM did:
+
+- **Cause.** The fit step always loaded the logits of all 8 models. The failure was
+  `missing logits caltech256/vit_b16_clip/val`.
+- **The `MODELS` parameter.** `03_analysis` gets a `MODELS` parameter (`"all"` or a list of
+  keys); the CLI's `analyze` stage accepts `--models`. `analysis.run` splits the list into bases
+  and sidekicks and analyses every pair between them. A subset without a base or without a
+  sidekick is refused.
+  - The fit step fits exactly the chosen models.
+  - The test-data steps (evaluate, sensitivity) use the chosen models. With `"all"` they use
+    every model in the frozen fits. They refuse models that the fits do not cover.
+- **Other code that assumed all models.** The figures now draw only the bases that were
+  analysed. The `partB` point predictions cover the models in the fits. The report tables list
+  only the analysed models, and say so for a base that was not analysed. No method or metric
+  changed.
+- **The group's notebook.** The local notebooks hold the group's run outputs and are not
+  committed. The LLM did not regenerate them. Instead, it patched the parameter and run cells of
+  the group's `local_rtx3080/03_analysis.ipynb` in place:
+  - `MODELS` is preset to the four trained models.
+  - Its `DATASET = "caltech256"` is kept.
+  - The old traceback output is cleared.
+
+  The committed copy is the clean generated notebook, staged without touching the working copy.
+- **Tests.** A new test, `tests/test_model_subset.py`, runs every step and the export on 4 of
+  the 8 models. A dry run on the group's real Caltech logits ran every step into a scratch
+  folder:
+  - Only the validation fits were printed.
+  - The test-split outputs were deleted unread.
+  - `results/` was not written.
+

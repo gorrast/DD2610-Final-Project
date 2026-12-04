@@ -97,7 +97,8 @@ def main(argv=None) -> int:
 
         if not args.dataset:
             raise SystemExit("--dataset is required for analyze")
-        A.run(args.dataset, args.analysis_step)
+        models = "all" if not args.models or args.models == "all" else _models(args.models, ())
+        A.run(args.dataset, args.analysis_step, models=models)
     else:
         device = P.gpu_setup(wait=not args.no_wait)
         if args.stage == "g9":

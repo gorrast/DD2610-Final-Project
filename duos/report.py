@@ -142,7 +142,7 @@ def singles_table(dataset: str) -> str:
     df = _metrics(dataset)
     s = df[df["kind"] == "single"]
     rows = []
-    for key in list(M.BASES) + list(M.SIDEKICKS):
+    for key in [k for k in list(M.BASES) + list(M.SIDEKICKS) if k in set(s["base"])]:  # the analysed models
         raw = s[(s["base"] == key) & (s["method"] == "raw")].iloc[0]
         ts = s[(s["base"] == key) & (s["method"] == "ts")].iloc[0]
         rows.append([SHORT[key], f"{raw['gflops']:.2f}", f"{ts['temperature']:.3f}"]
@@ -161,9 +161,14 @@ def _delta(boot, base, side, method, metric) -> str:
     return f"{_fmt(metric, d, True)}{star}"
 
 
+NOT_ANALYSED = "_This base model was not part of the analysis of this dataset._"
+
+
 def pairs_table(dataset: str, base: str) -> str:
     """Differences to the temperature-scaled base; * marks a 95% interval that excludes 0."""
     df = _metrics(dataset)
+    if base not in set(df[df["kind"] == "pair"]["base"]):
+        return NOT_ANALYSED
     boot = _boot(dataset)
     p = df[(df["kind"] == "pair") & (df["base"] == base) & (df["method"] == "duo")].sort_values("balance")
     rows = []
@@ -179,6 +184,8 @@ def pairs_table(dataset: str, base: str) -> str:
 def pairs_values_table(dataset: str, base: str) -> str:
     """Absolute values of the four methods, for comparison with the paper's figures."""
     df = _metrics(dataset)
+    if base not in set(df[df["kind"] == "pair"]["base"]):
+        return NOT_ANALYSED
     single = df[(df["kind"] == "single") & (df["base"] == base) & (df["method"] == "ts")].iloc[0]
     rows = [["(base, temperature-scaled)", "0"] + [_fmt(m, single[m]) for m in ("acc", "auroc", "aurc", "sac98")]
             + ["", "", ""]]

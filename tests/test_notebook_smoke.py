@@ -88,7 +88,7 @@ def test_analysis_notebook_smoke(fake_env):
         from duos.inference import logits_path, save_logits
 
         rng = np.random.default_rng(1)
-        keys = list(M.BASES) + list(M.SIDEKICKS)
+        keys = ["convnext_base", "resnet10t", "resnet18", "resnet152"]  # a subset: the others have no logits
         for part, offset in (("val", 0), ("test", 1000)):
             y = rng.integers(0, 20, 400)
             rel = [f"c/{offset + i:05d}.jpg" for i in range(400)]
@@ -98,7 +98,7 @@ def test_analysis_notebook_smoke(fake_env):
     finally:
         del os.environ["DUOS_ARTIFACTS"]
     nb = REPO / "notebooks" / "local_rtx3080" / "03_analysis.ipynb"
-    run_notebook(nb, env, "DATASET='caltech256'", "STEPS=['fit', 'evaluate', 'sensitivity', 'figures']",
+    run_notebook(nb, env, "DATASET='caltech256'", f"MODELS={keys!r}", "STEPS=['fit', 'evaluate', 'sensitivity', 'figures']",
                  "REQUIRE_COMMITTED_FITS=False")
     for f in ("fits.json", "metrics.csv", "bootstrap.csv", "sensitivity.csv"):
         assert (tmp / "results" / "caltech256" / f).exists(), f

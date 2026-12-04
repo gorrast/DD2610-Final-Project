@@ -3,7 +3,8 @@
 Current state of the session 2 work, so an interrupted session can continue. States: **done**,
 **running**, **blocked**, **not started**. Logs of GPU jobs are under `artifacts/logs/` (local only).
 
-Last updated: 2026-12-03 11:15. Outputs also exported to the group's `partB/` layout.
+Last updated: 2026-12-04 15:40. The analysis can run on a subset of the models (`MODELS` in
+`03_analysis`), for the Caltech models the group has trained so far.
 
 ## Milestones
 
@@ -26,8 +27,9 @@ Last updated: 2026-12-03 11:15. Outputs also exported to the group's `partB/` la
 | ImageNet inference (8 models + G9 runner-up) | done | `artifacts/logs/queue_imagenet.log` | 2-3 min per model |
 | ImageNet V2 inference (8 models + G9 runner-up) | done | `artifacts/logs/queue_imagenetv2.log` | about 1 min per model |
 | Caltech LP-FT, all 8 models | **to be run by the group** | | In `notebooks/<env>/01_lpft.ipynb`, one model at a time `[USER 2026-12-02, second message]`. The LLM's queue was stopped. Its ResNet-18 process could not be stopped (process listing denied); it wrote nothing after 14:22 (FT trial 3 never started an epoch). At 15:12 its partial run (LP done, FT trials 1-2 at 83.6% val acc) was moved to `artifacts/llm_partial_runs/caltech256/resnet18/`, so a notebook run starts from scratch; it is not used for any result. If that process is still alive, the group can stop it. The notebook's check cell lists any earlier run it would reuse. Projected time on the 3080: about 16 h for all eight |
-| Caltech inference | waits for the group's LP-FT | | `02_inference` notebook or `bash tools/gpu_queue.sh caltech` |
-| Caltech analysis | waits for the inference | | `03_analysis` notebook: fit, commit `results/caltech256/fits.json`, then evaluate, sensitivity, figures, claims; then `python -m duos report` |
+| Caltech LP-FT and inference, first four models | done by the group (2026-12-04) | | ConvNeXt-B, ResNet-10T, ResNet-18, ResNet-152; logits for all datasets |
+| Caltech inference, other four models | waits for the group's LP-FT | | `02_inference` notebook or `bash tools/gpu_queue.sh caltech` |
+| Caltech analysis | ready for the first four models | | `03_analysis` notebook with `MODELS` set to the trained models: fit, commit `results/caltech256/fits.json`, then evaluate, sensitivity, figures, claims; then `python -m duos report` |
 
 ## Blocked items
 
