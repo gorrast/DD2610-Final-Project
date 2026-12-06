@@ -170,14 +170,16 @@
     }
   },
   "metadata": {
-    "created_utc": "2026-12-02T12:30:48+00:00",
+    "created_utc": "2026-12-06T15:38:54+00:00",
     "environment": "local",
-    "git_commit": "b8809112d4b9c1d62751b3544ee0ff4e06836eaa-dirty",
+    "git_commit": "8f3b32d2a076935aeb9694533bf7c5e069065e81-dirty",
     "versions": {
       "python": "3.13.5",
-      "platform": "Windows-11-10.0.26200-SP0",
+      "platform": "Windows-11-10.0.26300-SP0",
       "torch": "2.14.1+cu130",
       "cuda_runtime": "13.0",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "cudnn": 92400,
       "torchvision": "0.29.1+cu130",
       "timm": "1.0.31",
       "numpy": "2.5.4",
