@@ -4,18 +4,18 @@
     "committed": true,
     "tracked": true,
     "unchanged": true,
-    "commit": "be214878573fc2d1ed50218006a7ae1782863069",
+    "commit": "9c4ab93d946da09b6fb5a09721bca3a0de22a785",
     "path": "results/caltech256/fits.json",
-    "sha256": "468448c1ce309bd65063b2b5bfd25747c940d0fe3a1f9be975a2bca8b66797f2"
+    "sha256": "50c5b78f6e20c87cbd622ea1a3e9bba5a7c73b020ce38c58c3434a5690b5c834"
   },
   "n_test": 4591,
   "test_relpaths_sha256": "e62082c0fd1e907931dbb4e9c22a299e37196cb47c50aface5a0f0c847e633a0",
   "n_bootstrap": 1000,
   "bootstrap_seed": 0,
   "metadata": {
-    "created_utc": "2026-12-04T16:02:41+00:00",
+    "created_utc": "2026-12-06T15:14:09+00:00",
     "environment": "local",
-    "git_commit": "be214878573fc2d1ed50218006a7ae1782863069-dirty",
+    "git_commit": "9c4ab93d946da09b6fb5a09721bca3a0de22a785-dirty",
     "versions": {
       "python": "3.13.5",
       "platform": "Windows-11-10.0.26300-SP0",
