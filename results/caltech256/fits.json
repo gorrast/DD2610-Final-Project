@@ -5,9 +5,13 @@
   "fit_relpaths_sha256": "3d8506c24c9cb54c5478651a69cec7ff83d55ef374aa118ff0e195c3f27799ad",
   "logits_sha256": {
     "convnext_base": "f37603f82a9f8367c062f5fd3bd3a5f2cf816c65717fa27ce0e4bc5f7a5cedb3",
+    "vit_b16_clip": "b2e32448dc4d857dc8c4d513247c8bf405dcc64543c211d4c2471d6add7ce61c",
     "resnet10t": "2f9f08c2ebbd970583cc892046f48290a7bf4af48d00ebee9ccad87923e3dc37",
     "resnet18": "b8a1e391dcefa8cdc7179a754bf88d79345a6947600484168bbc1ecfe42d90f1",
-    "resnet152": "b5cd30b3b9b7aaddf32195cca08ddeb0b218e3e85c3c979e4de55f02c5efc1ab"
+    "resnet50": "e9c379867d0a4d05111bf8fd190dd10a0cc40d8d34e88f4fb9c261648c474e29",
+    "resnet101": "cfc439feafc6e44410c8e98cc232fb513ee753cde5f36fb75a689dff3504ed11",
+    "resnet152": "b5cd30b3b9b7aaddf32195cca08ddeb0b218e3e85c3c979e4de55f02c5efc1ab",
+    "resnet200d": "71652709f4f551476f77e1056e9e5449b7488ad1be12675748660253a71e50d7"
   },
   "temperatures": {
     "convnext_base": {
@@ -15,6 +19,13 @@
       "nll": 0.26808954202764784,
       "nll_raw": 0.26844616904274654,
       "iterations": 24,
+      "converged": true
+    },
+    "vit_b16_clip": {
+      "T": 1.012365648604567,
+      "nll": 0.19374508167926766,
+      "nll_raw": 0.19378166813262412,
+      "iterations": 5,
       "converged": true
     },
     "resnet10t": {
@@ -31,11 +42,32 @@
       "iterations": 23,
       "converged": true
     },
+    "resnet50": {
+      "T": 1.0919637491771732,
+      "nll": 0.4900857967589409,
+      "nll_raw": 0.4936806725306776,
+      "iterations": 24,
+      "converged": true
+    },
+    "resnet101": {
+      "T": 1.081602151180814,
+      "nll": 0.4439013523771248,
+      "nll_raw": 0.4464904178470069,
+      "iterations": 24,
+      "converged": true
+    },
     "resnet152": {
       "T": 1.1051077654906858,
       "nll": 0.4306871645923696,
       "nll_raw": 0.43493386454203525,
       "iterations": 24,
+      "converged": true
+    },
+    "resnet200d": {
+      "T": 1.1650133194544408,
+      "nll": 0.32235781459270924,
+      "nll_raw": 0.32985360297896277,
+      "iterations": 25,
       "converged": true
     }
   },
@@ -56,6 +88,22 @@
       "iterations": 31,
       "converged": true
     },
+    "convnext_base+resnet50": {
+      "T_large": 0.7503723095323467,
+      "T_small": 0.24439150903988466,
+      "nll": 0.25154467149749626,
+      "nll_init": 0.37878496210784135,
+      "iterations": 30,
+      "converged": true
+    },
+    "convnext_base+resnet101": {
+      "T_large": 0.7113598512639802,
+      "T_small": 0.2975689971910429,
+      "nll": 0.24501014781829647,
+      "nll_init": 0.3516685594984795,
+      "iterations": 30,
+      "converged": true
+    },
     "convnext_base+resnet152": {
       "T_large": 0.706522809147268,
       "T_small": 0.283453687991984,
@@ -63,12 +111,68 @@
       "nll_init": 0.365821038304192,
       "iterations": 30,
       "converged": true
+    },
+    "convnext_base+resnet200d": {
+      "T_large": 0.6085377078460804,
+      "T_small": 0.34538974444881965,
+      "nll": 0.2375113283234773,
+      "nll_init": 0.358512622321059,
+      "iterations": 32,
+      "converged": true
+    },
+    "vit_b16_clip+resnet10t": {
+      "T_large": 0.8371007909471794,
+      "T_small": 0.18861377653285277,
+      "nll": 0.18219078446418574,
+      "nll_init": 0.3028946774884472,
+      "iterations": 35,
+      "converged": true
+    },
+    "vit_b16_clip+resnet18": {
+      "T_large": 0.8120296869493145,
+      "T_small": 0.25736115888127653,
+      "nll": 0.1801201219160948,
+      "nll_init": 0.25543731781525414,
+      "iterations": 28,
+      "converged": true
+    },
+    "vit_b16_clip+resnet50": {
+      "T_large": 0.7712484930118848,
+      "T_small": 0.2682103619932605,
+      "nll": 0.17657998289829774,
+      "nll_init": 0.26172108904847574,
+      "iterations": 29,
+      "converged": true
+    },
+    "vit_b16_clip+resnet101": {
+      "T_large": 0.7484995407114235,
+      "T_small": 0.30261536005346384,
+      "nll": 0.17211824111709276,
+      "nll_init": 0.24737492923112125,
+      "iterations": 29,
+      "converged": true
+    },
+    "vit_b16_clip+resnet152": {
+      "T_large": 0.7558524270573461,
+      "T_small": 0.2724850611156247,
+      "nll": 0.17506401001561447,
+      "nll_init": 0.26237896695571866,
+      "iterations": 30,
+      "converged": true
+    },
+    "vit_b16_clip+resnet200d": {
+      "T_large": 0.7072229463213091,
+      "T_small": 0.28453880089584715,
+      "nll": 0.1729300552598895,
+      "nll_init": 0.2670971605866886,
+      "iterations": 30,
+      "converged": true
     }
   },
   "metadata": {
-    "created_utc": "2026-12-04T15:45:06+00:00",
+    "created_utc": "2026-12-06T15:11:50+00:00",
     "environment": "local",
-    "git_commit": "68326c3a16aad36db83386edc6de8f2021b8f187",
+    "git_commit": "0a703a41ac7c1caee1d42c57e5608a71c548730a-dirty",
     "versions": {
       "python": "3.13.5",
       "platform": "Windows-11-10.0.26300-SP0",
