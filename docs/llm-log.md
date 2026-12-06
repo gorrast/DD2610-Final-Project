@@ -528,3 +528,25 @@ What the LLM did (review only, no code change):
   learning rates sit at the edge of their grid for ConvNeXt-B (FT, top value), ResNet-10T (LP, top
   value) and ResNet-152 (LP, bottom value).
 
+### Group message: review of the final results (2026-12-06)
+
+> I have now run everything. Please review the results. Compare them against the paper, and write a
+> .md report of your conclusions.
+
+What the LLM did (review only, no code or result changed):
+
+- **Integrity checks.** Each Caltech fit was committed before its evaluation. The four-model fit is
+  identical inside the eight-model fit. The group's ImageNet re-run changed only the metadata of
+  `fits.json` and `evaluation.json`.
+- **Comparison with the paper.** The LLM rendered App. G pages 20, 21, 26 and 27 (S17) and read the
+  Caltech, ImageNet and V2 panels for ViT-B and ConvNeXt-B by eye. It compared them with
+  `results/<dataset>/{metrics,bootstrap,sensitivity}.csv`, the claim verdicts and the LP-FT
+  summaries.
+- **The report.** `docs/results-review.md` gives the conclusions, the claim table, per-metric
+  comparisons with the paper, the LP-FT grid-edge analysis, limitations and suggested next steps.
+  Three numbers were corrected against the tables before committing: ViT accuracy turns positive
+  from ResNet-101, not ResNet-50; the Unweighted drop at balance 0.25-0.5 is 1.1-1.3 points. The
+  previous message's "1.3 to 1.9" included the balance-0.10 pair.
+- **Not changed.** `docs/reproduction-report.md` was not refreshed; that is left to the group
+  (`python -m duos report`, step 3 of the review's next steps).
+
