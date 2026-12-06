@@ -13,9 +13,9 @@
   "n_bootstrap": 1000,
   "bootstrap_seed": 0,
   "metadata": {
-    "created_utc": "2026-12-06T15:45:43+00:00",
+    "created_utc": "2026-12-06T17:29:56+00:00",
     "environment": "local",
-    "git_commit": "65dcc0ea6a97551caa4d3c59fb7d50f9cbe40a46-dirty",
+    "git_commit": "7747245fe8112c8fce3d4ca8488138eed3626f1c-dirty",
     "versions": {
       "python": "3.13.5",
       "platform": "Windows-11-10.0.26300-SP0",
