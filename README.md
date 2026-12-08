@@ -1,3 +1,15 @@
+# Extension · Dynamic Duos
+
+This branch (`extension-dynamic-duo`) builds on Part A below. The goal is a Duo that weights base and sidekick **per image** and beats the static Asymmetric Duo. Everything uses the logits Part A saved on Hugging Face (`partA/logits/`), so the comparison is against Part A's results on the same test images.
+
+| Step | Notebook | Output on Hugging Face |
+|---|---|---|
+| 1 · Oracle headroom | [`kaggle_dynamic_duo_oracle.ipynb`](kaggle_dynamic_duo_oracle.ipynb) | `partB/extension/oracle/` |
+
+**Oracle headroom:** upper bounds that use the true labels, so nothing can reach them. They show how much a per-image weighting could gain at most, in *who to trust* (oracle split: accuracy, NLL) and in *how sure* (optimal ranking: AURC), for every Duo, one selected Duo in detail, and the whole model pool. The static Duo is rebuilt from the saved logits and temperatures and checked against Part A's metric files.
+
+---
+
 # Part A · Reproduction with the authors' code
 
 Part A reproduces *Asymmetric Duos: Sidekicks Improve Uncertainty* (NeurIPS 2025) on Caltech-256 and ImageNet with the authors' released code. The code in [`original_code/`](original_code) is the authors' release, **unchanged**. The notebooks only call its scripts and add what the release is missing: data downloads, config files and our reduced tuning protocol.
