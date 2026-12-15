@@ -34,6 +34,7 @@ the same change that uses the source. Tags are defined in `CLAUDE.md`.
 | S15 | 2026-12-02 | The `dataviz` skill bundled with Claude Code: its instructions and its `references/palette.md` (default palette, chart chrome) | Colours, marker and line specs of `duos/plots.py` (tooling for figures only; no method content). Read as the approved plan foresaw |
 | S16 | 2026-12-02 | `pypdf==7.2.0`, installed into `.venv` with pip (tooling only; not in `requirements.txt`) | Extracts the text of `docs/asymmetrics_duos.pdf` into `artifacts/paper.txt` (not committed), so the report can quote the paper's claims (§5.1-5.4, App. D, Fig. 2 and 10 captions) verbatim. Same source as S1; no other file was read with it |
 | S17 | 2026-12-04 | `pymupdf==2.2`, installed into `.venv` with pip (tooling only; not in `requirements.txt`) | Renders pages 6, 20 and 26 of `docs/asymmetrics_duos.pdf` (Fig. 3; App. G grids for ViT-B and ConvNeXt-B) to `artifacts/paper_pages/` (not committed), to compare the group's question about the accuracy figure with the paper's panels by eye. Same source as S1; no other file was read with it |
+| S18 | 2026-12-15 | Pages 5, 7, 8, 17, 20, 21, 26 and 27 of `docs/asymmetrics_duos.pdf` rendered with `pymupdf==2.2` (S17) to `artifacts/paper_pages/` (not committed) | The look of Figs 2-6, 10 and 11-14, copied by eye into `duos/plots.py` (G29, G30). Same source as S1. Library facts: matplotlib 3.11.2's installed font list (DejaVu Serif, Times New Roman and STIX present) and `Figure.subfigures` |
 
 ## LLM background knowledge (`[PRIOR]`)
 

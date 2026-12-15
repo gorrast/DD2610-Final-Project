@@ -145,8 +145,8 @@ All trials:
 
 Differences are method minus the temperature-scaled base, in percentage points (AURC × 100, NLL
 as is). A `*` marks a paired-bootstrap 95% interval that excludes 0. The figures are in
-`results/figures/` (one row per dataset, one column per base, as in `[P Fig. 3-6]`) and in
-`results/<dataset>/figures/` (all metrics per base, as in `[P App. G]`).
+`results/figures/` (one column per dataset, one row per base, as in `[P Fig. 3-6]`; all metrics per
+base in `appendix_<base>.png`, as in `[P App. G]`) and in `results/<dataset>/figures/` (differences to the base).
 
 ### 4.1 ImageNet (47,500 test images)
 

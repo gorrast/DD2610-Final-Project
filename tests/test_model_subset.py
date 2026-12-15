@@ -61,7 +61,8 @@ def test_all_steps_on_a_subset(isolated_dirs):
     assert {r["base"] for r in rows} == {"convnext_base"}
     figures = A.run("caltech256", "figures")
     assert all(p.exists() for p in figures)
-    assert not (isolated_dirs / "results" / "caltech256" / "figures" / "grid_vit_b16_clip.png").exists()
+    assert (isolated_dirs / "results" / "figures" / "appendix_convnext_base.png").exists()
+    assert not (isolated_dirs / "results" / "figures" / "appendix_vit_b16_clip.png").exists()
     claims = A.run("caltech256", "claims")
     assert {r["dataset"] for r in claims} == {"caltech256"}
 

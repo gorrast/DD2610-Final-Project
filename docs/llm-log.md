@@ -550,3 +550,21 @@ What the LLM did (review only, no code or result changed):
 - **Not changed.** `docs/reproduction-report.md` was not refreshed; that is left to the group
   (`python -m duos report`, step 3 of the review's next steps).
 
+### Group message: figures like the paper's (2026-12-15)
+
+> The chart images generated should look like the ones in the paper. Redo them so they look as
+> similar as you can get it.
+
+What the LLM did:
+
+- **Reference.** It rendered the pages with Figs 2-6, 10 and 11-14 (S18) and copied their look by
+  eye (G29): serif type, boxed panels, a linear 0-1 balance axis with dotted guides, salmon / lavender
+  / mint dots without connecting lines, a red dashed base line, the base name in a corner,
+  "<Dataset> <Metric> <arrow>" titles and framed legends. As in the paper, Acc/NLL/ECE/Brier are
+  shown against the Unweighted Duo and AUROC/AURC/SAC against UQ-only.
+- **Layout changes.** The App. G grids are now one figure per base (`results/figures/appendix_<base>.png`,
+  rows = metrics, columns = datasets) and replace `results/<dataset>/figures/grid_<base>.png`.
+  Fig. 10 now has the paper's two panels on Caltech (and an ImageNet copy); its colour scale needed a
+  definition (G30). Fig. 2 is coloured by family and sized by parameter count.
+- **Not changed.** No metric, fit or table; the figures are redrawn from the committed CSVs. The
+  `partB/evaluation/evaluation/figures/` export was regenerated (without point predictions).

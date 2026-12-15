@@ -1,8 +1,12 @@
 """Figures comparable with the paper's, drawn from the committed result tables.
 
-Colours and mark specs follow the default palette of the `dataviz` skill (light mode; static PNG for
-the report, so there is no hover layer; the CSV tables next to each figure are the table view).
-Scatter forms use at most three categorical slots, and every series also has its own marker shape.
+The look copies the paper's own figures `[P Fig. 2-6, 10, 11-14]`, read from the rendered pages (S17):
+serif type, boxed square-ish panels, a linear FLOPs-balance axis from 0 to 1 with dotted guides every
+0.25, unconnected round markers with a thin white edge ("Duo: Ours" salmon, "Duo: Unweighted"
+lavender, "Duo: UQ Only" mint, the last two lighter), the base model as a red dashed line, its name in
+a corner of the panel, "<Dataset> <Metric> <arrow>" titles and a framed legend under each row. The
+paper does not say how its figures were drawn; the colours are matched by eye to the rendered pages
+[GAP G29]. Figures with no paper analogue (bootstrap differences, LP-FT curves) use the same style.
 """
 
 from __future__ import annotations
@@ -15,21 +19,32 @@ from . import models as M
 from .env import results_dir
 from .paper_reference import DISPLAY_SCALE
 
-# dataviz default palette, light mode
-SERIES = {"duo": "#257de0", "duo_unweighted": "#f47230", "duo_uq": "#00b894"}  # slots 1-3
-BASE_COLORS = {"convnext_base": "#257de0", M.VIT_KEY: "#f47230"}  # slots 1-2
-MARKERS = {"duo": "o", "duo_unweighted": "s", "duo_uq": "^"}
-INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
-METHOD_NAMES = {"duo": "Asymmetric Duo (learned weights)", "duo_unweighted": "Unweighted Duo",
-                "duo_uq": "UQ-only Duo", "ts": "Base model + temperature scaling"}
-METRIC_LABELS = {
-    "acc": "Accuracy (%)", "auroc": "AUROC (%)", "aurc": "AURC (x100, lower is better)", "sac98": "SAC@98 (%)",
-    "nll": "NLL (x10, lower is better)", "brier": "Brier (x1e5, lower is better)", "ece": "ECE (%, lower is better)",
-}
+# Colours matched by eye to the rendered pages of the paper [P Fig. 3-6, 11-14] [GAP G29]
+SERIES = {"duo": "#fc8d62", "duo_unweighted": "#8da0cb", "duo_uq": "#66c2a5"}
+ALPHA = {"duo": 0.85, "duo_unweighted": 0.45, "duo_uq": 0.5}
+BASE_RED = "#d62728"
+# [P Fig. 10 (left)]: one light colour per base model
+BASE_COLORS = {"convnext_base": "#a1c9f4", M.VIT_KEY: "#ff9f9b"}
+# [P Fig. 2]: one light colour per model family
+FAMILY_COLORS = {"ResNet": "#d0bbff", "ConvNeXt": "#fab0e4", "ViT": "#e8e36a"}
+INK, INK2, GRID, AXIS = "#000000", "#666666", "#b0b0b0", "#c2c2c2"
+METHOD_NAMES = {"duo": "Duo: Ours", "duo_unweighted": "Duo: Unweighted", "duo_uq": "Duo: UQ Only",
+                "ts": "Base Model"}
+METRIC_TITLES = {"acc": "Acc ↑", "auroc": "AUROC ↑", "aurc": "AURC ↓", "sac98": "SAC@98 ↑",
+                 "nll": "NLL ↓", "brier": "Brier ↓", "ece": "ECE ↓"}
+METRIC_NAMES = {"acc": "Acc", "auroc": "AUROC", "aurc": "AURC", "sac98": "SAC@98", "nll": "NLL", "brier": "Brier",
+                "ece": "ECE"}
+HIGHER_IS_BETTER = {"acc", "auroc", "sac98"}
+# the paper's Figs 3-6 and 11-14: Acc/NLL/ECE/Brier against the Unweighted Duo, AUROC/AURC/SAC against UQ-only
+METHODS_FOR = {"acc": ("duo_unweighted", "duo"), "nll": ("duo_unweighted", "duo"), "ece": ("duo_unweighted", "duo"),
+               "brier": ("duo_unweighted", "duo"), "auroc": ("duo_uq", "duo"), "aurc": ("duo_uq", "duo"),
+               "sac98": ("duo_uq", "duo")}
 DATASET_NAMES = {"imagenet": "ImageNet", "imagenetv2": "ImageNet V2", "caltech256": "Caltech 256"}
 SHORT = {"resnet10t": "R10T", "resnet18": "R18", "resnet50": "R50", "resnet101": "R101", "resnet152": "R152",
-         "resnet200d": "R200D", "convnext_base": "ConvNeXt-B", M.VIT_KEY: "ViT-B/16", M.VIT_RUNNER_UP_KEY: "ViT-B/16 (2nd)"}
-DPI = 150
+         "resnet200d": "R200D", "convnext_base": "ConvNext-B", M.VIT_KEY: "ViT-B Clip",
+         M.VIT_RUNNER_UP_KEY: "ViT-B Clip (2nd)"}
+PANEL = (2.05, 1.75)  # inches per panel
+DPI = 200
 
 
 def _plt():
@@ -38,12 +53,15 @@ def _plt():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    plt.rcdefaults()
     plt.rcParams.update({
-        "font.family": ["Segoe UI", "DejaVu Sans", "sans-serif"], "font.size": 9,
-        "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "axes.titlecolor": INK, "axes.titlesize": 10,
-        "xtick.color": INK2, "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
-        "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False, "figure.dpi": DPI,
-        "savefig.dpi": DPI, "savefig.bbox": "tight",
+        "font.family": "serif", "font.serif": ["DejaVu Serif"], "mathtext.fontset": "dejavuserif",
+        "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
+        "legend.fontsize": 6.5, "axes.edgecolor": INK, "axes.linewidth": 0.8, "axes.labelcolor": INK,
+        "axes.titlecolor": INK, "xtick.color": INK, "ytick.color": INK, "xtick.major.size": 3, "ytick.major.size": 3,
+        "xtick.major.width": 0.7, "ytick.major.width": 0.7, "axes.grid": False, "legend.frameon": True,
+        "legend.edgecolor": "#cccccc", "legend.fancybox": True, "figure.dpi": DPI, "savefig.dpi": DPI,
+        "savefig.bbox": "tight", "savefig.pad_inches": 0.03,
     })
     return plt
 
@@ -64,82 +82,92 @@ def _bases(*frames) -> list[str]:
     return [b for b in M.BASES if b in present]
 
 
-def _figure_legend(fig, axes, ncol, y):
-    """One legend for the figure, from every panel (a panel may lack a series)."""
-    handles = {}
-    for ax in axes:
-        for h, label in zip(*ax.get_legend_handles_labels()):
-            handles.setdefault(label, h)
-    fig.legend(list(handles.values()), list(handles), loc="upper center", ncol=ncol, bbox_to_anchor=(0.5, y),
-               fontsize=8)
+def _evaluated(datasets) -> dict:
+    return {d: _read(d) for d in datasets if (results_dir() / d / "metrics.csv").exists()}
 
 
-def _style_balance_axis(ax, sub):
-    ax.set_xscale("log")
-    ticks = sorted(sub["balance"].unique())
-    ax.set_xticks(ticks)
-    ax.set_xticklabels([f"{t:.2f}" for t in ticks], rotation=0, fontsize=7)
-    ax.minorticks_off()
-    from matplotlib.ticker import NullFormatter, NullLocator
+def _legend_handles(methods, base_line=True):
+    from matplotlib.lines import Line2D
 
-    top = ax.secondary_xaxis("top")
-    top.xaxis.set_minor_locator(NullLocator())
-    top.xaxis.set_minor_formatter(NullFormatter())
-    names = sub.drop_duplicates("sidekick").sort_values("balance")
-    top.set_xticks(list(names["balance"]))
-    top.set_xticklabels([SHORT.get(s, s) for s in names["sidekick"]], fontsize=7, color=INK2)
-    top.tick_params(length=0)
-    top.spines["top"].set_visible(False)
-    ax.set_xlabel("FLOPs balance (sidekick / base)")
+    methods = sorted(methods, key=lambda m: m != "duo")  # the paper lists "Duo: Ours" first
+    handles = [Line2D([], [], linestyle="none", marker="o", markersize=4.5, markerfacecolor=SERIES[m],
+                      markeredgecolor="white", markeredgewidth=0.5, alpha=max(ALPHA[m], 0.6)) for m in methods]
+    labels = [METHOD_NAMES[m] for m in methods]
+    if base_line:
+        handles.append(Line2D([], [], color=BASE_RED, linestyle="--", linewidth=1.2))
+        labels.append(METHOD_NAMES["ts"])
+    return handles, labels
 
 
-def _scatter(ax, x, y, method, size, label=None):
-    """Filled markers with a white ring; the UQ-only Duo is a larger hollow triangle drawn underneath,
-    so that it stays visible where it coincides with the Duo (as it often does on AURC and SAC@98)."""
-    if method == "duo_uq":
-        ax.scatter(x, y, marker=MARKERS[method], s=size * 2.0, facecolors="none", edgecolors=SERIES[method],
-                   linewidths=1.3, zorder=2.5, label=label)
-    else:
-        ax.scatter(x, y, color=SERIES[method], marker=MARKERS[method], s=size, edgecolors="white", linewidths=1.0,
-                   zorder=4 if method == "duo" else 3, label=label)
+def _balance_axis(ax):
+    """[P Fig. 3-6]: linear balance axis 0..1, dotted guides at the tick marks, no horizontal grid."""
+    ax.set_xlim(-0.07, 1.04)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xticklabels(["0", "0.25", "0.50", "0.75", "1"])
+    for x in (0, 0.25, 0.5, 0.75):
+        ax.axvline(x, color=GRID, linestyle=":", linewidth=0.7, zorder=0)
+    ax.set_xlabel("FLOPs Balance", labelpad=1.5)
+    from matplotlib.ticker import MaxNLocator
+
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=3, min_n_ticks=3))
+    ax.tick_params(pad=1.5)
 
 
-def _base_line(ax, value, label=True):
-    ax.axhline(value, color=INK, linewidth=1.0, linestyle=(0, (4, 3)), zorder=1)
-    if label:
-        ax.annotate("base", xy=(1.0, value), xycoords=("axes fraction", "data"), xytext=(2, 0),
-                    textcoords="offset points", color=INK, fontsize=7, va="center", annotation_clip=False)
+def _base_name(ax, base, metric):
+    """The base model's name in the corner away from the base line, as in the paper's panels."""
+    top = metric not in HIGHER_IS_BETTER
+    ax.text(0.98, 0.97 if top else 0.03, SHORT[base], transform=ax.transAxes, ha="right",
+            va="top" if top else "bottom", fontsize=6.3, zorder=5,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.8))
+
+
+def _dots(ax, x, y, method, size=22):
+    ax.scatter(x, y, s=size, color=SERIES[method], alpha=ALPHA[method], edgecolors="white", linewidths=0.5,
+               zorder=4 if method == "duo" else 3)
+
+
+def _panel(ax, df, dataset, base, metric, methods=None):
+    """One panel of Figs 3-6 / 11-14: the Duos of one base model on one dataset, against FLOPs balance."""
+    scale = DISPLAY_SCALE[metric]
+    sub = df[(df["kind"] == "pair") & (df["base"] == base)]
+    ax.set_title(f"{DATASET_NAMES[dataset]} {METRIC_TITLES[metric]}", pad=3)
+    if sub.empty:  # this base was not analysed on this dataset
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.text(0.5, 0.5, f"{SHORT[base]}:\nnot evaluated", transform=ax.transAxes, ha="center", va="center",
+                color=INK2, fontsize=6.5)
+        return
+    base_val = df[(df["kind"] == "single") & (df["base"] == base) & (df["method"] == "ts")][metric].iloc[0]
+    ax.axhline(base_val * scale, color=BASE_RED, linestyle="--", linewidth=1.2, zorder=2)
+    for method in methods or METHODS_FOR[metric]:
+        s = sub[sub["method"] == method]
+        if s[metric].notna().any():
+            _dots(ax, s["balance"], s[metric] * scale, method)
+    _balance_axis(ax)
+    _base_name(ax, base, metric)
+
+
+def _scale_note(metric):
+    scale = DISPLAY_SCALE[metric]
+    return None if scale == 1 else f"{METRIC_NAMES[metric]} scaled by {scale:g} for legibility."
 
 
 def metric_vs_balance(metric: str, datasets=("imagenet", "imagenetv2", "caltech256"), methods=None,
                       out: Path | None = None) -> Path:
-    """Analogue of Figs 3-6: one metric against FLOPs balance, rows = datasets, columns = bases."""
+    """Analogue of Figs 3-6 [P Fig. 3-6]: one metric against FLOPs balance, one panel per dataset (columns)
+    and base model (rows), one legend underneath."""
     plt = _plt()
-    scale = DISPLAY_SCALE[metric]
-    methods = methods or (("duo", "duo_unweighted") if metric == "acc" else ("duo", "duo_unweighted", "duo_uq"))
-    data = {d: _read(d) for d in datasets if (results_dir() / d / "metrics.csv").exists()}
+    methods = methods or METHODS_FOR[metric]
+    data = _evaluated(datasets)
     bases = _bases(*data.values())
-    fig, axes = plt.subplots(len(data), len(bases), figsize=(3.6 * len(bases), 2.5 * len(data)), squeeze=False)
-    for i, (dataset, df) in enumerate(data.items()):
-        for j, base in enumerate(bases):
-            ax = axes[i][j]
-            sub = df[(df["kind"] == "pair") & (df["base"] == base)]
-            if sub.empty:  # this base was not analysed on this dataset
-                ax.axis("off")
-                ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}: not evaluated", loc="left")
-                continue
-            base_val = df[(df["kind"] == "single") & (df["base"] == base) & (df["method"] == "ts")][metric].iloc[0]
-            _base_line(ax, base_val * scale)
-            for method in methods:
-                s = sub[sub["method"] == method].sort_values("balance")
-                ax.plot(s["balance"], s[metric] * scale, color=SERIES[method], linewidth=1.0, alpha=0.6, zorder=2)
-                _scatter(ax, s["balance"], s[metric] * scale, method, 36, label=METHOD_NAMES[method])
-            _style_balance_axis(ax, sub[sub["method"] == methods[0]])
-            ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}", loc="left")
-            if j == 0:
-                ax.set_ylabel(METRIC_LABELS[metric])
-    _figure_legend(fig, axes.flat, len(methods), 1.02)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig, axes = plt.subplots(len(bases), len(data), figsize=(PANEL[0] * len(data), PANEL[1] * len(bases) + 0.35),
+                             squeeze=False)
+    for i, base in enumerate(bases):
+        for j, (dataset, df) in enumerate(data.items()):
+            _panel(axes[i][j], df, dataset, base, metric, methods)
+    fig.subplots_adjust(wspace=0.32, hspace=0.62, bottom=0.30 / (PANEL[1] * len(bases) + 0.35) + 0.12)
+    fig.legend(*_legend_handles(methods), loc="lower center", ncol=len(methods) + 1, bbox_to_anchor=(0.5, -0.01),
+               handletextpad=0.4, columnspacing=1.6)
     out = out or results_dir() / "figures" / f"fig_{metric}_vs_balance.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
@@ -147,39 +175,68 @@ def metric_vs_balance(metric: str, datasets=("imagenet", "imagenetv2", "caltech2
     return out
 
 
+def appendix_grid(base: str, datasets=("imagenet", "imagenetv2", "caltech256"), out: Path | None = None) -> Path:
+    """Analogue of the App. G figures [P Fig. 11-14]: every metric (rows) on every dataset (columns) for one
+    base model, a legend and a scale note under each row."""
+    plt = _plt()
+    data = _evaluated(datasets)
+    metrics = ("acc", "nll", "ece", "brier", "auroc", "aurc", "sac98")
+    row_h = PANEL[1] + 0.3
+    fig = plt.figure(figsize=(PANEL[0] * len(data) + 0.3, row_h * len(metrics)))
+    for sf, metric in zip(fig.subfigures(len(metrics), 1), metrics):
+        axes = sf.subplots(1, len(data), squeeze=False)[0]
+        for ax, (dataset, df) in zip(axes, data.items()):
+            _panel(ax, df, dataset, base, metric)
+        sf.subplots_adjust(left=0.09, right=0.98, top=0.88, bottom=0.27, wspace=0.34)
+        sf.legend(*_legend_handles(METHODS_FOR[metric]), loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.0),
+                  handletextpad=0.4, columnspacing=1.6)
+        note = _scale_note(metric)
+        if note:
+            sf.text(0.985, 0.035, note, ha="right", va="bottom", fontsize=5, color="#888888")
+    out = out or results_dir() / "figures" / f"appendix_{base}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
 def differences(dataset: str, metrics=("acc", "auroc", "aurc", "sac98"), out: Path | None = None) -> Path:
-    """Method minus temperature-scaled base, with paired-bootstrap 95% intervals."""
+    """No paper analogue: each Duo minus the temperature-scaled base, with paired-bootstrap 95% intervals,
+    in the style of the paper's figures."""
     import pandas as pd
 
     plt = _plt()
     boot = pd.read_csv(results_dir() / dataset / "bootstrap.csv")
     df = _read(dataset)
     bases = _bases(boot)
-    fig, axes = plt.subplots(len(metrics), len(bases), figsize=(3.6 * len(bases), 2.2 * len(metrics)), squeeze=False)
-    for i, metric in enumerate(metrics):
-        for j, base in enumerate(bases):
+    fig, axes = plt.subplots(len(bases), len(metrics), figsize=(PANEL[0] * len(metrics), PANEL[1] * len(bases) + 0.35),
+                             squeeze=False)
+    for i, base in enumerate(bases):
+        bal = df[(df["kind"] == "pair") & (df["base"] == base)][["sidekick", "balance"]].drop_duplicates()
+        for j, metric in enumerate(metrics):
             ax = axes[i][j]
-            ax.axhline(0, color=INK, linewidth=1.0, zorder=1)
-            sub = boot[(boot["base"] == base) & (boot["metric"] == metric)]
-            bal = df[(df["kind"] == "pair") & (df["base"] == base)][["sidekick", "balance"]].drop_duplicates()
-            sub = sub.merge(bal, on="sidekick")
-            methods = [m for m in ("duo", "duo_unweighted", "duo_uq") if m in set(sub["method"])]
-            offsets = {m: f for m, f in zip(methods, (0.96, 1.0, 1.04))}
+            ax.axhline(0, color=BASE_RED, linestyle="--", linewidth=1.2, zorder=2)
+            sub = boot[(boot["base"] == base) & (boot["metric"] == metric)].merge(bal, on="sidekick")
+            methods = [m for m in ("duo_unweighted", "duo_uq", "duo") if m in set(sub["method"])]
+            offsets = {"duo_unweighted": -0.018, "duo_uq": 0.018, "duo": 0.0}
             for method in methods:
-                s = sub[sub["method"] == method].sort_values("balance")
-                x = s["balance"] * offsets[method]
+                s = sub[sub["method"] == method]
                 y = s["diff"] * DISPLAY_SCALE[metric]
                 err = np.vstack([y - s["ci_low"] * DISPLAY_SCALE[metric], s["ci_high"] * DISPLAY_SCALE[metric] - y])
-                ax.errorbar(x, y, yerr=err, fmt=MARKERS[method], color=SERIES[method], markersize=5,
-                            markeredgecolor="white", markeredgewidth=0.8, elinewidth=1.0, capsize=0,
-                            label=METHOD_NAMES[method], zorder=3)
-            _style_balance_axis(ax, bal)
-            if i == 0:
-                ax.set_title(f"{DATASET_NAMES[dataset]} - base {SHORT[base]}", loc="left")
-            if j == 0:
-                ax.set_ylabel("delta " + METRIC_LABELS[metric].split(" (")[0])
-    _figure_legend(fig, axes.flat, 3, 1.02)
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+                ax.errorbar(s["balance"] + offsets[method], y, yerr=err, fmt="none", ecolor=SERIES[method],
+                            elinewidth=0.9, alpha=min(1.0, ALPHA[method] + 0.2), zorder=3)
+                _dots(ax, s["balance"] + offsets[method], y, method, size=18)
+            _balance_axis(ax)
+            ax.set_title(f"{DATASET_NAMES[dataset]} Δ{METRIC_TITLES[metric]}", pad=3)
+            _base_name(ax, base, metric)
+    fig.subplots_adjust(wspace=0.34, hspace=0.62, bottom=0.30 / (PANEL[1] * len(bases) + 0.35) + 0.12)
+    handles, labels = _legend_handles(("duo_unweighted", "duo_uq", "duo"), base_line=False)
+    from matplotlib.lines import Line2D
+
+    handles.append(Line2D([], [], color=BASE_RED, linestyle="--", linewidth=1.2))
+    labels.append("Base Model (difference 0); bars: 95% bootstrap CI")
+    fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.01), handletextpad=0.4,
+               columnspacing=1.6)
     out = out or results_dir() / dataset / "figures" / "differences_vs_base.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
@@ -187,109 +244,122 @@ def differences(dataset: str, metrics=("acc", "auroc", "aurc", "sac98"), out: Pa
     return out
 
 
-def appendix_grid(dataset: str, base: str, out: Path | None = None) -> Path:
-    """Analogue of the App. G grids: every metric against FLOPs balance for one base model."""
+def relative_improvement(df, base: str, metric: str = "acc"):
+    """% of the base model's remaining error removed by the Duo: (err_base - err_duo) / err_base * 100.
+    The paper's Fig. 10 colour scale is "Relative Improvement on Accuracy" without a definition; Fig. 1
+    plots "relative improvements toward perfect scores", which this follows [P Fig. 1, 10] [GAP G30]."""
+    base_val = df[(df["kind"] == "single") & (df["base"] == base) & (df["method"] == "ts")][metric].iloc[0]
+    s = df[(df["kind"] == "pair") & (df["base"] == base) & (df["method"] == "duo")]
+    return s, (s[metric] - base_val) / (1.0 - base_val) * 100
+
+
+def weight_ratio(dataset: str = "caltech256", out: Path | None = None) -> Path | None:
+    """Analogue of Fig. 10 [P Fig. 10]: (left) the learned T_large / T_small against FLOPs balance, one colour
+    per base model; (right) the same points coloured by the relative improvement on accuracy."""
+    if not (results_dir() / dataset / "metrics.csv").exists():
+        return None
     plt = _plt()
     df = _read(dataset)
-    metrics = ("acc", "nll", "ece", "brier", "auroc", "aurc", "sac98")
-    fig, axes = plt.subplots(2, 4, figsize=(10, 4.8))
-    sub = df[(df["kind"] == "pair") & (df["base"] == base)]
-    for ax, metric in zip(axes.flat, metrics):
-        scale = DISPLAY_SCALE[metric]
-        base_val = df[(df["kind"] == "single") & (df["base"] == base) & (df["method"] == "ts")][metric].iloc[0]
-        _base_line(ax, base_val * scale, label=False)
-        for method in ("duo", "duo_unweighted", "duo_uq"):
-            s = sub[sub["method"] == method].sort_values("balance")
-            if s[metric].isna().all() or (metric == "acc" and method == "duo_uq"):
-                continue
-            ax.plot(s["balance"], s[metric] * scale, color=SERIES[method], linewidth=1.0, alpha=0.6)
-            _scatter(ax, s["balance"], s[metric] * scale, method, 28, label=METHOD_NAMES[method])
-        ax.set_xscale("log")
-        ax.minorticks_off()
-        ticks = sorted(sub["balance"].unique())
-        ax.set_xticks(ticks)
-        ax.set_xticklabels([SHORT[s] for s in sub.drop_duplicates("sidekick").sort_values("balance")["sidekick"]],
-                           rotation=45, fontsize=6)
-        ax.set_title(METRIC_LABELS[metric], loc="left", fontsize=8)
-    from matplotlib.lines import Line2D
+    bases = _bases(df)
+    fig, (left, right) = plt.subplots(1, 2, figsize=(6.6, 2.6), gridspec_kw={"width_ratios": [1.45, 1]})
+    for base in bases:
+        s = df[(df["kind"] == "pair") & (df["base"] == base) & (df["method"] == "duo")]
+        left.scatter(s["balance"], s["T_ratio"], s=24, color=BASE_COLORS[base], edgecolors="white", linewidths=0.5,
+                     label=SHORT[base], zorder=3)
+    left.axhline(1.0, color="#777777", linestyle="--", linewidth=1.0, label="Equal weighting", zorder=2)
+    ymax = max(df.loc[(df["kind"] == "pair") & (df["method"] == "duo"), "T_ratio"].max() * 1.15, 3.0)
+    left.set_ylim(0, ymax)
+    left.set_xlim(-0.05, 1.02)
+    left.text(0.5, 1.0 + 0.09 * ymax, r"Higher $T_{\rm large}$ (more weight to $f_{\rm large}$)", ha="center",
+              color="#888888", fontsize=6.5, zorder=1)
+    left.text(0.5, 1.0 - 0.09 * ymax, r"Higher $T_{\rm small}$ (more weight to $f_{\rm small}$)", ha="center",
+              va="top", color="#888888", fontsize=6.5, zorder=1)
+    left.set_title(f"Asymmetric Duos' Learned Weighting on {dataset}", pad=4)
+    left.set_xlabel("FLOPs Balance")
+    left.set_ylabel(r"Temperature Ratio $T_{\rm large}/T_{\rm small}$")
+    left.legend(loc="upper right")
 
-    axes.flat[-1].axis("off")
-    handles = [Line2D([], [], color=SERIES[m], marker=MARKERS[m], linestyle="-", linewidth=1.0, markersize=6,
-                      markeredgecolor="white") for m in ("duo", "duo_unweighted")]
-    handles.append(Line2D([], [], color=SERIES["duo_uq"], marker=MARKERS["duo_uq"], linestyle="-", linewidth=1.0,
-                          markersize=8, markerfacecolor="none", markeredgecolor=SERIES["duo_uq"]))
-    handles.append(Line2D([], [], color=INK, linewidth=1.0, linestyle=(0, (4, 3))))
-    labels = [METHOD_NAMES[m] for m in ("duo", "duo_unweighted", "duo_uq")] + [METHOD_NAMES["ts"]]
-    axes.flat[-1].legend(handles, labels, loc="center", fontsize=7)
-    fig.suptitle(f"{DATASET_NAMES[dataset]} - base {SHORT[base]} (x axis: sidekick, ordered by FLOPs balance)",
-                 x=0.01, ha="left", color=INK, fontsize=10)
-    fig.tight_layout()
-    out = out or results_dir() / dataset / "figures" / f"grid_{base}.png"
+    xs, ys, cs = [], [], []
+    for base in bases:
+        s, rel = relative_improvement(df, base)
+        xs += list(s["balance"])
+        ys += list(s["T_ratio"])
+        cs += list(rel)
+    vmax = max(5.0, float(np.ceil(max(cs) / 5) * 5))
+    sc = right.scatter(xs, ys, c=np.clip(cs, 0, None), cmap="GnBu_r", vmin=0, vmax=vmax, s=24, edgecolors="white",
+                       linewidths=0.4, zorder=3)
+    cb = fig.colorbar(sc, ax=right, extend="min" if min(cs) < 0 else "neither")
+    cb.set_label("Relative Improvement on Accuracy", fontsize=6.5)
+    cb.ax.tick_params(labelsize=6)
+    right.set_ylim(0, ymax)
+    right.set_xlim(-0.05, 1.02)
+    right.set_xticks([0, 0.25, 0.5, 0.75])
+    right.set_xticklabels(["0.00", "0.25", "0.50", "0.75"])
+    right.set_xlabel("FLOPs Balance")
+    right.set_ylabel(r"Temperature Ratio $T_{\rm large}/T_{\rm small}$")
+    fig.tight_layout(w_pad=1.5)
+    name = "fig10_weight_ratio.png" if dataset == "caltech256" else f"fig10_weight_ratio_{dataset}.png"
+    out = out or results_dir() / "figures" / name
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
     plt.close(fig)
     return out
 
 
-def weight_ratio(datasets=("imagenet", "caltech256"), out: Path | None = None) -> Path:
-    """Analogue of Fig. 10: learned T_large / T_small against FLOPs balance."""
-    plt = _plt()
-    data = {d: _read(d) for d in datasets if (results_dir() / d / "metrics.csv").exists()}
-    fig, axes = plt.subplots(1, len(data), figsize=(3.6 * len(data), 2.8), squeeze=False)
-    for ax, (dataset, df) in zip(axes[0], data.items()):
-        ax.axhline(1.0, color=INK, linewidth=1.0, linestyle=(0, (4, 3)))
-        for base, marker in zip(M.BASES, ("o", "s")):
-            s = df[(df["kind"] == "pair") & (df["base"] == base) & (df["method"] == "duo")].sort_values("balance")
-            if s.empty:
-                continue
-            ax.plot(s["balance"], s["T_ratio"], color=BASE_COLORS[base], linewidth=1.0, alpha=0.6)
-            ax.scatter(s["balance"], s["T_ratio"], color=BASE_COLORS[base], marker=marker, s=36,
-                       edgecolors="white", linewidths=1.0, zorder=3, label=f"base {SHORT[base]}")
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        ax.minorticks_off()
-        pair_rows = df[(df["kind"] == "pair") & (df["method"] == "duo")]
-        lo, hi = min(1.0, pair_rows["T_ratio"].min()), pair_rows["T_ratio"].max()
-        yt = [t for t in (0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30) if lo / 1.2 <= t <= hi * 1.2]
-        ax.set_yticks(yt)
-        ax.set_yticklabels([f"{t:g}" for t in yt])
-        xt = [t for t in (0.05, 0.1, 0.2, 0.3, 0.5, 1.0) if pair_rows["balance"].min() / 1.3 <= t <= pair_rows["balance"].max() * 1.3]
-        ax.set_xticks(xt)
-        ax.set_xticklabels([f"{t:g}" for t in xt])
-        ax.set_xlabel("FLOPs balance (sidekick / base)")
-        ax.set_title(DATASET_NAMES[dataset], loc="left")
-    axes[0][0].set_ylabel("T_large / T_small")
-    _figure_legend(fig, axes.flat, 2, 1.04)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
-    out = out or results_dir() / "figures" / "fig10_weight_ratio.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out)
-    plt.close(fig)
-    return out
+def _family(key: str) -> str:
+    return "ConvNeXt" if key.startswith("convnext") else "ViT" if key.startswith("vit") else "ResNet"
+
+
+def _params(dataset: str) -> dict:
+    """Parameter counts with this dataset's head, from the committed fvcore table (results/setup/flops.csv)."""
+    import pandas as pd
+
+    path = results_dir() / "setup" / "flops.csv"
+    if not path.exists():
+        return {}
+    f = pd.read_csv(path)
+    classes = 257 if dataset == "caltech256" else 1000
+    f = f[f["num_classes"] == classes]
+    return dict(zip(f["model"], f["params"]))
 
 
 def size_vs_accuracy(datasets=("imagenet", "imagenetv2", "caltech256"), out: Path | None = None) -> Path:
-    """Analogue of Fig. 2: accuracy of the eight models against their FLOPs (one series per panel)."""
+    """Analogue of Fig. 2 [P Fig. 2]: accuracy of the eight models against FLOPs (log scale), coloured by
+    model family and sized by parameter count."""
     plt = _plt()
-    data = {d: _read(d) for d in datasets if (results_dir() / d / "metrics.csv").exists()}
-    fig, axes = plt.subplots(1, len(data), figsize=(3.4 * len(data), 3.0), squeeze=False)
+    from matplotlib.lines import Line2D
+
+    data = _evaluated(datasets)
+    fig, axes = plt.subplots(1, len(data), figsize=(PANEL[0] * len(data), PANEL[1] + 0.55), squeeze=False)
+    size = lambda p: 6 + 0.9 * p / 1e6  # noqa: E731  marker area from parameter count
     for ax, (dataset, df) in zip(axes[0], data.items()):
         s = df[(df["kind"] == "single") & (df["method"] == "raw")].sort_values("gflops")
-        x, y = s["gflops"].to_numpy(), s["acc"].to_numpy() * 100
-        ax.scatter(x, y, color=SERIES["duo"], s=36, edgecolors="white", linewidths=1.0, zorder=3)
-        for xi, yi, key in zip(x, y, s["base"]):
-            ax.annotate(SHORT.get(key, key), (xi, yi), xytext=(4, -3), textcoords="offset points", fontsize=7,
-                        color=INK2)
-        r = np.corrcoef(np.log(x), y)[0, 1]
+        params = _params(dataset)
+        for key, g, acc in zip(s["base"], s["gflops"], s["acc"]):
+            ax.scatter(g, acc * 100, s=size(params.get(key, 25e6)), color=FAMILY_COLORS[_family(key)],
+                       edgecolors="white", linewidths=0.5, zorder=3)
         ax.set_xscale("log")
-        ax.minorticks_off()
-        xt = [t for t in (0.5, 1, 2, 5, 10, 20, 50) if x.min() / 1.5 <= t <= x.max() * 1.5]
+        ax.margins(x=0.12, y=0.12)
+        ax.grid(True, which="major", color="#dddddd", linewidth=0.6, zorder=0)
+        ax.set_axisbelow(True)
+        xt = [t for t in (0.1, 1, 10, 100) if s["gflops"].min() / 3 <= t <= s["gflops"].max() * 3]
         ax.set_xticks(xt)
         ax.set_xticklabels([f"{t:g}" for t in xt])
-        ax.set_title(f"{DATASET_NAMES[dataset]} (r = {r:.2f} vs log FLOPs)", loc="left")
-        ax.set_xlabel("GFLOPs (fvcore, 224 x 224)")
-    axes[0][0].set_ylabel("Accuracy (%)")
-    fig.tight_layout()
+        ax.set_xlabel(r"FLOPs ($10^9$)")
+        ax.set_title(f"{DATASET_NAMES[dataset]} Acc ↑", pad=3)
+        from matplotlib.ticker import MaxNLocator
+
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+    fig.subplots_adjust(wspace=0.3, bottom=0.33)
+    fams = [f for f in FAMILY_COLORS if any(_family(k) == f for d in data.values() for k in d["base"])]
+    fh = [Line2D([], [], linestyle="none", marker="o", markersize=4, markerfacecolor=FAMILY_COLORS[f],
+                 markeredgecolor="white") for f in fams]
+    sizes = (20, 50, 90)
+    sh = [Line2D([], [], linestyle="none", marker="o", markersize=np.sqrt(size(p * 1e6)), markerfacecolor="#444444",
+                 markeredgecolor="white") for p in sizes]
+    fig.legend(fh, fams, loc="lower left", ncol=len(fams), bbox_to_anchor=(0.08, 0.0), handletextpad=0.3)
+    fig.legend(sh, [str(p) for p in sizes], loc="lower right", ncol=len(sizes), bbox_to_anchor=(0.97, 0.0),
+               title=r"Parameter Count ($10^6$)", title_fontsize=6, handletextpad=0.3)
     out = out or results_dir() / "figures" / "fig2_size_vs_accuracy.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
@@ -300,18 +370,20 @@ def size_vs_accuracy(datasets=("imagenet", "imagenetv2", "caltech256"), out: Pat
 def make_figures(dataset: str) -> list[Path]:
     """Per-dataset figures, then the cross-dataset ones from whatever datasets are evaluated."""
     outs = [differences(dataset)]
-    outs += [appendix_grid(dataset, base) for base in _bases(_read(dataset))]
+    bases = _bases(*_evaluated(("imagenet", "imagenetv2", "caltech256")).values())
+    outs += [appendix_grid(base) for base in bases]
     outs += [metric_vs_balance(m) for m in ("acc", "auroc", "aurc", "sac98")]
-    outs += [weight_ratio(), size_vs_accuracy()]
+    outs += [p for p in (weight_ratio("caltech256"), weight_ratio("imagenet")) if p is not None]
+    outs += [size_vs_accuracy()]
     if dataset == "caltech256":
         outs += [p for p in [lpft_curves()] if p is not None]
     return outs
 
 
 def lpft_curves(keys=None, out: Path | None = None, trial_tables: dict | None = None) -> Path | None:
-    """Validation accuracy per FT epoch of every trial (grey), the selected trial highlighted (blue), and
-    the best LP accuracy (dashed), one panel per model. Reads results/caltech256/lpft/<model>/trials.csv,
-    or the paths in `trial_tables` ({model: path}, e.g. smoke runs); models without a table are left out."""
+    """Validation accuracy per FT epoch of every trial (grey), the selected trial highlighted, and the best
+    LP accuracy (red dashed), one panel per model. Reads results/caltech256/lpft/<model>/trials.csv, or the
+    paths in `trial_tables` ({model: path}, e.g. smoke runs); models without a table are left out."""
     import pandas as pd
     from matplotlib.ticker import MaxNLocator
 
@@ -325,7 +397,8 @@ def lpft_curves(keys=None, out: Path | None = None, trial_tables: dict | None = 
     plt = _plt()
     cols = min(4, len(keys))
     rows = (len(keys) + cols - 1) // cols
-    fig, axes = plt.subplots(rows, cols, figsize=(2.6 * cols, 2.3 * rows), squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(PANEL[0] * cols, (PANEL[1] + 0.2) * rows + 0.3), squeeze=False)
+    sel_color = SERIES["duo"]
     for ax, key in zip(axes.flat, keys):
         t = pd.read_csv(tables[key])
         ft, lp = t[t["phase"] == "ft"].dropna(subset=["epoch"]), t[t["phase"] == "lp"].dropna(subset=["epoch"])
@@ -334,29 +407,29 @@ def lpft_curves(keys=None, out: Path | None = None, trial_tables: dict | None = 
         for lr, g in ft.groupby("lr"):
             if sel_lr is not None and float(lr) == sel_lr:
                 continue
-            ax.plot(g["epoch"], g["val_acc"] * 100, color=AXIS, linewidth=1.0, zorder=2)
+            ax.plot(g["epoch"], g["val_acc"] * 100, color=AXIS, linewidth=0.9, zorder=2)
         if sel_lr is not None:
             g = ft[ft["lr"] == sel_lr]
-            ax.plot(g["epoch"], g["val_acc"] * 100, color=SERIES["duo"], linewidth=2.0, zorder=3)
-            ax.scatter(sel["epoch"], sel["val_acc"] * 100, color=SERIES["duo"], s=36, edgecolors="white",
-                       linewidths=1.0, zorder=4)
-            ax.annotate(f"lr {sel_lr:.3g}", (sel["epoch"].iloc[0], sel["val_acc"].iloc[0] * 100), xytext=(0, -12),
-                        textcoords="offset points", fontsize=7, color=INK2, ha="center")
+            ax.plot(g["epoch"], g["val_acc"] * 100, color=sel_color, linewidth=1.6, zorder=3)
+            ax.scatter(sel["epoch"], sel["val_acc"] * 100, color=sel_color, s=22, edgecolors="white",
+                       linewidths=0.5, zorder=4)
+            ax.annotate(f"lr {sel_lr:.3g}", (sel["epoch"].iloc[0], sel["val_acc"].iloc[0] * 100), xytext=(-3, -11),
+                        textcoords="offset points", fontsize=6, color=INK2, ha="right")
         if len(lp):
-            _base_line(ax, lp["val_acc"].max() * 100, label=False)
-            ax.annotate("LP", xy=(1.0, lp["val_acc"].max() * 100), xycoords=("axes fraction", "data"),
-                        xytext=(2, 0), textcoords="offset points", fontsize=7, color=INK, va="center",
-                        annotation_clip=False)
-        ax.set_title(SHORT.get(key, key), loc="left")
-        ax.set_xlabel("FT epoch")
+            ax.axhline(lp["val_acc"].max() * 100, color=BASE_RED, linestyle="--", linewidth=1.1, zorder=1)
+        ax.set_title(f"{SHORT.get(key, key)} Val. Acc ↑", pad=3)
+        ax.set_xlabel("FT Epoch", labelpad=1.5)
         ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
     for ax in list(axes.flat)[len(keys):]:
         ax.axis("off")
-    for r in range(rows):
-        axes[r][0].set_ylabel("Val. accuracy (%)")
-    fig.suptitle("Caltech 256 fine-tuning: every FT trial (grey), the selected one (blue), best LP (dashed)",
-                 x=0.01, ha="left", color=INK, fontsize=9)
-    fig.tight_layout()
+    from matplotlib.lines import Line2D
+
+    handles = [Line2D([], [], color=AXIS, linewidth=0.9), Line2D([], [], color=sel_color, linewidth=1.6),
+               Line2D([], [], color=BASE_RED, linestyle="--", linewidth=1.1)]
+    fig.subplots_adjust(wspace=0.32, hspace=0.6, bottom=0.3 / ((PANEL[1] + 0.2) * rows + 0.3) + 0.1)
+    fig.legend(handles, ["FT trial", "Selected FT trial", "Best LP"], loc="lower center", ncol=3,
+               bbox_to_anchor=(0.5, -0.01))
     out = out or results_dir() / "caltech256" / "figures" / "lpft_curves.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
