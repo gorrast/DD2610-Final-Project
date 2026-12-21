@@ -1,0 +1,3 @@
+.cache/
+results/*/parts/
+.ipynb_checkpoints/
