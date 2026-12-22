@@ -52,8 +52,8 @@ A Dynamic Duo makes these per image, `z(x) = wL(x) z_L + wS(x) z_S`:
 | both | `wL(x) = wL0 exp(dL(x))`, `wS(x) = wS0 exp(dS(x))` | two adaptive temperatures |
 
 Inputs: **agree** (whether base and sidekick predict the same class; a lookup table of 2 or 4 numbers),
-**summary** (top-5 logit gaps, max logit, max probability and entropy of each model; agreement, cross-probabilities, KL)
-or **full** (both scaled logit vectors). Heads are linear (one MLP variant) and *residual*: the last layer starts at
+**summary** (18 numbers: gaps from the top logit to the 2nd–5th, max logit, max probability and entropy of each model;
+agreement, cross-probabilities, KL) or **full** (both scaled logit vectors). Heads are linear (one MLP variant) and *residual*: the last layer starts at
 zero, so every variant starts exactly at the static Duo, and a penalty `λ·mean(out²)`, with λ chosen by 5-fold CV NLL
 on the validation split, pulls it back. Inputs are standardised; inputs wider than 32 dimensions (the full logits) are
 also scaled by √(32/d), without which the full-logit heads diverge on ImageNet (2000 inputs). Reference: the authors' 3dy recipe (softplus(Linear) temperatures, LBFGS, no

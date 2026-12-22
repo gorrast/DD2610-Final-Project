@@ -17,8 +17,8 @@ Inputs are standardised (wide ones also scaled by sqrt(32/d)); full-batch Adam, 
 Inputs:
     agree   : whether the two models predict the same class (one-hot), i.e. a lookup table with one
               temperature (scale) or one pair of temperatures (both) for agreeing and for disagreeing images
-    summary : per-image statistics of each model's scaled logits (top-k gaps, max logit, max prob, entropy)
-              and of the pair (agreement, cross-probabilities, KL)
+    summary : 18 per-image statistics: 7 of each model's scaled logits (gaps from the top logit to the 2nd-5th,
+              max logit, max prob, entropy) and 4 of the pair (agreement, cross-probabilities, KL)
     full    : both models' full scaled logit vectors
 Reference: the authors' original_code/evaluate/3dy_duo_temp_scale.py recipe (softplus(Linear) temperatures,
 bias 1, LBFGS, no regularisation), fed with the concatenated raw logits instead of penultimate features.
@@ -126,7 +126,7 @@ def summary_features(zL, zS, TL, TS):
         zz = z / T
         p = zz.softmax(1); probs.append(p)
         top = zz.topk(TOPK, 1).values
-        out += [top - top[:, :1], top[:, :1], p.max(1, keepdim=True).values,
+        out += [top[:, 1:] - top[:, :1], top[:, :1], p.max(1, keepdim=True).values,
                 -(p * p.clamp_min(1e-12).log()).sum(1, keepdim=True)]
     pL, pS = probs
     iL, iS = zL.argmax(1, keepdim=True), zS.argmax(1, keepdim=True)
