@@ -54,11 +54,18 @@ D_WIDE = 32                       # inputs wider than this are scaled by sqrt(D_
 OUT_MAX = 10.0                    # safety clamp on the head output (log temperature change); never reached when stable
 GATE_GRID = 51                    # oracle split: a = 0, 0.02, ..., 1
 BOOT_CHUNK = 100                  # bootstrap resamples per GPU batch
+NLL_MAX = -float(np.log(np.finfo(np.float32).eps))   # 15.94: largest per-image NLL, as sklearn's log_loss (authors' metric)
 METRICS = ['acc', 'nll', 'ece', 'aurc', 'auroc', 'sac98']
 
 STATIC_RELEASED = 'static (Part A, released conf)'
 REF = 'static (max-prob conf)'
 AUTHORS_3DY = '3dy recipe on raw logits (authors, unregularised)'
+SCALE = 'scale, summary, linear'
+# Rows of the two checks (run_checks)
+BASE, BASE_SCALE = 'base alone', 'base alone + per-image scale'
+GLOBAL, DUO_SCALE = 'static Duo, one retuned scale', 'Duo + per-image scale'
+CHECK_ROWS = [BASE, BASE_SCALE, REF, GLOBAL, DUO_SCALE]
+CHECK_PAIRS = [(REF, BASE), (DUO_SCALE, BASE_SCALE), (BASE_SCALE, REF), (GLOBAL, REF), (DUO_SCALE, GLOBAL)]
 # (name, kind, inputs, hidden units)
 METHODS = [('scale, agree/disagree', 'scale', 'agree', 0),
            ('both, agree/disagree', 'both', 'agree', 0),
@@ -244,6 +251,11 @@ def point_metrics(logits, y, unc=None):
                 auroc=100 * m['CP_AUROC'], sac98=100 * m['SAC@98'])
 
 
+def boot_index(n_boot, n):
+    """The bootstrap resamples (n_boot x n); the same for every method and Duo, so differences are paired."""
+    return torch.randint(0, n, (n_boot, n), generator=torch.Generator().manual_seed(0))
+
+
 def boot_metrics(logits, y, idx, unc=None):
     """NLL, ECE (15 bins, as the authors') and AURC on every bootstrap resample; idx is a B x n CPU tensor."""
     lp = logits.log_softmax(1)
@@ -251,7 +263,7 @@ def boot_metrics(logits, y, idx, unc=None):
     conf = conf.exp()
     unc = (1 - conf) if unc is None else unc.to(logits.device)
     correct = (pred == y).float()
-    nll_i = -lp.gather(1, y[:, None]).squeeze(1)
+    nll_i = -lp.gather(1, y[:, None]).squeeze(1).clamp(min=-NLL_MAX)
     n = idx.shape[1]
     out = {'nll': [], 'ece': [], 'aurc': []}
     for i in range(0, len(idx), BOOT_CHUNK):
@@ -277,7 +289,7 @@ def group_stats(logits, y, agree):
     for g, m in [('agree', agree), ('disagree', ~agree)]:
         if m.any():
             rows.append(dict(group=g, share=100 * m.float().mean().item(), acc=100 * (pred[m] == y[m]).float().mean().item(),
-                             conf=100 * conf[m].exp().mean().item(), nll=-lp[m].gather(1, y[m, None]).mean().item()))
+                             conf=100 * conf[m].exp().mean().item(), nll=-lp[m].gather(1, y[m, None]).clamp(min=-NLL_MAX).mean().item()))
     return rows
 
 
@@ -391,7 +403,7 @@ def run_setting(setting, hf, cache, out_dir, duos=None, n_boot=1000, methods=MET
     Z = {t: {m: load_logits(hf, cache, m, ds, s) for m in models} for t, s in cfg['tests'].items()}
     log(f'{setting}: loaded in {time.time() - t0:.0f}s; fit on {ds} val ({len(y_fit)} images), '
         + ', '.join(f'{t} {len(y)}' for t, y in Y.items()) + f', {Z_fit[models[0]].shape[1]} classes, device {DEV}')
-    boot_idx = {t: torch.randint(0, len(y), (n_boot, len(y)), generator=torch.Generator().manual_seed(0)) for t, y in Y.items()}
+    boot_idx = {t: boot_index(n_boot, len(y)) for t, y in Y.items()}
 
     parts = []
     for key in keys:
@@ -467,3 +479,118 @@ def summarise(r, boot, oracle, names, ref=REF):
         s['AURC headroom captured (%)'] = -100 * s['Δaurc'] / headroom
         out.append(s)
     return pd.DataFrame(out).set_index('method'), pd.DataFrame(ci_rows)
+
+
+# ---------------------------------------------------------------- two checks on the per-image scale
+def fit_temperature(z, y):
+    """Single-model temperature with the lowest NLL on the fitting split (log grid, steps of about 1%)."""
+    grid = np.exp(np.linspace(np.log(0.1), np.log(10), 461))
+    return float(min(grid, key=lambda T: F.cross_entropy(z / T, y).item()))
+
+
+def msp_unc(z):
+    """1 - max probability in double precision, so that a large scale does not create ties at confidence 1."""
+    return 1 - z.double().softmax(1).max(1).values
+
+
+def fast_aurc(unc, correct):
+    err = 1 - correct[unc.argsort(stable=True)].double()
+    return 100 * (err.cumsum(0) / torch.arange(1, len(err) + 1, device=err.device)).mean().item()
+
+
+def fit_base_scale(z, y):
+    """The base model alone, with and without a per-image scale: s(x) = exp(h(x)) / T.
+
+    Same linear head, loss and lambda selection as the Duo's `scale, summary`; the input is the base model's own 7
+    summary statistics. Returns (T, lambda, apply(z) -> logits)."""
+    T = fit_temperature(z, y)
+    f = lambda q: summary_features(q, q, T, T)[:, :7]
+    w0, eps = 1 / T, 1e-12                                         # the base passed twice, the second with weight ~0
+    lam, _ = cv_lambda('scale', 0, f(z), z, z, y, w0, eps)
+    head = fit('scale', 0, lam, f(z), z, z, y, w0, eps)
+    return T, lam, lambda q: head(f(q), q, q)[0]
+
+
+def tune_global_scale(z, y):
+    """One factor c for all images: the lowest AURC of c*z on the fitting split. It never changes a prediction."""
+    ok = (z.argmax(1) == y).float()
+    grid = np.exp(np.linspace(np.log(0.1), np.log(10), 81))
+    return float(min(grid, key=lambda c: fast_aurc(msp_unc(c * z), ok)))
+
+
+def run_checks(result, setting, hf, cache, out_dir, force=False, log=print):
+    """Two checks on `scale, summary, linear`, on the Duos in `result` (from run_setting) and with its bootstrap:
+
+    1. Is the sidekick needed for the gain?  The base model alone with the same kind of per-image scale.
+    2. Is a per-image scale needed?          The static Duo with one scale for all images, tuned for AURC on validation.
+    Both were designed after seeing the test results of the main experiment."""
+    cfg = SETTINGS[setting]; ds = cfg['dataset']; out_dir = Path(out_dir); parts = result['parts']
+    TD = pd.read_csv(hf / f'evaluation/checkpoints/{ds}/temperature_duo.csv').set_index(['model_large', 'model_small'])
+    n_boot = len(parts[0]['boot'][(next(iter(cfg['tests'])), REF)]['aurc'])
+    store = out_dir / 'parts' / 'checks.pkl'
+    done = {}
+    if store.exists() and not force:
+        with open(store, 'rb') as fh:
+            done = pickle.load(fh)
+    get = lambda m, s: load_logits(hf, cache, m, ds, s).to(DEV)
+    y_fit = load_labels(hf, ds, 'val').to(DEV)
+    Y = {t: load_labels(hf, ds, s).to(DEV) for t, s in cfg['tests'].items()}
+    idx = {t: boot_index(n_boot, len(y)) for t, y in Y.items()}
+
+    def score(z, t, unc=None):
+        return point_metrics(z, Y[t], unc), boot_metrics(z, Y[t], idx[t], unc)
+
+    def save(key, value):
+        done[key] = value
+        with open(store, 'wb') as fh:
+            pickle.dump(done, fh)
+
+    for p in parts:
+        L, S = p['key']; t0 = time.time()
+        if (n_boot, L) not in done:
+            T, lam, apply = fit_base_scale(get(L, 'val'), y_fit)
+            out = {}
+            for t, s in cfg['tests'].items():
+                z = get(L, s); out[t] = {BASE: score(z / T, t), BASE_SCALE: score(apply(z), t)}
+            save((n_boot, L), dict(info=dict(T=T, lam=lam), out=out))
+            log(f'  {L.split(".")[0]} alone: T={T:.3f}, lambda={lam:g}, {time.time() - t0:.0f}s')
+        if (n_boot, L, S) not in done:
+            wL, wS = 1 / (2 * float(TD.loc[(L, S)].temperature_large)), 1 / (2 * float(TD.loc[(L, S)].temperature_small))
+            c = tune_global_scale(wL * get(L, 'val') + wS * get(S, 'val'), y_fit)
+            out = {}
+            for t, s in cfg['tests'].items():
+                z = c * (wL * get(L, s) + wS * get(S, s)); out[t] = {GLOBAL: score(z, t, msp_unc(z))}
+            save((n_boot, L, S), dict(info=dict(c=c), out=out))
+            log(f'  {p["duo"]}: one scale for all images = {c:.2f} x s0')
+
+    means, comps = {}, {}
+    names = [p['duo'] for p in parts]
+    for t in cfg['tests']:
+        old = result['per_duo'].query('test == @t').set_index(['method', 'duo'])[METRICS]
+        pt, bt = {}, {}
+        for p in parts:
+            n, (L, S) = p['duo'], p['key']
+            for m, (a, b) in {**done[(n_boot, L)]['out'][t], **done[(n_boot, L, S)]['out'][t]}.items():
+                pt[(m, n)], bt[(m, n)] = a, b
+            for m, src in [(REF, REF), (DUO_SCALE, SCALE)]:
+                pt[(m, n)], bt[(m, n)] = old.loc[(src, n)].to_dict(), p['boot'][(t, src)]
+        per_duo = pd.DataFrame([dict(method=m, duo=n, **pt[(m, n)]) for m in CHECK_ROWS for n in names])
+        means[t] = per_duo.groupby('method')[METRICS].mean().loc[CHECK_ROWS]
+        rows = []
+        for a, b in CHECK_PAIRS:
+            for met in ['aurc', 'nll', 'ece']:
+                point = np.array([pt[(a, n)][met] - pt[(b, n)][met] for n in names])
+                delta = np.stack([bt[(a, n)][met] - bt[(b, n)][met] for n in names])
+                lo, hi = np.percentile(delta, [2.5, 97.5], axis=1); mlo, mhi = np.percentile(delta.mean(0), [2.5, 97.5])
+                rows.append({'comparison': f'{a} − {b}', 'metric': met, 'Δ': point.mean(), 'Δ lo': mlo, 'Δ hi': mhi,
+                             'better/worse (sig)': f'{int((point < 0).sum())}/{int((point > 0).sum())} '
+                                                   f'({int((hi < 0).sum())}/{int((lo > 0).sum())})'})
+        comps[t] = pd.DataFrame(rows).set_index(['comparison', 'metric'])
+        d = out_dir / t; d.mkdir(exist_ok=True)
+        per_duo.to_csv(d / 'checks_per_duo.csv', index=False)
+        means[t].to_csv(d / 'checks_summary.csv'); comps[t].to_csv(d / 'checks_comparisons.csv')
+    info = pd.DataFrame([dict(setting=setting, duo=p['duo'], base_T=done[(n_boot, p['key'][0])]['info']['T'],
+                              base_lam=done[(n_boot, p['key'][0])]['info']['lam'],
+                              global_scale=done[(n_boot, *p['key'])]['info']['c']) for p in parts])
+    info.to_csv(out_dir / 'checks_fitted.csv', index=False)
+    return dict(means=means, comparisons=comps, fitted=info)

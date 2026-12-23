@@ -22,6 +22,7 @@ $z = s\,[a\,z_L + (1-a)\,z_S]$: the split $a$ is *who to trust*, the scale $s$ i
 | 2 · Learned Dynamic Duos | Residual heads that start at the static Duo, fitted on the **validation** split only (λ by 5-fold CV NLL) |
 | 3 · Evaluation | Authors' metric code on test; paired bootstrap 95% CIs of the change against the static Duo |
 | 4 · Where it acts | Agreeing vs disagreeing images; the learned per-image temperatures |
+| 5 · Two checks | Is the sidekick needed for the gain? Is a *per-image* scale needed, or would one retuned scale do? |
 
 Methods (all in `dynduo.py`): `split` / `scale` / `both` per-image weights, with inputs `agree` (a lookup table: one
 temperature setting for images where base and sidekick agree, one where they disagree), `summary` (a few statistics of each
@@ -31,8 +32,8 @@ model's logits), or `full` (both logit vectors), plus the authors' unregularised
 ImageNet test *and* ImageNetV2 (shifted, nothing refitted). The static Duo uses Part A's fitted temperatures, so the
 baseline is Part A's result.
 
-**Running.** Logits only, no images and no forward passes. GPU strongly recommended (RTX 3080: roughly 30–40 min per
-setting; CPU works but is slow). The first ImageNet run downloads ≈5.2 GB of logits from Hugging Face (needs `HF_TOKEN`
+**Running.** Logits only, no images and no forward passes. GPU strongly recommended (RTX 3080: about 45 min for
+Caltech-256, 1 h for ImageNet with ImageNetV2, and a few minutes for the checks in step 6; CPU works but is slow). The first ImageNet run downloads ≈5.2 GB of logits from Hugging Face (needs `HF_TOKEN`
 or `huggingface-cli login` with read access to `dd2610-asymmetric-duos/DD2610`) and caches them as `.pt` files. Every Duo
 is saved to `results/<setting>/parts/` as it finishes, so an interrupted run resumes where it stopped (`FORCE = True`
 recomputes). Tables go to `results/<setting>/<test>/`, figures to `results/figures/`."""))
@@ -88,7 +89,7 @@ SUMMARY, CI = per_test('summary'), per_test('ci')
 PER_DUO = pd.concat([R[s]['per_duo'] for s in RUN]); ORACLE = pd.concat([R[s]['oracle'] for s in RUN])
 GROUPS = pd.concat([R[s]['groups'] for s in RUN]); LAM = pd.concat([R[s]['lam'].assign(setting=s) for s in RUN])"""))
 
-cells.append(md(r"""## 3 · Oracle headroom (Erik's bounds)
+cells.append(md(r"""## 3 · Oracle headroom
 Mean over Duos. They see the test labels, so nothing can reach them; they show how much room each kind of change has.
 * `acc_oracle_split`: an image counts as correct if *any* base share $a$ (51-point grid, static scale) predicts the true class.
   This bound is loose: it includes lucky flips no rule could learn.
@@ -115,8 +116,9 @@ for t in TESTS:
     display(SUMMARY[t][show].round(3))"""))
 
 cells.append(md("### Figure 1 · Change against the static Duo, mean over Duos with 95% CI\nLeft of the dashed line is better. "
-                "Dots are the authors' metric code; the bars are our vectorised bootstrap. They agree except for the authors' unregularised "
-                "recipe, whose saturated confidences (many exact ties, probabilities near 0) make AURC and NLL depend on tie order and clamping."))
+                "Dots are the authors' metric code; the bars are our vectorised bootstrap. Both cap the "
+                "NLL of a single image at 15.9, as scikit-learn's log_loss does. The authors' unregularised recipe gives many images a confidence of "
+                "exactly 1, so its AURC depends slightly on how those ties are ordered."))
 cells.append(code(r"""fig, axes = plt.subplots(1, 3, figsize=(15, 0.55 * len(FIG_METHODS) + 1.6), sharey=True)
 y = np.arange(len(FIG_METHODS))
 off = np.linspace(-0.22, 0.22, len(TESTS)) if len(TESTS) > 1 else [0]
@@ -180,13 +182,53 @@ axes[0, 0].set_ylabel('density')
 fig.suptitle(f'{SELECTED_DUO}, {METHOD_FIG3}', x=0.01, ha='left')
 fig.tight_layout(); fig.savefig(FIGS / f'learned_scale_{SELECTED_DUO}.png', dpi=200, bbox_inches='tight'); plt.show()"""))
 
-cells.append(md("## 6 · Regularisation chosen by cross-validation\nCount of Duos per λ. A method whose λ goes to the top of the grid has been pulled back to the static Duo: the validation data gave no reason to move."))
+cells.append(md(r"""## 6 · Two checks on the per-image scale
+`scale, summary, linear` is the simplest method that helps. These checks ask what its gain depends on. **They were designed
+after seeing the test results above**, so treat them as follow-up analysis.
+
+1. **Is the sidekick needed for the gain?** `base alone + per-image scale` gives the base model on its own the same kind of
+   head, $s(x) = \exp(h(x))/T$, with only its own 7 summary statistics as input (λ by the same CV). `base alone` uses one
+   temperature. If the base with a per-image scale matches the Duo with one, the gain doesn't come from pairing.
+2. **Is a *per-image* scale needed?** `static Duo, one retuned scale` multiplies all logits of all images by one constant,
+   chosen for the lowest AURC on validation. Unlike the heads it is tuned directly for AURC, which makes it a strong control;
+   its NLL and ECE suffer, since the constant is not chosen for calibration.
+
+First table: means over Duos (a base model counts once per Duo it is in). Second table: Δ = first − second, with
+paired-bootstrap 95% CIs; negative means that the first is better."""))
+cells.append(code(r"""CHECKS = {s: dd.run_checks(R[s], s, HF, CACHE, RESULTS / s, force=FORCE) for s in RUN}
+CHECK_MEANS = {t: v for s in RUN for t, v in CHECKS[s]['means'].items()}
+CHECK_COMP = {t: v for s in RUN for t, v in CHECKS[s]['comparisons'].items()}
+for t in TESTS:
+    print(LABEL[t]); display(CHECK_MEANS[t].round(3)); display(CHECK_COMP[t].round(4))
+print('Fitted on validation: base temperature and λ, and the retuned scale as a multiple of s0')
+display(pd.concat([CHECKS[s]['fitted'] for s in RUN]).round(3))"""))
+
+cells.append(md("### Figure 4 · AURC with and without the sidekick and the per-image scale\nMean over Duos, lower is better. The axes differ between test sets and don't start at 0."))
+cells.append(code(r"""KIND = {dd.BASE: '#257de0', dd.BASE_SCALE: '#257de0', dd.REF: '#f47230', dd.GLOBAL: '#f47230', dd.DUO_SCALE: '#f47230'}
+NAMES = [m.replace(dd.REF, 'static Duo') for m in dd.CHECK_ROWS]
+fig, axes = plt.subplots(1, len(TESTS), figsize=(4.4 * len(TESTS) + 1.5, 3.3), squeeze=False, sharey=True)
+for ax, t in zip(axes[0], TESTS):
+    v = CHECK_MEANS[t].aurc.loc[dd.CHECK_ROWS]
+    pad = 0.28 * (v.max() - v.min())
+    for i, (m, x) in enumerate(v.items()):
+        ax.plot(x, i, 'o', ms=8, color=KIND[m]); ax.annotate(f'{x:.3f}', (x, i), xytext=(8, 0), textcoords='offset points', va='center', fontsize=9, color='#191919')
+    ax.set_xlim(v.min() - pad / 2, v.max() + pad); ax.set_ylim(len(v) - 0.5, -0.5)
+    ax.set_title(LABEL[t], loc='left', fontsize=10); ax.set_xlabel('AURC (%)'); ax.grid(axis='x', color='#e5e5e5', lw=0.8); ax.set_axisbelow(True)
+    for sp in ('top', 'right'): ax.spines[sp].set_visible(False)
+axes[0, 0].set_yticks(range(len(NAMES)), NAMES)
+from matplotlib.lines import Line2D
+fig.legend(handles=[Line2D([], [], marker='o', ls='', ms=8, color=c, label=l) for c, l in [('#257de0', 'base model alone'), ('#f47230', 'Duo')]],
+           loc='upper right', ncol=2, frameon=False, fontsize=9)
+fig.suptitle('Is the sidekick, or a per-image scale, needed for the gain?', x=0.01, ha='left')
+fig.tight_layout(rect=(0, 0, 1, 0.97)); fig.savefig(FIGS / 'checks_aurc.png', dpi=200, bbox_inches='tight'); plt.show()"""))
+
+cells.append(md("## 7 · Regularisation chosen by cross-validation\nCount of Duos per λ. A method whose λ goes to the top of the grid has been pulled back to the static Duo: the validation data gave no reason to move."))
 cells.append(code(r"""for s in RUN:
     print(s); display(LAM[LAM.setting == s].groupby('method').lam.value_counts().unstack(fill_value=0))"""))
 
-cells.append(md("""## 7 · Per-Duo tables
+cells.append(md("""## 8 · Per-Duo tables
 Full per-Duo metrics are in `results/<setting>/<test>/per_duo.csv` (bootstrap CIs in `per_duo_bootstrap_ci.csv`, oracles in
-`oracle.csv`, agreement groups in `groups.csv`). AURC per Duo:"""))
+`oracle.csv`, agreement groups in `groups.csv`, the checks in `checks_*.csv`). AURC per Duo:"""))
 cells.append(code(r"""for t in TESTS:
     p = PER_DUO[PER_DUO.test == t]
     print(LABEL[t]); display(p.pivot(index='duo', columns='method', values='aurc')[list(dict.fromkeys(p.method))].round(3))"""))
