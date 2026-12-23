@@ -209,7 +209,7 @@ Mean change against the static Duo; AURC and ECE in percentage points, 95% CI in
 | Split from summary statistics, ΔAURC | −0.002 [−0.005, 0.000] | −0.037 [−0.047, −0.027] | −0.086 [−0.116, −0.057] |
 | **Scale from summary statistics, ΔAURC** | −0.017 [−0.039, −0.001] | **−0.320 [−0.362, −0.277]** | **−0.610 [−0.730, −0.489]** |
 | Both, ΔAURC | −0.019 [−0.043, −0.000] | −0.318 [−0.355, −0.280] | −0.619 [−0.739, −0.501] |
-| Scale, ΔECE | −0.09 [−0.21, +0.03] | −0.14 [−0.22, −0.10] | +0.55 [+0.42, +0.59] |
+| Scale, ΔECE | −0.09 [−0.21, +0.03] | −0.14 [−0.22, −0.10] | +0.55 [+0.41, +0.59] |
 
 * **There is room to improve, but no method can reach the bounds.** With the best split for every image, accuracy would rise by
   1.6, 3.0 and 4.3 points (Caltech-256, ImageNet, ImageNetV2). With perfectly ranked confidences, AURC would fall to 0.15%,

@@ -1,0 +1,10 @@
+test,method,change,lo,hi,better
+imagenet,"split, summary, linear",-0.9957,-1.2706,-0.7347,9
+imagenet,"scale, summary, linear",-8.6445,-9.6568,-7.595,12
+imagenet,"both, summary, linear",-8.6027,-9.5105,-7.6441,12
+imagenet_v2,"split, summary, linear",-1.0289,-1.3784,-0.688,12
+imagenet_v2,"scale, summary, linear",-7.2979,-8.6044,-5.9731,12
+imagenet_v2,"both, summary, linear",-7.3995,-8.6604,-6.1102,12
+caltech256,"split, summary, linear",-0.4305,-0.8272,0.0016,7
+caltech256,"scale, summary, linear",-3.1856,-5.9849,-0.2582,8
+caltech256,"both, summary, linear",-3.4806,-6.7255,-0.0642,7
