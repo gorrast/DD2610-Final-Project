@@ -22,7 +22,7 @@ Run all commands below from this folder (`partB/`).
 |---|---|
 | `duos/` | All logic: data and splits, models, FLOPs, LP-FT training, inference, fits, Duo methods, metrics, analysis, figures |
 | `tests/` | Unit tests (`pytest`); notebook smoke tests are marked `slow` |
-| `notebooks/local_rtx3080/` | `01_lpft`, `02_inference`, `03_analysis`: the notebooks that produced our results, with the outputs of their last run. All eight models were trained on the RTX 3080 |
+| `notebooks/local_rtx3080/` | `01_lpft`, `02_inference`, `03_analysis`: the notebooks that produced our results, with the outputs of their last run (local paths replaced with `<repo>`). All eight models were trained on the RTX 3080 |
 | `splits/` | Committed splits: ImageNet calibration list, Caltech 256 train/val/test |
 | `configs/` | Committed decisions measured on the local GPU: batch plan, G9 checkpoint choice |
 | `results/` | Committed outputs: setup checks, LP-FT search tables, fits, metrics, bootstrap, sensitivity, figures |
