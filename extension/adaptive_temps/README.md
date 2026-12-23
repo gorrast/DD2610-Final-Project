@@ -100,12 +100,25 @@ s(x) = s_0 \exp\left(h(x)\right)
 a(x) = \mathrm{sigmoid}\left(\mathrm{logit}(a_0) + g(x)\right)
 ```
 
-**Both**: each model's weight gets its own correction, which can change scale and split together. This is the same as giving
-each model its own per-image temperature.
+**Both**: scale and split are adapted together. Here we don't correct $s(x)$ and $a(x)$, but go back to the two weights $w_L$
+and $w_S$ and give each its own correction. This is the most direct way to give each model its own per-image temperature.
 
 ```math
 w_L(x) = w_L \exp\left(d_L(x)\right), \qquad w_S(x) = w_S \exp\left(d_S(x)\right)
 ```
+
+The Duo is then $z(x) = w_L(x)\, z_L + w_S(x)\, z_S$. This is the same $z(x)$ as above, because every pair of weights
+corresponds to one scale and one split:
+
+```math
+s(x) = w_L(x) + w_S(x), \qquad a(x) = \frac{w_L(x)}{w_L(x) + w_S(x)}
+```
+
+For example, if both weights double, the scale doubles and the split stays the same. If only $w_L(x)$ grows, the split moves
+towards the base and the scale grows too.
+
+Correcting $s(x)$ and $a(x)$ together with the two formulas above would also have worked. It is not exactly the same model
+once trained, and we have not tested it.
 
 The corrections $h$, $g$, $d_L$ and $d_S$ are each one number per image, calculated by a small trained function (next section).
 We chose these formulas for two reasons:
