@@ -1,0 +1,85 @@
+{
+  "model": "vit_b16_clip",
+  "weights": "vit_base_patch16_clip_224.laion2b_ft_in1k",
+  "lp": {
+    "lr": 0.0014,
+    "epoch": 8,
+    "val_acc": 0.9363972990633849,
+    "val_nll": 0.246066513388016
+  },
+  "ft": {
+    "lr": 1.03e-05,
+    "epoch": 13,
+    "val_acc": 0.9492485297320845,
+    "val_nll": 0.19409831950564466,
+    "checkpoint": "ft/lr_1.03e-05/best.pt"
+  },
+  "label": "ViT-B/16 CLIP",
+  "batch": 128,
+  "micro_batch": 64,
+  "accumulation": 2,
+  "precision": "bf16",
+  "autocast_dtype": "torch.bfloat16",
+  "grad_scaler": false,
+  "precision_note": null,
+  "channels_last": false,
+  "grad_checkpointing": false,
+  "lp_grid": [
+    0.0014,
+    0.0018,
+    0.0025,
+    0.0034
+  ],
+  "ft_grid": [
+    1.18e-06,
+    3.21e-06,
+    1.03e-05,
+    2.96e-05,
+    0.000111,
+    0.000259
+  ],
+  "lp_epochs": 8,
+  "ft_epochs": 16,
+  "ft_warmup_epochs": 2,
+  "weight_decay": 1e-06,
+  "seed": 0,
+  "train_images": 21425,
+  "val_images": 4591,
+  "steps_per_epoch": 167,
+  "smoke": false,
+  "trial_status": {
+    "lp 0.0014": "finished",
+    "lp 0.0018": "finished",
+    "lp 0.0025": "finished",
+    "lp 0.0034": "finished",
+    "ft 1.18e-06": "finished",
+    "ft 3.21e-06": "finished",
+    "ft 1.03e-05": "finished",
+    "ft 2.96e-05": "finished",
+    "ft 0.000111": "finished",
+    "ft 0.000259": "finished"
+  },
+  "hours_this_call": 2.224,
+  "metadata": {
+    "created_utc": "2026-12-04T19:23:49+00:00",
+    "environment": "local",
+    "git_commit": "4ef7e49da66180dc1083233bc938362ac9fc81a5",
+    "versions": {
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "torch": "2.14.1+cu130",
+      "cuda_runtime": "13.0",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "cudnn": 92400,
+      "torchvision": "0.29.1+cu130",
+      "timm": "1.0.31",
+      "numpy": "2.5.4",
+      "sklearn": "1.9.1",
+      "scipy": "1.18.1",
+      "fvcore": "0.1.5.post20221221"
+    },
+    "gpu": [
+      "NVIDIA GeForce RTX 3080"
+    ]
+  }
+}

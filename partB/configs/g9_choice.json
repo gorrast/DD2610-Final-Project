@@ -1,0 +1,56 @@
+{
+  "chosen": "vit_base_patch16_clip_224.laion2b_ft_in1k",
+  "runner_up": "vit_base_patch16_clip_224.laion2b_ft_in12k_in1k",
+  "target_acc_percent": 86.2,
+  "rule": "LAION-2B CLIP ViT-B/16 timm classifiers with a 1000-class head; the one whose ImageNet accuracy is closest to the paper's App. G base line [USER 2026-12-02]",
+  "measured_on": "ImageNet calibration split (2500 images) at 224 x 224 [GAP G9, G12]",
+  "candidates": [
+    {
+      "tag": "vit_base_patch16_clip_224.laion2b_ft_in1k",
+      "acc_224": 85.2,
+      "acc_native": 85.2,
+      "native_resolution": 224,
+      "rank": 1
+    },
+    {
+      "tag": "vit_base_patch16_clip_224.laion2b_ft_in12k_in1k",
+      "acc_224": 85.16,
+      "acc_native": 85.16,
+      "native_resolution": 224,
+      "rank": 2
+    },
+    {
+      "tag": "vit_base_patch16_clip_384.laion2b_ft_in12k_in1k",
+      "acc_224": 83.76,
+      "acc_native": 85.88,
+      "native_resolution": 384,
+      "rank": 3
+    },
+    {
+      "tag": "vit_base_patch16_clip_384.laion2b_ft_in1k",
+      "acc_224": 82.8,
+      "acc_native": 85.6,
+      "native_resolution": 384,
+      "rank": 4
+    }
+  ],
+  "metadata": {
+    "created_utc": "2026-12-02T11:50:45+00:00",
+    "environment": "local",
+    "git_commit": "84a596b4c177865c03e0ef34bb9f0144e9bfc7b3-dirty",
+    "versions": {
+      "python": "3.13.5",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "torch": "2.14.1+cu130",
+      "cuda_runtime": "13.0",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "cudnn": 92400,
+      "torchvision": "0.29.1+cu130",
+      "timm": "1.0.31",
+      "numpy": "2.5.4",
+      "sklearn": "1.9.1",
+      "scipy": "1.18.1",
+      "fvcore": "0.1.5.post20221221"
+    }
+  }
+}
