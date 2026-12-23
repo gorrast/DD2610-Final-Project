@@ -1,0 +1,92 @@
+{
+  "convnext_base": {
+    "batch": 128,
+    "micro_batch": 32,
+    "precision": "bf16",
+    "channels_last": true,
+    "grad_checkpointing": false,
+    "peak_mib": 5529.8,
+    "seconds_per_step": 0.4887,
+    "rule": "batch fixed by the group [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "vit_b16_clip": {
+    "batch": 128,
+    "micro_batch": 64,
+    "precision": "bf16",
+    "channels_last": false,
+    "grad_checkpointing": false,
+    "peak_mib": 5792.2,
+    "seconds_per_step": 0.3937,
+    "rule": "batch fixed by the group [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "resnet10t": {
+    "batch": 128,
+    "micro_batch": 128,
+    "precision": "fp32",
+    "channels_last": false,
+    "grad_checkpointing": false,
+    "peak_mib": 4383.0,
+    "seconds_per_step": 0.0803,
+    "rule": "batch fixed by the group [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "resnet18": {
+    "batch": 128,
+    "micro_batch": 128,
+    "precision": "fp32",
+    "channels_last": false,
+    "grad_checkpointing": false,
+    "peak_mib": 2992.0,
+    "seconds_per_step": 0.0977,
+    "rule": "batch fixed by the group [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "resnet50": {
+    "batch": 32,
+    "micro_batch": 32,
+    "precision": "fp32",
+    "channels_last": false,
+    "grad_checkpointing": false,
+    "peak_mib": 5126.8,
+    "seconds_per_step": 0.0787,
+    "rule": "batch 128 if a full fp32 FT step fits, otherwise 32 [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "resnet101": {
+    "batch": 32,
+    "micro_batch": 32,
+    "precision": "fp32",
+    "channels_last": false,
+    "grad_checkpointing": false,
+    "peak_mib": 4452.0,
+    "seconds_per_step": 0.1315,
+    "rule": "batch 128 if a full fp32 FT step fits, otherwise 32 [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "resnet152": {
+    "batch": 32,
+    "micro_batch": 32,
+    "precision": "fp32",
+    "channels_last": false,
+    "grad_checkpointing": false,
+    "peak_mib": 6194.2,
+    "seconds_per_step": 0.1888,
+    "rule": "batch fixed by the group [USER 2026-12-02]",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "resnet200d": {
+    "batch": 32,
+    "micro_batch": 32,
+    "precision": "fp32",
+    "channels_last": false,
+    "grad_checkpointing": true,
+    "peak_mib": 7934.9,
+    "seconds_per_step": 0.3421,
+    "rule": "batch fixed by the group [USER 2026-12-02]",
+    "deviation": "[DEV] activation checkpointing: a full fp32 step at the group's batch does not fit otherwise; BatchNorm running statistics are updated once per step as without checkpointing",
+    "measured_on": "NVIDIA GeForce RTX 3080"
+  },
+  "_note": "Measured by `python -m duos memfit` on the local GPU; reused unchanged in every environment [USER 2026-12-02]."
+}

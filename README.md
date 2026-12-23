@@ -1,98 +1,148 @@
-# DD2610 Final Project · Asymmetric Duos
+# Asymmetric Duos: a reproduction and an extension
 
-## Introduction
+Project in DD2610. We reproduce [*Asymmetric Duos: Sidekicks Improve Uncertainty*](assets/asymmetric-duos-paper.pdf) (Zhou, Shelhamer and Pleiss, NeurIPS 2025) twice, and then extend it.
 
-An image classifier can have high accuracy and still be confidently wrong on individual images. We study whether a smaller classifier can help a larger model recognize its errors at a modest inference cost. We will reproduce the paper’s core experiments with the released implementation in Part A, then use a hosted LLM to reconstruct the method from the paper alone in Part B. Part B will also test whether changing the two models’ weights for each image improves uncertainty estimates.
+**The idea of the paper:** an image classifier can be confidently wrong. The paper pairs a large *base* model with a much smaller *sidekick* and averages their outputs, with two weights fitted on validation data. This *Duo* should know better when it is wrong, for a small extra cost.
 
-This overview describes the research plan. Each implementation branch will have its own README with run instructions, findings, and deviations from the paper.
+| Part | Question | How |
+|---|---|---|
+| [**Part A**](partA/README.md) | Do the results hold when we run the authors' code? | The authors' released code, with our own fine-tuned models |
+| [**Part B**](partB/README.md) | Is the paper enough to reproduce the method? | An LLM wrote all code from the paper alone, without seeing the authors' code |
+| [**Extension**](extension/adaptive_temps/README.md) | Does it help to adapt the Duo to each image? | "Dynamic Duos", a direction the authors suggest, built on the outputs of Part A |
 
-## Paper background
+## Results
 
-In [*Asymmetric Duos: Sidekicks Improve Uncertainty*](assets/asymmetric-duos-paper.pdf), Tim G. Zhou, Evan Shelhamer, and Geoff Pleiss pair a large image classifier with a cheaper classifier called a *sidekick*. Both models score the same image. The authors minimize validation negative log-likelihood to fit two weights that combine the logits into a class prediction and a confidence estimate. These weights are fixed across images in the paper’s method.
+### Parts A and B: the uncertainty claims hold, the accuracy claims only partly
 
-An ensemble of similarly sized classifiers adds roughly one model’s inference cost per extra member. The paper reports that cheaper sidekicks often improve accuracy, help distinguish correct predictions from errors, and let a classifier abstain more effectively. The authors observe improvements with about 10–20% extra FLOPs in many settings. We target the comparisons in Figures 3–6. The reference implementation is in the [authors’ GitHub repository](https://github.com/timgzhou/asymmetric-duos).
+The table shows how much a Duo changes each measure compared with its base model alone: the mean change, and how many Duos improve. It only includes Duos whose sidekick costs at least 10% of the base's compute, because that is where the paper claims consistent accuracy gains.
 
-## Our replication method
+| Test set | Measure | Paper | Part A | Part B |
+|---|---|---|---|---|
+| **Caltech-256** | Accuracy ↑ | +0.36 (35 of 36) | +0.39 (10 of 10) | +0.33 (7 of 10) |
+| | AUROC ↑ | +0.35 (31 of 36) | +0.00 (4 of 10) | +0.28 (7 of 10) |
+| | AURC ↓ | (36 of 36) † | −0.05 (10 of 10) | −0.06 (10 of 10) |
+| | SAC@98 ↑ | +1.00 (36 of 36) | +0.70 (10 of 10) | +0.51 (8 of 10) |
+| **ImageNet** | Accuracy ↑ | +0.20 (32 of 36) | **+0.01 (4 of 10)** | **+0.05 (4 of 10)** |
+| | AUROC ↑ | +0.93 (36 of 36) | +1.07 (10 of 10) | +1.21 (10 of 10) |
+| | AURC ↓ | −0.39 (36 of 36) | −0.54 (10 of 10) | −0.57 (10 of 10) |
+| | SAC@98 ↑ | +14.71 (36 of 36) | +16.53 (10 of 10) | +21.71 (10 of 10) |
+| **ImageNetV2** | Accuracy ↑ | +0.40 (30 of 36) | **+0.08 (6 of 10)** | **+0.13 (5 of 10)** |
+| | AUROC ↑ | +0.94 (34 of 36) | +1.33 (10 of 10) | +1.41 (10 of 10) |
+| | AURC ↓ | −0.89 (36 of 36) | −1.30 (10 of 10) | −1.38 (10 of 10) |
+| | SAC@98 ↑ | +0.58 (34 of 36) | +15.33 (10 of 10) | +15.79 (10 of 10) |
 
-![The authors’ experiment pipeline above our narrower replication plan. The FLOP chart aligns six ResNet sidekicks on one scale and uses bars of different lengths for the two base models.](assets/asymmetric-duos-replication.png)
+*All changes are in percentage points, averaged over the same two base models. The paper gives these results only as plots, so we measured its values in Figures 11 and 14 of the PDF. The method gives the same values as the few exact numbers in the authors' notebooks.*
 
-*The upper pipeline maps the authors’ core experiments and supporting studies. The lower pipeline shows our replication scope. The FLOP values are planning estimates.*
+*† The axis labels in this plot are too rounded to give an exact change.*
 
-### Dataset choices
+* **Uncertainty reproduces:** on ImageNet and ImageNetV2, every Duo here improves AUROC, AURC and SAC@98, by at least as much as in the paper on average. On Caltech-256, AURC improves for every Duo, but AUROC is mixed.
+* **Accuracy reproduces only on Caltech-256.** On ImageNet and ImageNetV2 the paper sees small but consistent gains, and we see almost none. Our sidekicks are all ResNets, while the paper uses many model families, which may explain the difference.
+* **SAC@98 on ImageNetV2 differs most.** The base models start at almost 0 there, and we get much larger gains than the paper. We did not investigate why.
+* **Parts A and B agree** although they share no code. So the paper describes its method well enough to rebuild it, apart from [some details we had to choose ourselves](partB/docs/paper-gaps.md).
 
-We retain the three questions the original benchmarks were chosen to address. Caltech-256 tests transfer to a new classification task, and ImageNetV2 tests distribution shift using the ImageNet-1K classifiers. This lets us omit iWildCam and iWildCam-OOD and avoid a second transfer training sweep. Our conclusions will cover object classification and the ImageNet-to-ImageNetV2 shift. The camera-location shift and class imbalance in iWildCam are outside that scope.
+The base models alone show how close our starting point is to the paper's:
 
-| Benchmark | What it tests | Planned protocol |
-| --- | --- | --- |
-| **ImageNet-1K** | Large-scale image classification | Use pretrained classifiers. Split the 50,000 official validation images into 2,500 for calibration and 47,500 for testing. |
-| **ImageNetV2** | Whether improvements carry over under distribution shift | Use the same ImageNet-1K checkpoints and calibration weights. Evaluate MatchedFrequency, our chosen variant because the paper does not name one. |
-| **Caltech-256** | Transfer to a new task | Use a 70/15/15 train/validation/test split. Train the classifier head for 8 epochs, then fine-tune the full model for 16 epochs, following Appendix A. |
+| Base model alone | | Accuracy (%) ↑<br/>Paper / A / B | AURC (%) ↓<br/>Paper / A / B |
+|---|---|---|---|
+| **ConvNeXt-Base** | Caltech-256 | 93.55 / 93.18 / 92.31 | 0.65 / 0.68 / 0.79 |
+| | ImageNet | 84.08 / 84.08 / 84.09 | 4.67 / 4.68 / 4.73 |
+| | ImageNetV2 | 73.59 / 73.59 / 73.58 | 10.72 / 10.72 / 10.75 |
+| **CLIP ViT-B/16** | Caltech-256 | 95.40 / 95.67 / 94.88 | – / 0.51 / 0.40 |
+| | ImageNet | 86.22 / 86.20 / 85.51 | 3.76 / 3.76 / 3.86 |
+| | ImageNetV2 | 76.36 / 76.37 / 75.72 | 8.49 / 8.49 / 8.68 |
 
-We will time a Caltech-256 subset in Colab before committing GPU time to the full sweep. If the full run exceeds our budget, we will fix a shared reduced protocol before evaluating the test sets and document the change.
+On ImageNet and ImageNetV2, Part A uses the same pretrained models as the paper and gets the same values. On Caltech-256 we fine-tuned the models ourselves, with a smaller search. Part B chose another version of the CLIP ViT-B/16.
 
-### Base models and sidekicks
+![AURC of the base models and the Duos, in Part A and in the paper](partA/comparison/compare_AURC.png)
 
-We keep two of the paper’s four base models. **ConvNeXt-Base** is a convolutional model pretrained on ImageNet-1K. **CLIP ViT-B/16** is a transformer pretrained on a much larger image–text collection and adapted for ImageNet classification. This gives us one convolutional and one attention-based model, and two pretraining scales. SwinV2-Base would add another ImageNet-pretrained base, and EfficientNetV2-L would add another convolutional model at an intermediate pretraining scale. Omitting them reduces the number of fine-tuning runs. Our two bases let us check whether the trend appears in both settings, with architecture and pretraining varying together.
+More: [all four measures next to the paper's figures](partA/comparison/compare_all.png) and [Part B's claim-by-claim review](partB/docs/results-review.md).
 
-The ConvNeXt model uses TorchVision’s `IMAGENET1K_V1` weights. For CLIP, `timm` supplies the checkpoint `vit_base_patch16_clip_224.laion2b_ft_in12k_in1k`. A checkpoint is a saved set of model weights. This one starts from OpenCLIP pretraining on **LAION-2B** image–text pairs, followed by fine-tuning on **ImageNet-12K** and then **ImageNet-1K**. It has a trained ImageNet classifier head. The authors’ released `plot_2_duos.ipynb` names this exact checkpoint for their ViT-B figures. That identifies the pretrained model we will load. We will record our package version and weight file with the run. [timm model card](https://huggingface.co/timm/vit_base_patch16_clip_224.laion2b_ft_in12k_in1k)
+### Extension: adapt how sure the Duo is, not which model it trusts
 
-We pair each base with **ResNet-10T, ResNet-18, ResNet-50, ResNet-101, ResNet-152, and ResNet-200D**. Six models give us distinct budgets from under 10% to near the base’s compute, with several intermediate points. Adding ResNet-34, for example, would provide little extra coverage near ResNet-50. Staying within the ResNet family makes the sweep easier to interpret while limiting the number of Caltech-256 fine-tunes. We will report the results as a ResNet sweep because the full paper tests many sidekick families. The four standard variants use TorchVision. The endpoints use `resnet10t.c3_in1k` and `resnet200d.ra2_in1k` from `timm`.
+The two weights of a Duo can be written as a *split* (which model to trust) and a *scale* (how sure to be). We let a small function set them for each image.
 
-### Comparisons and compute
+**Accuracy does not improve, and NLL and ECE hardly change.** A new scale can never change the predicted class. A new split can, but it adds at most 0.04 percentage points of accuracy. **What improves is the ranking:** with a per-image scale, the Duo is better at telling which of its predictions to trust. The table compares the paper's fixed (*static*) Duo with that version, averaged over our 12 Duos:
 
-We compare the temperature-scaled base, an equal-weight Duo, the learned-weight Duo, and UQ-only. Comparing the two weighting schemes tests whether learning the weights helps. UQ-only tests whether the Duo improves confidence estimates when the predicted class stays fixed. We report accuracy, AUROC, AURC, and SAC@98 against FLOP balance. Appendix G Figures 11 and 14 provide Caltech-256 references for the two chosen bases. The paper’s model soups, deep ensembles, Bayesian baselines, and supporting analyses give context for the core figures.
+| Static Duo → per-image scale | Caltech-256 | ImageNet | ImageNetV2 |
+|---|---|---|---|
+| Accuracy (%) ↑ | 94.77 → 94.77 | 85.13 → 85.13 | 75.03 → 75.03 |
+| NLL ↓ | 0.211 → 0.210 | 0.573 → 0.565 | 1.070 → 1.059 |
+| ECE (%) ↓ | 0.99 → 0.90 | 2.65 → 2.51 | 6.80 → 7.35 |
+| **AURC (%) ↓** | 0.54 → 0.52 | **3.70 → 3.38** | **8.36 → 7.75** |
+| **AUROC (%) ↑** | 93.97 → 94.10 | **86.95 → 87.83** | **84.65 → 85.71** |
+| **SAC@98 (%) ↑** | 92.68 → 92.78 | **50.76 → 55.39** | **13.93 → 28.82** |
 
-The paper describes FLOPs per forward pass in §3.2 and in Figure 2. The released evaluator reads precomputed GFLOP values from model and pair metadata. The paper and public code do not identify the counter used to produce those values. We will use [`fvcore.nn.FlopCountAnalysis`](https://github.com/facebookresearch/fvcore/blob/main/docs/flop_count.md) for one 224 × 224 image in evaluation mode. It counts a multiply-add as one operation. For counting, we will disable fused attention in `timm` so the ViT’s attention matrix multiplications are visible to the tracer. We will record the counter version, input shape, and any unsupported operators with the results.
+![Change in AURC when the split, the scale or both are set for each image](extension/presentation/figures/2_extension_result.png)
 
-## Terminology
+* **AURC falls by about 9% on ImageNet and 7% on ImageNetV2**, for all 12 Duos. On Caltech-256 the gain is small and uncertain. A per-image split hardly helps.
+* **The AURC gain does not need the sidekick:** on ImageNet and ImageNetV2, the base alone with a per-image scale does equally well. The sidekick still gives better probabilities (lower NLL).
+* **Calibration gets worse under distribution shift:** on ImageNetV2, ECE rises by about 0.5 percentage points.
 
-| Term | Meaning in this study |
-| --- | --- |
-| **Logits** | The raw class scores produced before softmax. The Duo combines these scores before choosing a class and computing its confidence. |
-| **Linear probing (LP) and fine-tuning (FT)** | Train only the classifier head with the pretrained backbone frozen, then unfreeze and train the entire model on the new task. |
-| **Temperature scaling** | Rescaling logits with a positive temperature fitted on validation data. For one classifier this changes probabilities while preserving the predicted class. The Duo fits two coefficients to control how much each model contributes. |
-| **Softmax confidence and uncertainty** | Confidence is the softmax probability assigned to the class the method predicts. The paper’s main uncertainty score is one minus that confidence. |
-| **UQ-only** | Keeps the base model’s predicted class and uses the Duo’s probability for that class as confidence. |
-| **FLOP balance** | Sidekick inference FLOPs divided by base inference FLOPs, expressed as a percentage. The base alone is 0%. A 100% balance adds a second model of equal compute and doubles total model FLOPs. |
-| **Accuracy ↑** | The fraction of images whose highest-scoring class matches the ground truth. |
-| **AUROC ↑** | Area under the ROC curve. Here it measures how well confidence ranks correct predictions above errors. For a randomly chosen correct prediction and error, it is the probability the correct one ranks higher, with ties counted as half. A value of 0.5 indicates chance ranking and 1 is perfect. |
-| **Coverage and risk** | Sort images from most to least confident. Coverage is the fraction on which the model still predicts. Risk is the error rate on those retained images. |
-| **AURC ↓** | Area under the risk–coverage curve, computed by averaging risk as progressively more predictions are kept. Lower is better. |
-| **SAC@98 ↑** | Coverage at 98% accuracy. Rank the test images from most to least confident. Keep the largest group from the top that achieves at least 98% accuracy and abstain on the rest. If that group contains 600 of 1,000 images, SAC@98 is 60%. |
-| **Negative log-likelihood (NLL) ↓** | The average negative log of the probability assigned to the true class. It is the objective used to fit the Duo weights and a diagnostic for the extension. |
+## What we tested
 
-## Part A · Reproduction with the authors’ code
+| | |
+|---|---|
+| **Base models** | ConvNeXt-Base, CLIP ViT-B/16 |
+| **Sidekicks** | ResNet-10t, -18, -50, -101, -152 and -200d: from 6% to 100% of the base's compute |
+| **Caltech-256** | Transfer to a new task: we fine-tuned all eight models |
+| **ImageNet** | Pretrained models: 2,500 validation images to fit the weights, 47,500 to test |
+| **ImageNetV2** | Distribution shift: the ImageNet models and weights, without refitting |
 
-On `partA`, we will reconstruct the splits, preprocessing, training, calibration, and evaluation as far as the paper and code specify them. The released split code uses seed 42 for ImageNet-1K and Caltech-256. The seed recreates the splits when the dataset version, sample order, and split procedure match. We will record those settings and check that both classifiers’ output indices match the dataset labels before combining their scores. Where settings are missing, including the public release’s omitted configuration files, we will record our choices and distinguish them from settings we can verify.
+This is a subset of the paper, which also uses iWildCam, two more bases and many more sidekicks. The parts differ in two ways: Part B chose another version of the CLIP ViT-B/16 (`laion2b_ft_in1k`, Part A uses `laion2b_ft_in12k_in1k`), and each part has its own Caltech-256 split and fine-tuning runs. Compare each Duo with its own base, not the parts with each other.
 
-We will keep the released evaluator’s behavior visible in the results. For example, it reuses the UQ-only confidence for the full weighted Duo, while §3.1 specifies that the full Duo scores confidence on its own predicted class. We will document this discrepancy and label any results computed with the paper’s definition. Part A covers the original fixed-weight method and the comparisons above. The dynamic extension is reserved for Part B.
+## Which notebook trained which models
 
-## Part B · Paper-only reproduction with a hosted LLM
+Only Caltech-256 needs training. Each part trained its own eight models:
 
-On `partB-LLM`, a hosted LLM will reimplement the original method using the paper and appendix as its only methodological sources. We will give it the PDF and the chosen experimental scope in a fresh session. While it writes and revises the implementation, **the LLM may not browse the internet or consult the authors’ source code**.
+| Part | Notebook | Models | Hardware |
+|---|---|---|---|
+| A | [`local_3080.ipynb`](partA/training/local_3080.ipynb) | ConvNeXt-Base, CLIP ViT-B/16, ResNet-18, ResNet-152 | RTX 3080 |
+| A | [`kaggle_resnet10t_resnet200d.ipynb`](partA/training/kaggle_resnet10t_resnet200d.ipynb) | ResNet-10t, ResNet-200d | Kaggle, T4 ×2 |
+| A | [`kaggle_resnet50_resnet101.ipynb`](partA/training/kaggle_resnet50_resnet101.ipynb) | ResNet-50, ResNet-101 | Kaggle, T4 ×2 |
+| B | [`01_lpft.ipynb`](partB/notebooks/local_rtx3080/01_lpft.ipynb) | All eight | RTX 3080 |
 
-1. **Restrict the model’s tools and inputs.** Turn off web browsing, search, GitHub and other connectors, external retrieval, and network-enabled execution tools. Keep the session separate from the repository and previous project chats. Give it no access to the authors’ code, Part A files or results, or this README.
-2. **Keep uncertainty visible.** Instruct the LLM to identify unspecified details and record its assumptions. The team will avoid consulting the reference source or web while developing the independent implementation. Datasets, framework packages, and public pretrained weights can be prepared separately for running the code.
-3. **Freeze the reproduction.** Log the hosted model, tool settings, prompts, assumptions, human edits, split settings, and results. Freeze the paper-only implementation and its static baseline before sharing Part A results or beginning the extension.
+These notebooks produced the results:
 
-### Part B extension · Dynamic temperature weights
+| Part | Notebook |
+|---|---|
+| A | [`kaggle_duo_evaluation.ipynb`](partA/kaggle_duo_evaluation.ipynb) |
+| B | [`02_inference.ipynb`](partB/notebooks/local_rtx3080/02_inference.ipynb), then [`03_analysis.ipynb`](partB/notebooks/local_rtx3080/03_analysis.ipynb) |
+| Extension | [`run_dynamic_duos.ipynb`](extension/adaptive_temps/run_dynamic_duos.ipynb) |
 
-**Can changing the two models’ weights per image improve the ranking of unreliable predictions?** After freezing the independent reproduction, we will test a small gate that uses the two models’ confidence margins and whether they agree. It learns from cached validation logits and uses the same base and sidekick checkpoints as the static Duo.
+## Repository
 
-Let $z_L(x)$ and $z_S(x)$ be the base and sidekick logits, $s$ the sum of the fitted positive static weights, and $a_0$ the base’s share of that sum. The feature vector $\phi(x)$ contains the gap between each model’s top two predicted probabilities and an indicator of whether their predicted classes agree.
+```
+assets/                   the paper and an overview image
+partA/
+  original_code/          the authors' released code, unchanged
+  training/               the notebooks that trained Part A's models
+  comparison/             our figures next to the paper's
+  duo-evaluation-rerun/   a second run of the Duo evaluation, as a check
+partB/
+  duos/, tests/           the code the LLM wrote, and its tests
+  notebooks/, results/    the notebooks we ran, and their results
+  docs/                   isolation rules, prompts, sources and reports
+extension/
+  adaptive_temps/         code, notebook, results and explanation of the method
+  presentation/           figures for the presentation
+```
 
-$$
-a(x)=\sigma\!\left(\operatorname{logit}(a_0)+\beta^\top\phi(x)\right),
-\qquad
-z_{\mathrm{dyn}}(x)=s\left[a(x)z_L(x)+(1-a(x))z_S(x)\right].
-$$
+**Running the code:** each part has its own instructions and packages, see the README in its folder.
 
-With $\beta=0$, the gate recovers the static Duo. Holding $s$ fixed lets us test how reallocating weight between models affects the predictions. We will fit with regularized validation NLL and compare the static and dynamic Duos on the same held-out examples. AURC is our primary extension metric. We will also report the other core metrics, NLL, and gate overhead. To see what the agreement feature adds, we will test the gate using confidence alone. ImageNetV2 uses the gate fitted on ImageNet-1K.
+**Models and outputs** are too large for GitHub. They are on Hugging Face in [`dd2610-asymmetric-duos/DD2610`](https://huggingface.co/datasets/dd2610-asymmetric-duos/DD2610), where you need to request access. `partA/` and `partB/` there hold the trained models, the logits and the evaluation, and `extension/` holds the raw results of the extension.
 
-## Repository guide
+**Other branches** keep the work as it was done. `partB-LLM` is the isolated setup the LLM worked in. Nothing on `main` needs the other branches to run.
 
-| Branch | Contents |
-| --- | --- |
-| `main` | This research overview and the assets it references. |
-| `partA` | The authors’ released code and our work to replicate the original experiments. |
-| `partB-LLM` | The independent paper-only reproduction, its isolation record, and the dynamic-weight extension. |
+## Terms
+
+| Term | Meaning |
+|---|---|
+| **Logits** | The raw scores a model gives each class, before they become probabilities |
+| **Temperature** | A number that the logits are divided by, which makes the model more or less confident |
+| **AUROC** ↑ | How well the confidence separates correct predictions from errors: 50% is chance, 100% is perfect |
+| **AURC** ↓ | Area under the risk–coverage curve: the error rate on the most confident images, averaged over how many images are kept |
+| **SAC@98** ↑ | Coverage at 98% accuracy: the share of images the model can keep, starting with the most confident, while being right on 98% of them |
+| **NLL** ↓ | Negative log-likelihood: how little probability the model gives the correct class |
+| **ECE** ↓ | Expected calibration error: the gap between how confident the model is and how often it is right |
+
+The code in `partA/original_code/` is from the [authors' repository](https://github.com/timgzhou/asymmetric-duos) (MIT licence according to its README).

@@ -1,0 +1,22 @@
+model,batch,micro_batch,precision,channels_last,grad_checkpointing,fits,peak_mib,seconds_per_step,error,peak_reserved_mib,gpu
+convnext_base,128,32,bf16,False,False,True,5512.6279296875,0.49118685722351074,,5982.0,NVIDIA GeForce RTX 3080
+convnext_base,128,32,bf16,True,False,True,5529.7529296875,0.4886913299560547,,5952.0,NVIDIA GeForce RTX 3080
+vit_b16_clip,128,64,bf16,False,False,True,5792.20849609375,0.39368414878845215,,6172.0,NVIDIA GeForce RTX 3080
+resnet10t,128,128,fp32,False,False,True,4382.9736328125,0.08034920692443848,,6516.0,NVIDIA GeForce RTX 3080
+resnet10t,128,128,fp32,True,False,True,4655.4033203125,0.4662621021270752,,7472.0,NVIDIA GeForce RTX 3080
+resnet18,128,128,fp32,False,False,True,2992.017578125,0.09770703315734863,,6796.0,NVIDIA GeForce RTX 3080
+resnet18,128,128,fp32,True,False,True,3101.642578125,0.5165293216705322,,7072.0,NVIDIA GeForce RTX 3080
+resnet50,128,128,fp32,False,False,False,8794.8544921875,,OutOfMemoryError: CUDA out of memory. Tried to allocate 98.00 MiB,8824.0,NVIDIA GeForce RTX 3080
+resnet50,128,128,fp32,True,False,False,8748.47802734375,,OutOfMemoryError: CUDA out of memory. Tried to allocate 98.00 MiB,8824.0,NVIDIA GeForce RTX 3080
+resnet50,32,32,fp32,False,False,True,5126.76025390625,0.07872676849365234,,5236.0,NVIDIA GeForce RTX 3080
+resnet50,32,32,fp32,True,False,True,5162.63525390625,0.5128858089447021,,5298.0,NVIDIA GeForce RTX 3080
+resnet101,128,128,fp32,False,False,False,8745.4091796875,,OutOfMemoryError: CUDA out of memory. Tried to allocate 98.00 MiB,8798.0,NVIDIA GeForce RTX 3080
+resnet101,128,128,fp32,True,False,False,8713.64892578125,,OutOfMemoryError: CUDA out of memory. Tried to allocate 98.00 MiB,8768.0,NVIDIA GeForce RTX 3080
+resnet101,32,32,fp32,False,False,True,4452.03759765625,0.13153338432312012,,5532.0,NVIDIA GeForce RTX 3080
+resnet101,32,32,fp32,True,False,True,4453.9208984375,0.7381675243377686,,5604.0,NVIDIA GeForce RTX 3080
+resnet152,32,32,fp32,False,False,True,6194.19921875,0.18884706497192383,,7378.0,NVIDIA GeForce RTX 3080
+resnet152,32,32,fp32,True,False,True,6194.82470703125,1.0208680629730225,,7540.0,NVIDIA GeForce RTX 3080
+resnet200d,32,32,fp32,False,False,False,8403.44287109375,,OutOfMemoryError: CUDA out of memory. Tried to allocate 26.00 MiB,8840.0,NVIDIA GeForce RTX 3080
+resnet200d,32,32,fp32,True,False,False,8403.8876953125,,OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB,8840.0,NVIDIA GeForce RTX 3080
+resnet200d,32,32,fp32,False,True,True,7934.92236328125,0.3420720100402832,,8026.0,NVIDIA GeForce RTX 3080
+resnet200d,32,32,fp32,True,True,True,7975.1103515625,2.1132445335388184,,8062.0,NVIDIA GeForce RTX 3080

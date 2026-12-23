@@ -1,0 +1,23 @@
+
+
+=============CONFIGS===========
+
+Namespace(prediction_dir_path='y-prediction/caltech256', dataset_name='caltech256', duo_csv_path='configs/duos.csv', save_dir='/Users/erikmallmin/Documents/GitHub/DD2610-Final-Project/duo-evaluation-rerun')
+
+=============CONFIGS===========
+
+
+🔁 Duo 0 of 12: convnext_base+resnet10t.c3_in1k
+🔁 Duo 1 of 12: convnext_base+resnet18
+🔁 Duo 2 of 12: convnext_base+resnet50
+🔁 Duo 3 of 12: convnext_base+resnet101
+🔁 Duo 4 of 12: convnext_base+resnet152
+🔁 Duo 5 of 12: convnext_base+resnet200d.ra2_in1k
+🔁 Duo 6 of 12: vit_base_patch16_clip_224.laion2b_ft_in12k_in1k+resnet10t.c3_in1k
+🔁 Duo 7 of 12: vit_base_patch16_clip_224.laion2b_ft_in12k_in1k+resnet18
+🔁 Duo 8 of 12: vit_base_patch16_clip_224.laion2b_ft_in12k_in1k+resnet50
+🔁 Duo 9 of 12: vit_base_patch16_clip_224.laion2b_ft_in12k_in1k+resnet101
+🔁 Duo 10 of 12: vit_base_patch16_clip_224.laion2b_ft_in12k_in1k+resnet152
+🔁 Duo 11 of 12: vit_base_patch16_clip_224.laion2b_ft_in12k_in1k+resnet200d.ra2_in1k
+✅ Finished evaluation for test. Saved to /Users/erikmallmin/Documents/GitHub/DD2610-Final-Project/duo-evaluation-rerun/evaluation_duo_caltech256.csv
+⚠️ Split ood_test not found, skipping.

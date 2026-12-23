@@ -1,0 +1,37 @@
+{
+  "imagenet": {
+    "n_images": 50000,
+    "n_calibration": 2500,
+    "n_test": 47500,
+    "seed": 0,
+    "rule": "uniform random calibration subset [GAP G13]; sizes [USER 2026-12-02]",
+    "listing_sha256": "b3c84b0329b2a668c3e2b29ee323563ee47fd62cc03c6c2104c7aa03ad60d577",
+    "skipped_files": []
+  },
+  "caltech256": {
+    "n_images": 30607,
+    "counts": {
+      "train": 21425,
+      "val": 4591,
+      "test": 4591
+    },
+    "seed": 0,
+    "fractions": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "rule": "uniform random [GAP G15]; fractions [USER 2026-12-02]",
+    "listing_sha256": "f2b67adc9e4e28d1bc66e95bc17a23d4364536916e7cab4a91688d097e45bb39",
+    "skipped_files": [
+      "056.dog/greg",
+      "198.spider/RENAME2"
+    ]
+  },
+  "imagenetv2": {
+    "n_images": 10000,
+    "split": "all images are test images [USER 2026-12-02]",
+    "listing_sha256": "459e159787637ce497f9b0a9a30d82af27e52400c1348e0cbd55d8ce3008665a",
+    "skipped_files": []
+  }
+}

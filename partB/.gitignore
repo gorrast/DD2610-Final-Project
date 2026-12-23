@@ -1,0 +1,24 @@
+_personal/*
+
+# The group's deliverable layout written by `python -m duos export` (checkpoints and logits, several GB)
+partB/
+
+# Run artifacts (logits, checkpoints, cached features) stay on the machine that produced them
+artifacts/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Per-machine Claude Code settings
+.claude/settings.local.json
+
+# Machine-specific environment (dataset paths); see tools/env.sh
+tools/env.local.sh
+tools/env.local.ps1
+
+# Notebook editor state
+.ipynb_checkpoints/
