@@ -1,55 +1,47 @@
-# Extension · Dynamic Duos
-
-This branch (`extension-dynamic-duo`) builds on Part A below. The goal is a Duo that weights base and sidekick **per image** and beats the static Asymmetric Duo. Everything uses the logits Part A saved on Hugging Face (`partA/logits/`), so the comparison is against Part A's results on the same test images.
-
-| Step | Notebook | Output on Hugging Face |
-|---|---|---|
-| 1 · Oracle headroom | [`kaggle_dynamic_duo_oracle.ipynb`](kaggle_dynamic_duo_oracle.ipynb) | `partB/extension/oracle/` |
-
-**Oracle headroom:** upper bounds that use the true labels, so nothing can reach them. They show how much a per-image weighting could gain at most, in *who to trust* (oracle split: accuracy, NLL) and in *how sure* (optimal ranking: AURC), for every Duo, one selected Duo in detail, and the whole model pool. The static Duo is rebuilt from the saved logits and temperatures and checked against Part A's metric files.
-
----
-
 # Part A · Reproduction with the authors' code
 
-Part A reproduces *Asymmetric Duos: Sidekicks Improve Uncertainty* (NeurIPS 2025) on Caltech-256 and ImageNet with the authors' released code. The code in [`original_code/`](original_code) is the authors' release, **unchanged**. The notebooks only call its scripts and add what the release is missing: data downloads, config files and our reduced tuning protocol.
+Part A reproduces *Asymmetric Duos: Sidekicks Improve Uncertainty* (NeurIPS 2025) on Caltech-256 and ImageNet with the authors' released code. The code in [`original_code/`](original_code) is the authors' release, **unchanged**. The runs on the RTX 3080 used an adapted copy of three of its files (see [Training](#training)). The notebooks only call its scripts and add what the release is missing: data downloads, config files and our reduced tuning protocol.
 
 ## How it fits together
 
-The work is split over two Kaggle notebooks, joined by our Hugging Face repo [`dd2610-asymmetric-duos/DD2610`](https://huggingface.co/datasets/dd2610-asymmetric-duos/DD2610):
+Training and evaluation are separate notebooks, joined by our Hugging Face repo [`dd2610-asymmetric-duos/DD2610`](https://huggingface.co/datasets/dd2610-asymmetric-duos/DD2610):
 
 ```mermaid
 flowchart LR
-    T["kaggle_training_template.ipynb<br/>one run per group member"] -->|"ff.pth, lp.pth, compute_time.txt"| HF[("Hugging Face<br/>partA/models/&lt;model&gt;/")]
+    T["training/<br/>three notebooks, eight models"] -->|"ff.pth, lp.pth, compute_time.txt"| HF[("Hugging Face<br/>partA/models/&lt;model&gt;/")]
     HF -->|"all eight ff.pth"| E["kaggle_duo_evaluation.ipynb<br/>run once"]
     E -->|"logits"| L[("Hugging Face<br/>partA/logits/&lt;model&gt;/")]
     E -->|"metrics, figures"| R[("Hugging Face<br/>partA/evaluation/")]
 ```
 
-1. **Training** is split between group members: each runs the training notebook for their own models. Every finished model is uploaded to `partA/models/<model>/`.
+1. **Training** is split over three notebooks in [`training/`](training), on two kinds of hardware. Every finished model is in `partA/models/<model>/`.
 2. **Evaluation** runs once, when all eight models are on Hugging Face. It downloads the final weights and runs the authors' evaluation scripts in order.
 
 The notebooks share no state, only files on Hugging Face. Each notebook recreates the data splits with the authors' loaders, which use a fixed seed (42), so training and evaluation see the same train/val/test split.
 
-## Notebook 1 · [`kaggle_training_template.ipynb`](kaggle_training_template.ipynb)
+## Training
 
-Fine-tunes the models you list on Caltech-256 with the authors' `train/hp_tune.py`, LP → FT:
+These notebooks fine-tuned our eight models on Caltech-256 with the authors' `train/hp_tune.py`: a **linear probe** (LP, head only, 8 epochs), then **full fine-tuning** (FT, all layers, 16 epochs) from the best LP checkpoint. The FT trial with the best validation accuracy is kept.
 
-| Section | What it does |
-|---|---|
-| First cell | You fill in `RUN` (a name), `MODELS` (models and batch sizes) and the learning-rate grid |
-| 0 · Code and environment | Clones this branch, restores earlier results of the run from Hugging Face, installs packages |
-| 1 · Data | Downloads Caltech-256 and checks the split sizes (train 21,424 · val 4,591 · test 4,592) |
-| 2 · Training config | Writes `caltech256.yaml` (missing from the release) and checks that one FT step fits in GPU memory |
-| 3 · LP → FT | Runs `hp_tune.py` for each model: **linear probe** (LP, head only, 8 epochs), then **full fine-tuning** (FT, all layers, 16 epochs) from the best LP checkpoint. The best FT trial by validation accuracy is kept |
+| Notebook | Models | Hardware |
+|---|---|---|
+| [`local_3080.ipynb`](training/local_3080.ipynb) | ConvNeXt-Base, CLIP ViT-B/16, ResNet-18, ResNet-152 | Local PC, RTX 3080 (10 GB) |
+| [`kaggle_resnet10t_resnet200d.ipynb`](training/kaggle_resnet10t_resnet200d.ipynb) | ResNet-10t, ResNet-200d | Kaggle, T4 ×2 |
+| [`kaggle_resnet50_resnet101.ipynb`](training/kaggle_resnet50_resnet101.ipynb) | ResNet-50, ResNet-101 | Kaggle, T4 ×2 |
 
-**Results:**
-* **The run:** everything goes to `partA/runs/<RUN>/` (checkpoints, configs, Ray logs), uploaded every 15 minutes and after each model. If Kaggle stops the session (12 h limit), running the notebook again continues where it stopped.
-* **Each finished model:** goes to `partA/models/<model>/` as `ff.pth` (final weights), `lp.pth` (linear probe weights) and `compute_time.txt` (device, LP and FT GPU hours).
+* **As they were run:** the notebooks are kept unchanged, so their text can mention old names. ResNet-152 is planned in the ResNet-50/-101 notebook, but was trained on the RTX 3080.
+* **ImageNet:** nothing is trained. ImageNet and ImageNetV2 use the pretrained classifiers.
+* **Results:** each folder `partA/models/<model>/` on Hugging Face has `ff.pth` (final weights), `lp.pth` (linear probe weights) and `compute_time.txt` (device and training time).
 
-**How the grid gets in without changing the code:** `hp_tune.py` draws its search space with `tune.loguniform` and starts it with `tune.run`. The notebook swaps those two Ray functions before running the script in the same kernel, so the script runs our grid instead of its random search.
+**Adapted code on the RTX 3080:** [`local_3080.patch`](training/local_3080.patch) holds our changes to `hp_tune.py`, `datasets.py` and `transforms.py`. They add gradient accumulation and bf16 (so the base models fit in 10 GB), continuing an interrupted trial, a progress bar and fixes for Windows. To rerun that notebook, apply the patch from the repository root first:
 
-## Notebook 2 · [`kaggle_duo_evaluation.ipynb`](kaggle_duo_evaluation.ipynb)
+```
+git apply --directory=partA/original_code partA/training/local_3080.patch
+```
+
+**The Kaggle notebooks don't change the code:** `hp_tune.py` draws its search space with `tune.loguniform` and starts it with `tune.run`. The notebooks swap those two Ray functions before running the script, so it runs our grid instead of its random search.
+
+## Evaluation · [`kaggle_duo_evaluation.ipynb`](kaggle_duo_evaluation.ipynb)
 
 Builds and evaluates the Duos. Nothing is trained here: a Duo has no head to train. It averages the logits of a large *base* model and a small *sidekick*, each divided by a temperature, and only those two temperatures are fitted, on the validation set.
 
@@ -87,19 +79,23 @@ In `partA/logits/<model>/`, the files are `caltech256_{val,test}.csv` and `image
 
 ## Our protocol vs the paper
 
-The paper (Appendix A.2) gives LP 8 epochs, FT 16 epochs, batch size 128, AdamW, linear warm-up then cosine annealing, and a search over learning rate [1e-6, 3e-4] and weight decay [1e-8, 1e-5]. It gives no search method, no number of trials and no LP learning-rate range. To fit our compute, we chose the following:
+The paper (Appendix A.2) gives LP 8 epochs, FT 16 epochs, batch size 128, AdamW, linear warm-up then cosine annealing, and a search over learning rate [1e-6, 3e-4] and weight decay [1e-8, 1e-5]. It gives no search method, no number of trials and no LP learning-rate range. To fit our compute, we used smaller searches, and they differ between the models:
 
-| Setting | Paper / authors' code | Ours |
-|---|---|---|
-| Search | Random search, 12 FT trials (README) | Grid of 4 learning rates per stage, each run once |
-| LP learning rates | not in the paper; code searches [1e-4, 1e-2] | 1.4e-3, 1.8e-3, 2.5e-3, 3.4e-3 |
-| FT learning rates | [1e-6, 3e-4] | 3.7e-5, 5.9e-5, 9.4e-5, 1.5e-4 |
-| FT weight decay | searched in [1e-8, 1e-5] | fixed at 1e-6 |
-| Warm-up / ASHA grace period | not given | 2 epochs / 4 epochs |
-| Batch size | 128 | 128; ResNet-200d 32 (128 doesn't fit on a T4), with learning rates scaled by √(32/128) |
-| Hardware | NVIDIA L40S | Kaggle T4 ×2 |
+| Model | LP trials | FT trials | How the FT learning rates were chosen | Batch size | Precision |
+|---|---|---|---|---|---|
+| ConvNeXt-Base | 4 | 6 | Random in [1e-6, 3e-4] | 128 (4 × 32) | bf16 |
+| CLIP ViT-B/16 | 4 | 6 | Random in [1e-6, 3e-4] | 128 (2 × 64) | bf16 |
+| ResNet-18 | 4 | 12 | Random in [1e-6, 3e-4] | 128 | fp32 |
+| ResNet-10t, ResNet-50 | 4 | 4 | Grid | 128 | fp32 |
+| ResNet-101 | 4 | 4 | Grid × √(64/128) | 64 | fp32 |
+| ResNet-152, ResNet-200d | 4 | 4 | Grid × √(32/128) | 32 | fp32 |
 
-The grids come from the validation results of a ResNet-18 sweep on the `partA-3080` branch. Its `LR_PATTERN.md` also found no measurable effect of weight decay between 1.7e-8 and 3e-6. No test results were used to choose any setting.
+* **Grid, at batch size 128:** LP 1.4e-3, 1.8e-3, 2.5e-3, 3.4e-3; FT 3.7e-5, 5.9e-5, 9.4e-5, 1.5e-4. Each value runs once. Smaller batches scale both grids as shown.
+* **Random search:** the authors' own ranges, with LP learning rates in [1e-4, 1e-2] (from their code; the paper gives none).
+* **FT weight decay:** searched in [1e-8, 1e-5] for ResNet-18, as in the paper, and fixed at 1e-6 for all other models.
+* **Warm-up and ASHA grace period:** 2 and 4 epochs. The paper gives neither.
+
+ResNet-18 was trained first, with the authors' full search. Its validation results gave us the grid for the other sidekicks, and showed no measurable effect of weight decay between 1.7e-8 and 3e-6 ([`LR_PATTERN.md`](training/LR_PATTERN.md)). No test results were used to choose any setting.
 
 ## Known differences in the authors' code (reported, not changed)
 
@@ -107,20 +103,10 @@ The grids come from the validation results of a ResNet-18 sweep on the `partA-30
 * **Duo confidence:** for `temperature_weighted`, `5_evaluate_duo_predictions.py` scores the Duo's probability at the *base model's* predicted class. Paper §3.1 uses the Duo's *own* predicted class. Accuracy is unaffected, but the uncertainty metrics can differ.
 * **Evaluation preprocessing:** `1_single_model_prediction.py` builds torchvision models with their `DEFAULT` weights' preprocessing. For ResNet-50/101/152 that is V2 (resize 232), while we fine-tuned from V1 (resize 256).
 
-## Branches
-
-| Branch | Content |
-|---|---|
-| `partA` (this one) | The two notebooks and this README |
-| `partA-kaggle-10t-200d` | Training run for ResNet-10t and ResNet-200d |
-| `partA-kaggle-50-101-152` | Training run for ResNet-50, -101 and -152 |
-| `partA-3080` | ResNet-18 sweep on a local RTX 3080 and `LR_PATTERN.md`. Adapts `hp_tune.py`, `datasets.py` and `transforms.py` to the local machine |
-| `original_code` | The authors' release as we received it |
-
 ## Running it
 
-Both notebooks run on Kaggle with *GPU T4 ×2* and Internet on, and need two secrets under *Add-ons → Secrets*:
+The evaluation notebook and the two Kaggle training notebooks run on Kaggle with *GPU T4 ×2* and Internet on, and use these secrets under *Add-ons → Secrets*:
 * **`GH_TOKEN`:** read access to this repo.
 * **`HF_TOKEN`:** write access to our Hugging Face repo. For evaluation, it also needs access to the gated `ILSVRC/imagenet-1k`.
 
-Run with *Save Version → Save & Run All*, so the notebook keeps running with the browser closed.
+Run with *Save Version → Save & Run All*, so the notebook keeps running with the browser closed. They download the code from our `partA` and `partA-kaggle-*` branches. `local_3080.ipynb` has its own setup instructions; run its commands from `partA/`.
