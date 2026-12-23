@@ -131,7 +131,7 @@ extension/
 
 **Models and outputs** are too large for GitHub. They are on Hugging Face in [`dd2610-asymmetric-duos/DD2610`](https://huggingface.co/datasets/dd2610-asymmetric-duos/DD2610), where you need to request access. `partA/` and `partB/` there hold the trained models, the logits and the evaluation, and `extension/` holds the raw results of the extension.
 
-**Other branches** keep the work as it was done. `partB-LLM` is the isolated setup the LLM worked in. The Kaggle notebooks download their code from `partA` and the `partA-kaggle-*` branches, so keep those.
+**Other branches** keep the work as it was done. `partB-LLM` is the isolated setup the LLM worked in. Nothing on `main` needs the other branches to run.
 
 ## Terms
 

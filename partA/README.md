@@ -29,7 +29,7 @@ These notebooks fine-tuned our eight models on Caltech-256 with the authors' `tr
 | [`kaggle_resnet10t_resnet200d.ipynb`](training/kaggle_resnet10t_resnet200d.ipynb) | ResNet-10t, ResNet-200d | Kaggle, T4 ×2 |
 | [`kaggle_resnet50_resnet101.ipynb`](training/kaggle_resnet50_resnet101.ipynb) | ResNet-50, ResNet-101 | Kaggle, T4 ×2 |
 
-* **As they were run:** the code and text are kept unchanged, so they can mention old names. In the saved output of `local_3080.ipynb`, we removed repeated progress-bar lines and replaced local paths with `<repo>`, `<data>` and `<temp>`. ResNet-152 is planned in the ResNet-50/-101 notebook, but was trained on the RTX 3080.
+* **As they were run:** the code and text are kept, so they can mention old names. Only the download step of the Kaggle notebooks has changed: it now gets the same code from `main` instead of the branches we worked on. In the saved output of `local_3080.ipynb`, we removed repeated progress-bar lines and replaced local paths with `<repo>`, `<data>` and `<temp>`. ResNet-152 is planned in the ResNet-50/-101 notebook, but was trained on the RTX 3080.
 * **ImageNet:** nothing is trained. ImageNet and ImageNetV2 use the pretrained classifiers.
 * **Results:** each folder `partA/models/<model>/` on Hugging Face has `ff.pth` (final weights), `lp.pth` (linear probe weights) and `compute_time.txt` (device and training time).
 
@@ -109,4 +109,4 @@ The evaluation notebook and the two Kaggle training notebooks run on Kaggle with
 * **`GH_TOKEN`:** read access to this repo.
 * **`HF_TOKEN`:** write access to our Hugging Face repo. For evaluation, it also needs access to the gated `ILSVRC/imagenet-1k`.
 
-Run with *Save Version → Save & Run All*, so the notebook keeps running with the browser closed. They download the code from our `partA` and `partA-kaggle-*` branches. `local_3080.ipynb` has its own setup instructions; run its commands from `partA/`.
+Run with *Save Version → Save & Run All*, so the notebook keeps running with the browser closed. They download the code from `partA/original_code/` on `main`. `local_3080.ipynb` has its own setup instructions; run its commands from `partA/`.
