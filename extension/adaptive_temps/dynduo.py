@@ -23,7 +23,7 @@ Inputs:
 Comparison: the authors' unfinished partA/original_code/evaluate/3dy_duo_temp_scale.py recipe (softplus(Linear) temperatures,
 bias 1, LBFGS, no regularisation), fed with the concatenated raw logits instead of penultimate features.
 
-Oracles (as in kaggle_dynamic_duo_oracle.ipynb; they see the test labels, so they are upper bounds):
+Oracles (they see the test labels, so they are upper bounds):
     oracle split    : per image, the best base share a on a 51-point grid at the static scale s0
     optimal ranking : every correct prediction ranked above every wrong one (best possible AURC)
 
