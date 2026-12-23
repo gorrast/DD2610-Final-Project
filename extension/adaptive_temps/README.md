@@ -16,7 +16,7 @@ image ("Dynamic Duos"), and that is what this extension tests:
 
 When we chose this extension, we did not know that the authors had already started on it. We then discovered an unfinished
 script in their repository,
-[`original_code/evaluate/3dy_duo_temp_scale.py`](../../original_code/evaluate/3dy_duo_temp_scale.py), and decided to include
+[`partA/original_code/evaluate/3dy_duo_temp_scale.py`](../../partA/original_code/evaluate/3dy_duo_temp_scale.py), and decided to include
 a basic comparison with it. This is not a full test of their method (see
 [Comparison with the authors' script](#comparison-with-the-authors-script)).
 
@@ -179,8 +179,8 @@ $\sqrt{32/n}$, because training diverged on ImageNet without it.
 ### Evaluation
 
 We use the authors' `compute_metrics` on each test split (accuracy, NLL, ECE, AURC, CP-AUROC, SAC@98). The confidence is the
-Duo's highest probability. Part A's released score (the Duo's probability for the *base* model's predicted class, see the
-project README) is reported as an extra row.
+Duo's highest probability. Part A's released score (the Duo's probability for the *base* model's predicted class, see
+[Part A's README](../../partA/README.md#known-differences-in-the-authors-code-reported-not-changed)) is reported as an extra row.
 
 **Confidence intervals:** A small difference between two methods could be luck, caused by which
 images happen to be in the test set. We estimate this with a paired bootstrap:

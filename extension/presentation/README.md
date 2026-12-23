@@ -1,6 +1,6 @@
 # Presentation figures
 
-Figures for the [extension](../extension/adaptive_temps/README.md) part of the presentation, drawn from our own saved results
+Figures for the [extension](../adaptive_temps/README.md) part of the presentation, drawn from our own saved results
 by `make_figures.ipynb`.
 
 | Figure | What it shows |

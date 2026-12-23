@@ -20,7 +20,7 @@ Inputs:
     summary : 18 per-image statistics: 7 of each model's scaled logits (gaps from the top logit to the 2nd-5th,
               max logit, max prob, entropy) and 4 of the pair (agreement, cross-probabilities, KL)
     full    : both models' full scaled logit vectors
-Comparison: the authors' unfinished original_code/evaluate/3dy_duo_temp_scale.py recipe (softplus(Linear) temperatures,
+Comparison: the authors' unfinished partA/original_code/evaluate/3dy_duo_temp_scale.py recipe (softplus(Linear) temperatures,
 bias 1, LBFGS, no regularisation), fed with the concatenated raw logits instead of penultimate features.
 
 Oracles (as in kaggle_dynamic_duo_oracle.ipynb; they see the test labels, so they are upper bounds):
@@ -42,7 +42,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'original_code'))
+sys.path.insert(0, str(ROOT / 'partA/original_code'))
 from utils.uncertainty_metrics import compute_metrics, compute_risk_coverage_metrics  # noqa: E402  (authors' code)
 
 HF_REPO = 'dd2610-asymmetric-duos/DD2610'
