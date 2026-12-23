@@ -6,15 +6,17 @@ message of 2026-12-02 (`docs/llm-log.md`, session 2). The tables between `<!-- B
 `<!-- END ... -->` are generated from `results/` by `python -m duos report`; numbers outside these
 tables are quoted from them.
 
+> **Update of 2026-12-23.** The LLM wrote this report before the Caltech 256 runs were finished. After
+> they were, `python -m duos report` filled in the Caltech tables, and the text about Caltech 256 was
+> added (sections 1, 4.3, 5, 6, 7 and 9). This update was also written with an LLM, but outside the isolation. It
+> only uses Part B's own results and changes no code, method or result.
+
 <!-- STATUS -->
 
 ## 1. Summary
 
-**Status.**
-- **Done:** ImageNet and ImageNet V2 are complete.
-- **Waiting on the group:** Caltech 256 needs the group's LP-FT runs (`01_lpft` notebooks,
-  `[USER 2026-12-02]`). Then come `02_inference` and `03_analysis`, which fill the Caltech rows
-  below with no code change.
+**Status.** ImageNet, ImageNet V2 and Caltech 256 are complete. A more detailed comparison with the
+paper is in `docs/results-review.md`.
 
 **ImageNet and ImageNet V2 (24 Duos, 57,500 test images).**
 
@@ -49,6 +51,18 @@ tables are quoted from them.
   - The ViT is 0.6-0.7 points below in accuracy. The G9 runner-up checkpoint matches the
     paper's accuracy (86.25% and 76.37%), so the checkpoint choice probably explains the gap
     (section 6).
+
+**Caltech 256 (12 Duos, 4,591 test images).**
+
+- **The uncertainty claims reproduce partly.**
+  - AURC and NLL improve in all 12 pairs, significantly in 9 and 11 (C8, C12).
+  - AUROC improves in only 8 pairs, significantly in 3 (C5), and SAC@98 in 9, significantly in 3 (C10).
+  - The UQ-only Duo improves AUROC in all 12 pairs, significantly in 9 (C6).
+- **Accuracy depends on the base model.** With ConvNeXt-B it rises significantly with every
+  sidekick (+0.39 to +1.05). With the ViT it does not change significantly (-0.11 to +0.15), so C1
+  fails here too.
+- **Our base models are less accurate than the paper's:** by about 1.2 points for ConvNeXt-B and 0.4 for the
+  ViT (section 6). Our fine-tuning search may explain part of this (section 9).
 
 ## 2. Scope
 
@@ -124,14 +138,14 @@ Protocol `[USER 2026-12-02]`:
 <!-- BEGIN lpft -->
 | Model | Batch / micro-batch | Precision | LP lr (epoch) | LP val acc % | FT lr (epoch) | FT val acc % | FT val NLL | Unfinished trials |
 |---|---|---|---|---|---|---|---|---|
-| ConvNeXt-B | not run |  |  |  |  |  |  |  |
-| ViT-B/16 CLIP | not run |  |  |  |  |  |  |  |
-| ResNet-10T | not run |  |  |  |  |  |  |  |
-| ResNet-18 | not run |  |  |  |  |  |  |  |
-| ResNet-50 | not run |  |  |  |  |  |  |  |
-| ResNet-101 | not run |  |  |  |  |  |  |  |
-| ResNet-152 | not run |  |  |  |  |  |  |  |
-| ResNet-200D | not run |  |  |  |  |  |  |  |
+| ConvNeXt-B | 128 / 32 | bf16 | 0.0018 (ep. 7) | 91.53 | 2.7e-05 (ep. 9) | 93.07 | 0.269 | none |
+| ViT-B/16 CLIP | 128 / 64 | bf16 | 0.0014 (ep. 8) | 93.64 | 1.03e-05 (ep. 13) | 94.92 | 0.194 | none |
+| ResNet-10T | 128 / 128 | fp32 | 0.0034 (ep. 8) | 81.20 | 5.9e-05 (ep. 15) | 81.20 | 0.796 | none |
+| ResNet-18 | 128 / 128 | fp32 | 0.0018 (ep. 8) | 81.99 | 9.4e-05 (ep. 15) | 84.06 | 0.641 | none |
+| ResNet-50 | 32 / 32 | fp32 | 0.0007 (ep. 8) | 85.86 | 1.85e-05 (ep. 15) | 87.89 | 0.494 | none |
+| ResNet-101 | 32 / 32 | fp32 | 0.0007 (ep. 8) | 86.91 | 1.85e-05 (ep. 15) | 88.52 | 0.446 | none |
+| ResNet-152 | 32 / 32 | fp32 | 0.0007 (ep. 8) | 87.98 | 2.95e-05 (ep. 16) | 89.37 | 0.435 | none |
+| ResNet-200D | 32 / 32 | fp32 (checkpointing) | 0.0017 (ep. 5) | 90.70 | 2.95e-05 (ep. 14) | 91.79 | 0.330 | none |
 <!-- END lpft -->
 
 All trials:
@@ -139,6 +153,22 @@ All trials:
 <!-- BEGIN lpft_grid -->
 | Model | Phase | lr: best val acc % (selected in bold) |
 |---|---|---|
+| ConvNeXt-B | LP | 0.0014: 91.35; **0.0018: 91.53**; 0.0025: 91.42; 0.0034: 91.51 |
+| ConvNeXt-B | FT | 1.26e-06: 91.77; 3.22e-06: 92.05; 5.23e-06: 92.35; 1.08e-05: 92.70; 2.25e-05: 93.07; **2.7e-05: 93.07** |
+| ViT-B/16 CLIP | LP | **0.0014: 93.64**; 0.0018: 93.60; 0.0025: 93.55; 0.0034: 93.55 |
+| ViT-B/16 CLIP | FT | 1.18e-06: 93.99; 3.21e-06: 94.49; **1.03e-05: 94.92**; 2.96e-05: 94.60; 0.000111: 91.55; 0.000259: 86.39 |
+| ResNet-10T | LP | 0.0014: 80.35; 0.0018: 80.59; 0.0025: 81.03; **0.0034: 81.20** |
+| ResNet-10T | FT | 3.7e-05: 80.90; **5.9e-05: 81.20**; 9.4e-05: 81.14; 0.00015: 81.12 |
+| ResNet-18 | LP | 0.0014: 81.96; **0.0018: 81.99**; 0.0025: 81.88; 0.0034: 81.70 |
+| ResNet-18 | FT | 3.7e-05: 83.79; 5.9e-05: 83.60; **9.4e-05: 84.06**; 0.00015: 83.77 |
+| ResNet-50 | LP | **0.0007: 85.86**; 0.0009: 85.47; 0.00125: 85.21; 0.0017: 85.01 |
+| ResNet-50 | FT | **1.85e-05: 87.89**; 2.95e-05: 87.87; 4.7e-05: 87.45; 7.5e-05: 86.97 |
+| ResNet-101 | LP | **0.0007: 86.91**; 0.0009: 86.78; 0.00125: 86.58; 0.0017: 86.28 |
+| ResNet-101 | FT | **1.85e-05: 88.52**; 2.95e-05: 88.28; 4.7e-05: 88.11; 7.5e-05: 87.45 |
+| ResNet-152 | LP | **0.0007: 87.98**; 0.0009: 87.80; 0.00125: 87.65; 0.0017: 87.37 |
+| ResNet-152 | FT | 1.85e-05: 89.35; **2.95e-05: 89.37**; 4.7e-05: 88.93; 7.5e-05: 88.39 |
+| ResNet-200D | LP | 0.0007: 90.59; 0.0009: 90.66; 0.00125: 90.66; **0.0017: 90.70** |
+| ResNet-200D | FT | 1.85e-05: 91.59; **2.95e-05: 91.79**; 4.7e-05: 91.53; 7.5e-05: 91.40 |
 <!-- END lpft_grid -->
 
 ## 4. Results
@@ -274,23 +304,58 @@ ImageNet V2, evaluated with the ImageNet fits, shows the same pattern with large
 ### 4.3 Caltech 256 (4,591 test images)
 
 <!-- BEGIN singles_caltech256 -->
-_Not available yet (FileNotFoundError)._
+| Model | GFLOPs | T | Acc % | AUROC % | AURC x100 | SAC@98 % | NLL | Brier x1e5 | ECE % | ECE % (raw) | NLL (raw) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ConvNeXt-B | 15.38 | 1.035 | 92.31 | 94.26 | 0.79 | 87.4 | 0.269 | 42.3 | 1.28 | 1.22 | 0.269 |
+| ViT-B/16 CLIP | 17.58 | 1.012 | 94.88 | 95.13 | 0.40 | 93.0 | 0.195 | 30.2 | 1.04 | 1.04 | 0.195 |
+| ResNet-10T | 1.10 | 1.176 | 79.92 | 90.62 | 4.23 | 59.4 | 0.807 | 107.4 | 1.37 | 3.38 | 0.827 |
+| ResNet-18 | 1.82 | 0.986 | 83.47 | 91.27 | 3.03 | 65.0 | 0.650 | 90.7 | 1.11 | 1.07 | 0.650 |
+| ResNet-50 | 4.11 | 1.092 | 86.93 | 92.32 | 2.00 | 72.4 | 0.493 | 72.1 | 1.34 | 2.01 | 0.497 |
+| ResNet-101 | 7.83 | 1.082 | 87.91 | 92.90 | 1.70 | 76.6 | 0.457 | 66.4 | 1.11 | 2.28 | 0.462 |
+| ResNet-152 | 11.56 | 1.105 | 88.83 | 92.95 | 1.51 | 77.2 | 0.418 | 62.1 | 0.80 | 1.98 | 0.422 |
+| ResNet-200D | 15.31 | 1.165 | 91.00 | 93.86 | 1.02 | 84.1 | 0.336 | 50.3 | 1.39 | 2.80 | 0.348 |
 <!-- END singles_caltech256 -->
 
 Base ConvNeXt-B:
 
 <!-- BEGIN pairs_caltech256_convnext_base -->
-_Not available yet (FileNotFoundError)._
+| Sidekick | Balance | T_large / T_small | Duo dAcc | Duo dAUROC | Duo dAURC | Duo dSAC | Duo dNLL | Duo dECE | Unweighted dAcc | UQ-only dAUROC | UQ-only dAURC | UQ-only dSAC |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ResNet-10T | 0.072 | 0.822 / 0.178 | +0.39* | -0.36 | -0.03 | +0.0 | -0.007* | -0.11 | -0.98* | +0.20 | -0.02 | +0.0 |
+| ResNet-18 | 0.118 | 0.794 / 0.233 | +0.39* | -0.01 | -0.05* | +0.9 | -0.016* | -0.35 | +0.04 | +0.53* | -0.04* | +0.9 |
+| ResNet-50 | 0.267 | 0.750 / 0.244 | +0.41* | +0.00 | -0.06* | +0.3 | -0.016* | -0.05 | +0.33 | +0.50* | -0.04* | +0.3 |
+| ResNet-101 | 0.509 | 0.711 / 0.298 | +0.50* | +0.27 | -0.09* | +0.4 | -0.020* | +0.20 | +0.20 | +0.81* | -0.07* | +0.3 |
+| ResNet-152 | 0.751 | 0.707 / 0.283 | +0.98* | -0.24 | -0.12* | +1.2* | -0.028* | +0.11 | +0.61* | +1.00* | -0.09* | +1.2* |
+| ResNet-200D | 0.995 | 0.609 / 0.345 | +1.05* | -0.05 | -0.14* | +1.2* | -0.029* | -0.06 | +1.09* | +1.26* | -0.11* | +1.2* |
 <!-- END pairs_caltech256_convnext_base -->
 
 Base ViT-B/16 CLIP:
 
 <!-- BEGIN pairs_caltech256_vit_b16_clip -->
-_Not available yet (FileNotFoundError)._
+| Sidekick | Balance | T_large / T_small | Duo dAcc | Duo dAUROC | Duo dAURC | Duo dSAC | Duo dNLL | Duo dECE | Unweighted dAcc | UQ-only dAUROC | UQ-only dAURC | UQ-only dSAC |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ResNet-10T | 0.063 | 0.837 / 0.189 | -0.07 | +0.12 | -0.00 | -0.2 | -0.004 | +0.09 | -1.42* | +0.03 | -0.00 | -0.3 |
+| ResNet-18 | 0.103 | 0.812 / 0.257 | -0.07 | +0.43 | -0.02 | +0.1 | -0.012* | +0.10 | -0.96* | +0.34 | -0.02* | +0.2 |
+| ResNet-50 | 0.234 | 0.771 / 0.268 | -0.11 | +0.61* | -0.03* | -0.3 | -0.015* | +0.18 | -0.52* | +0.51* | -0.03* | -0.4 |
+| ResNet-101 | 0.445 | 0.748 / 0.303 | -0.02 | +0.48 | -0.03* | -0.0 | -0.015* | +0.25 | -0.52* | +0.48* | -0.03* | -0.1 |
+| ResNet-152 | 0.657 | 0.756 / 0.272 | +0.02 | +0.64* | -0.04* | +0.3 | -0.020* | -0.11 | -0.28 | +0.67* | -0.04* | +0.2 |
+| ResNet-200D | 0.871 | 0.707 / 0.285 | +0.15 | +0.67* | -0.05* | +1.1* | -0.022* | -0.18 | -0.30 | +0.82* | -0.05* | +0.9* |
 <!-- END pairs_caltech256_vit_b16_clip -->
 
-_Waiting for the group's LP-FT runs: the three tables above fill in when `results/caltech256/`
-exists and `python -m duos report` runs._
+On Caltech 256 the two base models behave differently:
+
+- **Accuracy.** With ConvNeXt-B, it rises significantly with every sidekick, by 0.39 to 1.05 points.
+  With the ViT, it changes by -0.11 to +0.15, never significantly.
+- **AURC.** It falls in all 12 pairs, by up to 0.14, significantly in 9.
+- **AUROC.** With ConvNeXt-B, the Duo changes it by -0.36 to +0.27, never significantly, while the
+  UQ-only Duo raises it by 0.20 to 1.26. With the ViT, the Duo raises it by 0.12 to 0.67,
+  significantly in 3 of 6 pairs.
+- **SAC@98.** It changes by -0.3 to +1.2 points, significantly only with ResNet-200D (both bases) and
+  with ResNet-152 (ConvNeXt-B).
+- **Calibration.** NLL falls in all 12 pairs, significantly in 11. ECE changes by at most 0.35
+  points, never significantly.
+- **Unweighted Duo.** With ResNet-10T it loses 0.98 (ConvNeXt-B) and 1.42 points (ViT) of accuracy. With
+  ConvNeXt-B it gains significantly with ResNet-152 and ResNet-200D.
 
 
 ## 5. Claim-by-claim comparison
@@ -299,23 +364,23 @@ The checks and their thresholds were fixed in `docs/claim-checks.md` (commit `b8
 test metric existed.
 
 <!-- BEGIN claims -->
-| Claim | ImageNet | ImageNet V2 | Overall |
-|---|---|---|---|
-| C1 | fails | fails | fails |
-| C2 | holds | holds | holds |
-| C3 | holds | holds | holds |
-| C4 | holds | (same fits as ImageNet) | holds |
-| C5 | holds | holds | holds |
-| C6 | holds | holds | holds |
-| C7 | holds | fails | partly |
-| C8 | holds | holds | holds |
-| C9 | holds | holds | holds |
-| C10 | mostly | mostly | mostly |
-| C11 | holds | holds | holds |
-| C12 | holds | holds | holds |
-| C13 | fails | fails | fails |
-| C14 | mostly | holds | mostly |
-| C15 | holds | holds | holds |
+| Claim | ImageNet | ImageNet V2 | Caltech 256 | Overall |
+|---|---|---|---|---|
+| C1 | fails | fails | fails | fails |
+| C2 | holds | holds | differs (significant gain) | partly |
+| C3 | holds | holds | holds | holds |
+| C4 | holds | (same fits as ImageNet) | holds | holds |
+| C5 | holds | holds | fails | partly |
+| C6 | holds | holds | mostly | mostly |
+| C7 | holds | fails | holds | partly |
+| C8 | holds | holds | mostly | mostly |
+| C9 | holds | holds | holds | holds |
+| C10 | mostly | mostly | fails | partly |
+| C11 | holds | holds | holds | holds |
+| C12 | holds | holds | holds | holds |
+| C13 | fails | fails | fails | fails |
+| C14 | mostly | holds | holds | mostly |
+| C15 | holds | holds | holds | holds |
 <!-- END claims -->
 
 Details:
@@ -323,37 +388,53 @@ Details:
 <!-- BEGIN claims_details -->
 - C1 ImageNet: fails. 4/10 better, 2 significantly; median diff -0.03 pp
 - C1 ImageNet V2: fails. 5/10 better, 3 significantly; median diff +0.00 pp
+- C1 Caltech 256: fails. 7/10 better, 5 significantly; median diff +0.27 pp
 - C2 ImageNet: holds. convnext_base+resnet10t -0.18 pp [-0.28, -0.08]; vit_b16_clip+resnet10t -0.12 pp [-0.22, -0.02]
 - C2 ImageNet V2: holds. convnext_base+resnet10t -0.11 pp [-0.36, +0.15]; vit_b16_clip+resnet10t -0.05 pp [-0.32, +0.22]
+- C2 Caltech 256: differs (significant gain). convnext_base+resnet10t +0.39 pp [+0.07, +0.72]; vit_b16_clip+resnet10t -0.07 pp [-0.37, +0.22]
 - C3 ImageNet: holds. convnext_base+resnet10t -1.50 pp [-1.68, -1.31]; vit_b16_clip+resnet10t -1.29 pp [-1.49, -1.11]
 - C3 ImageNet V2: holds. convnext_base+resnet10t -1.70 pp [-2.17, -1.24]; vit_b16_clip+resnet10t -2.05 pp [-2.50, -1.57]
+- C3 Caltech 256: holds. convnext_base+resnet10t -0.98 pp [-1.59, -0.35]; vit_b16_clip+resnet10t -1.42 pp [-1.96, -0.89]
 - C4 ImageNet: holds. convnext_base: ratio at smallest balance 4.11, Spearman rho -0.94, ratios 4.11, 5.34, 3.62, 3.48, 3.39, 1.69; vit_b16_clip: ratio at smallest balance 4.35, Spearman rho -0.94, ratios 4.35, 6.03, 4.02, 3.92, 3.82, 2.51
+- C4 Caltech 256: holds. convnext_base: ratio at smallest balance 4.63, Spearman rho -0.94, ratios 4.63, 3.40, 3.07, 2.39, 2.49, 1.76; vit_b16_clip: ratio at smallest balance 4.44, Spearman rho -0.83, ratios 4.44, 3.16, 2.88, 2.47, 2.77, 2.49; largest ratio 4.63 (paper, Caltech: up to 7x)
 - C5 ImageNet: holds. 12/12 better, 12 significantly
 - C5 ImageNet V2: holds. 12/12 better, 10 significantly
+- C5 Caltech 256: fails. 8/12 better, 3 significantly
 - C6 ImageNet: holds. 12/12 significantly better, 12 better; median UQ-only/Duo AUROC gain 0.96
 - C6 ImageNet V2: holds. 11/12 significantly better, 12 better; median UQ-only/Duo AUROC gain 0.93
+- C6 Caltech 256: mostly. 9/12 significantly better, 12 better; median UQ-only/Duo AUROC gain 1.03
 - C7 ImageNet: holds. median abs diff 0.53 pp; base ECE convnext_base 3.73%, vit_b16_clip 2.40%
 - C7 ImageNet V2: fails. median abs diff 1.65 pp; base ECE convnext_base 9.60%, vit_b16_clip 7.33%
+- C7 Caltech 256: holds. median abs diff 0.11 pp; base ECE convnext_base 1.28%, vit_b16_clip 1.04%
 - C8 ImageNet: holds. 10/10 significantly better, 10 better
 - C8 ImageNet V2: holds. 10/10 significantly better, 10 better
+- C8 Caltech 256: mostly. 9/10 significantly better, 10 better
 - C9 ImageNet: holds. 10/10 significantly better, 10 better
 - C9 ImageNet V2: holds. 10/10 significantly better, 10 better
+- C9 Caltech 256: holds. 10/10 significantly better, 10 better
 - C10 ImageNet: mostly. 11/12 significantly better, 12 better; 0 n/a (both 0)
 - C10 ImageNet V2: mostly. 10/12 significantly better, 12 better; 0 n/a (both 0)
+- C10 Caltech 256: fails. 3/12 significantly better, 9 better; 0 n/a (both 0)
 - C11 ImageNet: holds. 12/12 within 1 pp; UQ-only minus Duo from -0.00 to +0.00 pp
 - C11 ImageNet V2: holds. 12/12 within 1 pp; UQ-only minus Duo from +0.00 to +0.00 pp
+- C11 Caltech 256: holds. 12/12 within 1 pp; UQ-only minus Duo from -0.20 to +0.09 pp
 - C12 ImageNet: holds. 10/10 better on both; NLL better 10, Brier better 10
 - C12 ImageNet V2: holds. 10/10 better on both; NLL better 10, Brier better 10
+- C12 Caltech 256: holds. 10/10 better on both; NLL better 10, Brier better 10
 - C13 ImageNet: fails. 12/16 pair-metric cases significantly better (4 pairs in [0.10, 0.30])
 - C13 ImageNet V2: fails. 12/16 pair-metric cases significantly better (4 pairs in [0.10, 0.30])
+- C13 Caltech 256: fails. 6/16 pair-metric cases significantly better (4 pairs in [0.10, 0.30])
 - C14 ImageNet: mostly. 5/72 significantly worse (6.9%): convnext_base+resnet10t acc, convnext_base+resnet18 acc, convnext_base+resnet50 acc, vit_b16_clip+resnet10t acc, vit_b16_clip+resnet18 acc
 - C14 ImageNet V2: holds. 0/72 significantly worse (0.0%)
+- C14 Caltech 256: holds. 0/72 significantly worse (0.0%)
 - C15 ImageNet: holds. Pearson r +0.97, Spearman rho +1.00 over 8 models
 - C15 ImageNet V2: holds. Pearson r +0.97, Spearman rho +1.00 over 8 models
+- C15 Caltech 256: holds. Pearson r +0.96, Spearman rho +1.00 over 8 models
 <!-- END claims_details -->
 
-The Caltech 256 column appears once the group's runs have been evaluated. The same code then
-recomputes every verdict, and the overall column changes with it.
+Caltech 256 changes five overall verdicts compared with ImageNet and V2 alone: C2, C5 and C10 become
+"partly", and C6 and C8 become "mostly". C2 differs in the Duo's favour: ConvNeXt-B + ResNet-10T gains
+accuracy where the paper reports none.
 
 
 ## 6. Base models against the paper's figures
@@ -392,6 +473,20 @@ the paper's display units.
 | ImageNet V2 | ViT-B/16 CLIP | auroc | x100 | 84.39 | 84.3 | +0.09 |
 | ImageNet V2 | ViT-B/16 CLIP | aurc | x100 | 8.68 | 8.5 | +0.18 |
 | ImageNet V2 | ViT-B/16 CLIP | sac98 | x100 | 0.06 | 0 | +0.06 |
+| Caltech 256 | ConvNeXt-B | acc | x100 | 92.31 | 93.5 | -1.19 |
+| Caltech 256 | ConvNeXt-B | nll | x10 | 2.69 | 2.55 | +0.14 |
+| Caltech 256 | ConvNeXt-B | ece | x100 | 1.28 | 1 | +0.28 |
+| Caltech 256 | ConvNeXt-B | brier | x1e5 | 42.29 | 37.5 | +4.79 |
+| Caltech 256 | ConvNeXt-B | auroc | x100 | 94.26 | 93.8 | +0.46 |
+| Caltech 256 | ConvNeXt-B | aurc | x100 | 0.79 | 0.7 | +0.09 |
+| Caltech 256 | ConvNeXt-B | sac98 | x100 | 87.43 | 88.9 | -1.47 |
+| Caltech 256 | ViT-B/16 CLIP | acc | x100 | 94.88 | 95.3 | -0.42 |
+| Caltech 256 | ViT-B/16 CLIP | nll | x10 | 1.95 | 2.07 | -0.12 |
+| Caltech 256 | ViT-B/16 CLIP | ece | x100 | 1.04 | 1.15 | -0.11 |
+| Caltech 256 | ViT-B/16 CLIP | brier | x1e5 | 30.20 | 27.3 | +2.90 |
+| Caltech 256 | ViT-B/16 CLIP | auroc | x100 | 95.13 | 93.1 | +2.03 |
+| Caltech 256 | ViT-B/16 CLIP | aurc | x100 | 0.40 | 0.54 | -0.14 |
+| Caltech 256 | ViT-B/16 CLIP | sac98 | x100 | 92.99 | 94.8 | -1.81 |
 <!-- END base_reference -->
 
 ConvNeXt-B matches the paper within 0.2 on every metric except SAC@98 on ImageNet: 8.96 here
@@ -409,6 +504,13 @@ ViT's stays at 49-50%. The rule matters as well (G6, section 7).
 The ViT is 0.6-0.7 points lower in accuracy. Every LAION-2B candidate was at least 1 point below the
 paper's 86.2 on the calibration split, but the runner-up reaches the paper's value on the test
 split (G9 in section 7).
+
+On Caltech 256, both bases are less accurate than the paper's (-1.19 and -0.42), and the ViT has a
+clearly higher AUROC (+2.03). These models were fine-tuned by us, on another random split.
+
+**Correction (2026-12-23).** The paper's AURC of 0.70 for ConvNeXt-B on Caltech 256 was misread. The axis labels
+of that plot are rounded to one decimal, and measuring the plot in the PDF gives about 0.65, so the
+difference is about +0.13 instead of +0.09. For the ViT, the rounded labels allow either 0.54 or 0.47.
 
 
 ## 7. Gaps and their measured effects
@@ -521,10 +623,55 @@ ImageNet V2:
 Caltech 256:
 
 <!-- BEGIN sensitivity_caltech256 -->
-_Not available yet (FileNotFoundError)._
+| Gap | Variant | Metric | Largest abs. change | Mean change | Cases |
+|---|---|---|---|---|---|
+| G1 | Adam | T_large | 0.000 | -0.000 | 12 |
+| G1 | Adam | T_small | 0.000 | +0.000 | 12 |
+| G1 | Adam | Acc % | 0.000 | +0.000 | 12 |
+| G1 | Adam | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | Adam | AUROC % | 0.000 | +0.000 | 12 |
+| G1 | Adam | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | Adam | ECE % | 0.000 | +0.000 | 12 |
+| G1 | Adam | NLL | 0.000 | +0.000 | 12 |
+| G1 | Adam | SAC@98 % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | T_large | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | T_small | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | Acc % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | AUROC % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | Brier x1e5 | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | ECE % | 0.000 | +0.000 | 12 |
+| G1 | init (0.5, 0.5) | NLL | 0.000 | -0.000 | 12 |
+| G1 | init (0.5, 0.5) | SAC@98 % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | T_large | 0.000 | -0.000 | 12 |
+| G1 | init (2, 0) | T_small | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | Acc % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | AURC x100 | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | AUROC % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | Brier x1e5 | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | ECE % | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | NLL | 0.000 | +0.000 | 12 |
+| G1 | init (2, 0) | SAC@98 % | 0.000 | +0.000 | 12 |
+| G2 | calibrated inputs | Acc % | 0.196 | +0.038 | 12 |
+| G2 | calibrated inputs | AURC x100 | 0.041 | -0.008 | 12 |
+| G2 | calibrated inputs | AUROC % | 0.219 | +0.046 | 12 |
+| G2 | calibrated inputs | Brier x1e5 | 1.312 | -0.347 | 12 |
+| G2 | calibrated inputs | ECE % | 0.537 | -0.132 | 12 |
+| G2 | calibrated inputs | NLL | 0.009 | -0.002 | 12 |
+| G2 | calibrated inputs | SAC@98 % | 0.327 | +0.069 | 12 |
+| G3 | 10 bins | ECE % | 0.469 | -0.126 | 48 |
+| G3 | 20 bins | ECE % | 0.455 | +0.077 | 48 |
+| G5 | float32 1-p, random tie-breaking (5 seeds) | AURC x100 | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, random tie-breaking (5 seeds) | SAC@98 % | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, tie groups at boundaries | AURC x100 | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | AURC x100 | 0.000 | -0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | AUROC % | 0.000 | +0.000 | 48 |
+| G5 | float32 1-p, ties in sample order | SAC@98 % | 0.000 | +0.000 | 48 |
+| G6 | 1% coverage grid | SAC@98 % | 0.986 | -0.581 | 48 |
+| G6 | accuracy required at every lower coverage | SAC@98 % | 0.000 | +0.000 | 48 |
 <!-- END sensitivity_caltech256 -->
 
-What the gaps change, on the datasets evaluated so far:
+What the gaps change, on the three datasets:
 
 - **No measurable effect.**
   - **G1, fitting the Duo weights.** Other starting points and Adam reach the same weights to
@@ -532,7 +679,7 @@ What the gaps change, on the datasets evaluated so far:
   - **G5, tie handling.** Ranking by float32 1 − p_max, under every tie rule, gives the same
     AUROC, AURC and SAC@98 as the stable score.
 - **Small effect.**
-  - **G3, ECE bins.** 10 or 20 bins change ECE by at most 0.42 point.
+  - **G3, ECE bins.** 10 or 20 bins change ECE by at most 0.47 point.
 - **Large effect, so G2 and G6 matter.**
   - **G2, the Unweighted Duo's inputs.** Averaging temperature-scaled logits instead of raw ones
     changes its accuracy by up to about 1 point and its ECE by up to 13 points. The paper defines
@@ -540,7 +687,7 @@ What the gaps change, on the datasets evaluated so far:
     members are temperature-scaled first.
   - **G6, the SAC@98 rule.** Requiring 98% accuracy at every lower coverage (the first crossing)
     instead of taking the largest coverage that reaches 98% lowers SAC@98 by up to 50 points on
-    ImageNet and 19 on V2. A 1% coverage grid changes it by at most 1.6 points.
+    ImageNet and 19 on V2, and changes nothing on Caltech 256. A 1% coverage grid changes it by at most 1.6 points.
 
 G13, the choice of the 2,500 ImageNet calibration images: spread over 10 other uniform splits,
 each fitted on its own calibration images and evaluated on the rest:
@@ -629,14 +776,9 @@ fit, so it is not a deviation.
 
 ## 9. Known problems
 
-- **Caltech 256 not evaluated yet.** The group runs the final LP-FT in
-  `notebooks/<env>/01_lpft.ipynb` `[USER 2026-12-02]`. Until then, the Caltech tables, the Caltech
-  claim column and the LP-FT curves are empty, and G16 and G17 are unmeasured. After the runs, the
-  steps are:
-  1. `02_inference` on `caltech256`.
-  2. `03_analysis`, step `fit`; then commit `results/caltech256/fits.json`.
-  3. The steps `evaluate`, `sensitivity`, `figures` and `claims`.
-  4. `python -m duos report`.
+- **Caltech 256 may be under-tuned.** In 9 of 16 searches, the best learning rate is the lowest or highest
+  value of its grid, so a better one may lie outside it (`docs/results-review.md`, section 4). The
+  effect of G16 and G17 on the results was not measured.
 - **A partial LP-FT run by the LLM.** Before that message, the LLM's GPU queue had started the full
   ResNet-18 search. Its Python process could not be stopped from this session (section 10). The
   partial run was moved to `artifacts/llm_partial_runs/` and is used for nothing.

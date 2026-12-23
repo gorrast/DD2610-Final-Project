@@ -12,6 +12,10 @@ for ConvNeXt-B). They are accurate to about one grid step, and the pages were re
 is called **significant** when its paired-bootstrap 95% interval (1,000 resamples) excludes 0.
 AURC is shown ×100, as in the paper.
 
+> **Later changes (2026-12-23), made outside the isolation.** The paper's AURC for ConvNeXt-B on Caltech 256 is corrected
+> from 0.70 to 0.65 in section 3; the reason is in `docs/reproduction-report.md`, section 6. Steps 3 and 4 of
+> section 6 (refresh the report, clean the notebooks) are done.
+
 ## 1. Conclusions
 
 1. **The uncertainty claims reproduce well on ImageNet and ImageNet V2.**
@@ -135,7 +139,7 @@ V2 behaves like ImageNet, as in the paper.
 | ConvNeXt-B accuracy | 93.5 → about −0.1 to +0.8 | 92.31 → **+0.39 to +1.05 (6/6 sig)** |
 | ConvNeXt-B AUROC, Duo | 93.8 → about −0.3 to +0.5, mixed | 94.26 → −0.36 to +0.27 (0/6 sig) |
 | ConvNeXt-B AUROC, UQ-only | above the Duo, up to about +1.5 | +0.20 to +1.26 (5/6 sig) |
-| ConvNeXt-B AURC | 0.70 → about −0.02 to −0.13 | 0.79 → −0.03 to −0.14 (5/6 sig) |
+| ConvNeXt-B AURC | 0.65 (corrected) → about −0.02 to −0.13 | 0.79 → −0.03 to −0.14 (5/6 sig) |
 | ConvNeXt-B SAC@98 | 88.9 → about +0.2 to +2.6, all positive | 87.43 → +0.02 to +1.22 (2/6 sig) |
 | ViT-B accuracy | 95.3 → about +0.1 to +0.8, all positive | 94.88 → **−0.11 to +0.15 (0/6 sig)** |
 | ViT-B AUROC | 93.1 → about +0.1 to +1.9 | 95.13 → +0.12 to +0.67 (3/6 sig) |
