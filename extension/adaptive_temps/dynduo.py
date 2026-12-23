@@ -5,7 +5,7 @@ Each method is fitted on the validation split only and scored once on each test 
 
 Static Duo (the authors' temperature_weighted Duo, Part A's fitted Duo temperatures T_L, T_S):
     z = wL0 zL + wS0 zS,  w0 = 1/(2T)
-Written as scale x split (Erik's oracle notebook): s0 = wL0 + wS0 is *how sure*, a0 = wL0 / s0 is *who to trust*.
+Written as scale x split: s0 = wL0 + wS0 is *how sure*, a0 = wL0 / s0 is *who to trust*.
 
 Dynamic Duo: z(x) = wL(x) zL + wS(x) zS. A small head maps per-image inputs to a residual. Its last layer
 starts at zero, so every variant starts exactly at the static Duo, and a penalty lambda * mean(out^2)
@@ -20,10 +20,10 @@ Inputs:
     summary : 18 per-image statistics: 7 of each model's scaled logits (gaps from the top logit to the 2nd-5th,
               max logit, max prob, entropy) and 4 of the pair (agreement, cross-probabilities, KL)
     full    : both models' full scaled logit vectors
-Reference: the authors' original_code/evaluate/3dy_duo_temp_scale.py recipe (softplus(Linear) temperatures,
+Comparison: the authors' unfinished original_code/evaluate/3dy_duo_temp_scale.py recipe (softplus(Linear) temperatures,
 bias 1, LBFGS, no regularisation), fed with the concatenated raw logits instead of penultimate features.
 
-Oracles (from Erik's kaggle_dynamic_duo_oracle.ipynb; they see the test labels, so they are upper bounds):
+Oracles (as in kaggle_dynamic_duo_oracle.ipynb; they see the test labels, so they are upper bounds):
     oracle split    : per image, the best base share a on a 51-point grid at the static scale s0
     optimal ranking : every correct prediction ranked above every wrong one (best possible AURC)
 
@@ -293,7 +293,7 @@ def group_stats(logits, y, agree):
     return rows
 
 
-# ---------------------------------------------------------------- oracles (Erik's notebook)
+# ---------------------------------------------------------------- oracles
 def optimal_aurc(correct):
     """AURC (%) when every correct prediction is ranked above every wrong one."""
     c = np.asarray(correct, dtype=int)
