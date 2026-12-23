@@ -1,11 +1,13 @@
-"""Generate the stage notebooks for every environment from shared cells.
+"""Generate the stage notebooks for the local RTX 3080 machine.
 
     python tools/build_notebooks.py            # (re)write notebooks/<env>/<stage>.ipynb
     python tools/build_notebooks.py --check    # exit 1 if a committed notebook differs
 
 Each notebook is: a title, one environment cell (tagged `environment`), a parameters cell (tagged
-`parameters`), then the cells of its stage. The stage cells are identical in the three environments;
-only the environment cell differs. All logic lives in the `duos` package.
+`parameters`), then the cells of its stage. All logic lives in the `duos` package.
+
+The committed notebooks are the ones that were run: they have outputs and their own parameters.
+Without `--out DIR` this script overwrites them with empty ones, and `--check` reports them as different.
 """
 
 from __future__ import annotations
@@ -19,12 +21,10 @@ from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "notebooks"
-ENVIRONMENTS = ("local_rtx3080", "kaggle", "colab")
+ENVIRONMENTS = ("local_rtx3080",)
 
 ENV_TITLES = {
     "local_rtx3080": "local Windows 11 machine with the RTX 3080",
-    "kaggle": "Kaggle (one GPU, Internet on)",
-    "colab": "Google Colab (one GPU, Google Drive)",
 }
 
 # ----------------------------------------------------------------------------------------------
@@ -55,89 +55,7 @@ WAIT_FOR_GPU = True  # another job may be using the GPU: wait until it is idle
 import duos  # points HF_HOME, TORCH_HOME and the other caches into artifacts/ before any download
 '''
 
-KAGGLE_ENV = '''\
-# Environment: Kaggle notebook with one GPU accelerator and Internet switched on.
-# Before running:
-#   1. Add this repository's code as an input (a Kaggle dataset made from the repository folder),
-#      or fill in REPO_URL to clone it.
-#   2. Add the data as inputs and fill in the folders below (only the ones this notebook uses).
-#   3. To continue an earlier run, add that notebook version's output as an input and set RESUME_FROM.
-import os
-import shutil
-import subprocess
-import sys
-from pathlib import Path
-
-CODE_INPUT = Path("/kaggle/input/<code-dataset>")  # folder that contains pyproject.toml
-REPO_URL = ""  # or: "<repo-url>" to clone instead
-DATA = {
-    "DUOS_CALTECH256_DIR": "/kaggle/input/<caltech-dataset>/256_ObjectCategories",
-    "DUOS_IMAGENET_DIR": "/kaggle/input/<imagenet-val-dataset>/val",
-    "DUOS_IMAGENETV2_DIR": "/kaggle/input/<imagenetv2-dataset>/imagenetv2-matched-frequency-format-val",
-}
-RESUME_FROM = None  # e.g. Path("/kaggle/input/<previous-output>/artifacts")
-
-WORK = Path("/kaggle/working")
-REPO = WORK / "repo"
-if not REPO.exists():
-    if REPO_URL:
-        subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(REPO)], check=True)
-    else:
-        shutil.copytree(CODE_INPUT, REPO, ignore=shutil.ignore_patterns("artifacts", ".venv", ".git"))
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(REPO / "requirements-cloud.txt")], check=True)
-sys.path.insert(0, str(REPO))
-os.environ["DUOS_ARTIFACTS"] = str(WORK / "artifacts")
-for key, folder in DATA.items():
-    if Path(folder).is_dir():
-        os.environ[key] = folder
-if RESUME_FROM is not None and Path(RESUME_FROM).is_dir():
-    shutil.copytree(RESUME_FROM, WORK / "artifacts", dirs_exist_ok=True)  # finished work is skipped
-WAIT_FOR_GPU = False  # the Kaggle GPU is not shared
-
-import duos  # points HF_HOME, TORCH_HOME and the other caches into artifacts/ before any download
-'''
-
-COLAB_ENV = '''\
-# Environment: Google Colab with a GPU runtime. The repository, the data archives and all outputs
-# live on Google Drive, so an interrupted run continues in the next session.
-# Before running: put the repository folder at DRIVE/repo and the data archives at DRIVE/data/.
-import os
-import subprocess
-import sys
-import tarfile
-import zipfile
-from pathlib import Path
-
-from google.colab import drive
-
-drive.mount("/content/drive")
-DRIVE = Path("/content/drive/MyDrive/dd2610-duos")
-REPO = DRIVE / "repo"
-ARCHIVES = {  # archive on Drive -> environment variable of the extracted folder
-    "DUOS_CALTECH256_DIR": (DRIVE / "data" / "caltech256.tar", "256_ObjectCategories"),
-    "DUOS_IMAGENET_DIR": (DRIVE / "data" / "imagenet_val.tar", "val"),
-    "DUOS_IMAGENETV2_DIR": (DRIVE / "data" / "imagenetv2.tar", "imagenetv2-matched-frequency-format-val"),
-}
-LOCAL_DATA = Path("/content/data")  # extracted to the fast local disk once per session
-
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(REPO / "requirements-cloud.txt")], check=True)
-sys.path.insert(0, str(REPO))
-os.environ["DUOS_ARTIFACTS"] = str(DRIVE / "artifacts")
-for key, (archive, folder) in ARCHIVES.items():
-    target = LOCAL_DATA / folder
-    if not target.is_dir() and archive.exists():
-        LOCAL_DATA.mkdir(parents=True, exist_ok=True)
-        opener = zipfile.ZipFile if archive.suffix == ".zip" else tarfile.open
-        with opener(archive) as f:
-            f.extractall(LOCAL_DATA)
-    if target.is_dir():
-        os.environ[key] = str(target)
-WAIT_FOR_GPU = False  # the Colab GPU is not shared
-
-import duos  # points HF_HOME, TORCH_HOME and the other caches into artifacts/ before any download
-'''
-
-ENV_CELLS = {"local_rtx3080": LOCAL_ENV, "kaggle": KAGGLE_ENV, "colab": COLAB_ENV}
+ENV_CELLS = {"local_rtx3080": LOCAL_ENV}
 
 COMMON_SETUP = '''\
 import torch

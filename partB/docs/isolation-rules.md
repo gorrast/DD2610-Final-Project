@@ -1,3 +1,7 @@
+> **Record, no longer in force.** The LLM that wrote Part B worked under these rules. On the branch
+> `partB-LLM` they are the file `CLAUDE.md`, which Claude Code reads automatically. The tool blocks from
+> `.claude/settings.json` are at the end. To work in the isolated setup again, clone only that branch.
+
 # Clean-room reproduction of "Asymmetric Duos"
 
 Branch `partB-LLM` is a **clean-room** reimplementation: an LLM writes the code from the paper alone, and the course grades how well that isolation holds. Read `docs/plans/LLM_RECREATION_PLAN.md` before writing code; it holds the scope, the group's decisions, the paper spec and the milestones.
@@ -34,3 +38,24 @@ Before a session ends, append an entry to `docs/llm-log.md`: the group's prompts
 ## Git
 
 Commit locally at each milestone. The group pushes and pulls; `git fetch`, `pull`, `clone` and `remote` are denied in `.claude/settings.json` so no other branch can arrive in this clone.
+
+## Blocked tools (`.claude/settings.json`)
+
+```json
+{
+  "permissions": {
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(gh *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git clone *)",
+      "Bash(git remote *)",
+      "Bash(git ls-remote *)"
+    ]
+  }
+}
+```

@@ -1,7 +1,7 @@
 # Reproduction report: Asymmetric Duos (clean-room, branch `partB-LLM`)
 
 An LLM (Claude Opus 5.5, in Claude Code) wrote this reproduction from the paper alone
-(`docs/asymmetrics_duos.pdf`), under the isolation rules in `CLAUDE.md`. The scope is the group's
+(`docs/asymmetrics_duos.pdf`), under the isolation rules in `docs/isolation-rules.md`. The scope is the group's
 message of 2026-12-02 (`docs/llm-log.md`, session 2). The tables between `<!-- BEGIN ... -->` and
 `<!-- END ... -->` are generated from `results/` by `python -m duos report`; numbers outside these
 tables are quoted from them.
@@ -67,7 +67,7 @@ tables are quoted from them.
 Local machine: Windows 11, one GeForce RTX 3080 (10 GB), Python 3.13.5, torch 2.14.1+cu130,
 torchvision 0.29.1, timm 1.0.31, fvcore 0.1.5.post20221221, numpy 2.5.4, scipy 1.18.1
 (`requirements.txt`; every run records its versions and git commit in its JSON output). The
-Kaggle and Colab notebooks share every cell except their environment cell; those environment cells
+Kaggle and Colab notebooks (only on the branch `partB-LLM`) share every cell except their environment cell; those environment cells
 could not be run here.
 
 ### 3.2 Models, FLOPs and the setup check

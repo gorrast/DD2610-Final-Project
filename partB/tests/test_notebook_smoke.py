@@ -1,8 +1,4 @@
-"""End-to-end smoke runs of the notebooks on fake data, in a subprocess without a GPU (`-m slow`).
-
-The shared cells of every environment are run; the environment cells of Kaggle and Colab are skipped
-(they need those platforms) and replaced by the environment variables set here.
-"""
+"""End-to-end smoke runs of the notebooks on fake data, in a subprocess without a GPU (`-m slow`)."""
 
 import os
 import shutil
@@ -18,12 +14,10 @@ REPO = Path(__file__).resolve().parent.parent
 pytestmark = pytest.mark.slow
 
 
-def run_notebook(path, env, *sets, skip_environment=False):
+def run_notebook(path, env, *sets):
     cmd = [sys.executable, str(REPO / "tools" / "run_notebook.py"), str(path)]
     for s in sets:
         cmd += ["--set", s]
-    if skip_environment:
-        cmd.append("--skip-environment")
     res = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=1800, cwd=str(path.parent))
     assert res.returncode == 0, res.stdout[-3000:] + res.stderr[-3000:]
     return res
@@ -59,8 +53,7 @@ def make_caltech(root: Path, per_class=2):
             Image.fromarray(rng.integers(0, 255, (60, 80, 3), dtype=np.uint8)).save(folder / f"{i}.jpg")
 
 
-@pytest.mark.parametrize("env_name", ["local_rtx3080", "kaggle", "colab"])
-def test_lpft_notebook_smoke(fake_env, env_name):
+def test_lpft_notebook_smoke(fake_env):
     tmp, env = fake_env
     caltech = tmp / "data" / "caltech256" / "256_ObjectCategories"
     make_caltech(caltech, per_class=2)
@@ -68,8 +61,8 @@ def test_lpft_notebook_smoke(fake_env, env_name):
     from duos import data as D
 
     D.write_splits(None, D.list_images("caltech256", caltech), tmp / "splits")
-    nb = REPO / "notebooks" / env_name / "01_lpft.ipynb"
-    run_notebook(nb, env, "SMOKE=True", "MODELS=['resnet10t']", skip_environment=env_name != "local_rtx3080")
+    nb = REPO / "notebooks" / "local_rtx3080" / "01_lpft.ipynb"
+    run_notebook(nb, env, "SMOKE=True", "MODELS=['resnet10t']")
     assert (tmp / "artifacts" / "smoke" / "runs" / "resnet10t" / "results" / "summary.json").exists()
     assert (tmp / "artifacts" / "smoke" / "lpft_curves.png").exists()  # the summary cell's figure
     assert not (tmp / "results" / "caltech256").exists()  # a smoke run writes nothing to results/

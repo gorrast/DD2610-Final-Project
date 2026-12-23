@@ -4,7 +4,7 @@
 
 Values given with --set (Python literals) replace those of the cell tagged `parameters`.
 `--skip-environment` skips the cell tagged `environment` (used to test the shared cells of the
-Kaggle and Colab notebooks here, with the environment variables set by the caller). No system Jupyter
+notebooks elsewhere, with the environment variables set by the caller). No system Jupyter
 folders are read, since no kernel or Jupyter server is started. `display` prints its argument.
 """
 

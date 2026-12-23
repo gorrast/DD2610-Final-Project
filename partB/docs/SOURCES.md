@@ -1,7 +1,7 @@
 # Source log
 
 Every source consulted for the Part B reproduction, in the order it was first used. A row is added in
-the same change that uses the source. Tags are defined in `CLAUDE.md`.
+the same change that uses the source. Tags are defined in `docs/isolation-rules.md`.
 
 ## Method source
 

@@ -4,7 +4,7 @@ Details the paper leaves unspecified or states inconsistently, found while repro
 text alone. Each gap has a default (what the code does), the basis for that default, and the
 alternative the CPU sensitivity analysis evaluates. "Measured effect" is filled in once logits exist.
 
-Tags are defined in `CLAUDE.md`; `[P ...]` locations refer to `docs/asymmetrics_duos.pdf`.
+Tags are defined in `docs/isolation-rules.md`; `[P ...]` locations refer to `docs/asymmetrics_duos.pdf`.
 `[USER 2026-12-02]` marks details the group fixed in its message of 2026-12-02; those rows are no
 longer open gaps but are kept so the record shows what the paper left out.
 
