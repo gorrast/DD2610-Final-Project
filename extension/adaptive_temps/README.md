@@ -117,9 +117,6 @@ s(x) = w_L(x) + w_S(x), \qquad a(x) = \frac{w_L(x)}{w_L(x) + w_S(x)}
 For example, if both weights double, the scale doubles and the split stays the same. If only $w_L(x)$ grows, the split moves
 towards the base and the scale grows too.
 
-Correcting $s(x)$ and $a(x)$ together with the two formulas above would also have worked. It is not exactly the same model
-once trained, and we have not tested it.
-
 The corrections $h$, $g$, $d_L$ and $d_S$ are each one number per image, calculated by a small trained function (next section).
 We chose these formulas for two reasons:
 
@@ -185,7 +182,7 @@ We use the authors' `compute_metrics` on each test split (accuracy, NLL, ECE, AU
 Duo's highest probability. Part A's released score (the Duo's probability for the *base* model's predicted class, see the
 project README) is reported as an extra row.
 
-**Where the 95% confidence intervals come from.** A small difference between two methods could be luck, caused by which
+**Confidence intervals:** A small difference between two methods could be luck, caused by which
 images happen to be in the test set. We estimate this with a paired bootstrap:
 
 1. Draw a new test set of the same size at random from the test images, where an image can be drawn more than once.
@@ -269,3 +266,18 @@ Per-image temperature scaling for *single* models: Tomani et al., [*Parameterize
 Expressive Power in Post-Hoc Uncertainty Calibration*](https://arxiv.org/abs/2102.12182), ECCV 2022; Joy et al.,
 [*Sample-dependent Adaptive Temperature Scaling for Improved Calibration*](https://arxiv.org/abs/2207.06211), AAAI 2023. Here the per-image temperatures act on a *pair* of models, with Duo-specific
 inputs (agreement, cross-probabilities). The Dynamic Duo idea itself is the Asymmetric Duos authors' suggestion.
+
+## Conclusion
+
+Adapting the Duo to each image helps, mainly through the *scale* (how sure the Duo is) and hardly through the *split* (which
+model it trusts). A per-image scale makes the Duo better at ranking which of its predictions to trust: AURC falls by about
+9% on ImageNet and, without refitting, 7% on ImageNetV2, and it falls for all 12 Duos. On Caltech-256 the gain is small and
+uncertain.
+
+This AURC gain does not depend on the sidekick, since the base alone with a per-image scale does equally well on ImageNet and
+ImageNetV2. The sidekick is still useful, because it gives better probabilities (lower NLL on all three test sets). The Duo with a
+per-image scale is therefore the best all-round choice among the configurations in our two checks. The exception is calibration
+under distribution shift, where the static Duo has the lowest ECE.
+
+We only used the logits. Whether the networks' internal features, as in the authors' script, would give more is left for
+future work.
